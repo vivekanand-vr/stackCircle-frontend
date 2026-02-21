@@ -27,6 +27,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       className = '',
       id,
       disabled,
+      style,
       ...props
     },
     ref
@@ -43,11 +44,19 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     // Width styles
     const widthStyles = fullWidth ? ['w-full'] : [];
 
+    const paddingStyles = ['px-4', 'py-3'];
+
+    const inputPaddingStyle = {
+      paddingLeft: leftIcon ? '2.75rem' : undefined,
+      paddingRight: rightIcon ? '2.75rem' : undefined,
+    } as React.CSSProperties;
+
     // Combine styles
     const inputStyles = [
       ...baseStyles,
       ...errorStyles,
       ...widthStyles,
+      ...paddingStyles,
       className,
     ].join(' ');
 
@@ -76,7 +85,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             disabled={disabled}
-            className={`${inputStyles} ${leftIcon ? 'pl-11' : ''} ${rightIcon ? 'pr-11' : ''}`}
+            className={inputStyles}
+            style={{ ...style, ...inputPaddingStyle }}
             {...props}
           />
 
