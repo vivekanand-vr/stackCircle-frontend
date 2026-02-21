@@ -71,23 +71,25 @@ export default function Comment({
         <div className="flex flex-col items-center gap-1 pt-1">
           <button
             onClick={() => handleVote('up')}
-            className={`p-1 rounded hover:bg-neutral-800 transition-colors ${
-              userVote === 'up' ? 'text-primary-400' : 'text-neutral-500'
+            className={`p-1 rounded hover:bg-base-200 transition-colors ${
+              userVote === 'up' ? 'text-primary' : 'text-base-content/60'
             }`}
           >
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 4l-8 8h5v8h6v-8h5z" />
             </svg>
           </button>
-          <span className={`text-sm font-semibold ${
-            score > 0 ? 'text-primary-400' : score < 0 ? 'text-error-500' : 'text-neutral-400'
-          }`}>
+          <span
+            className={`text-sm font-semibold ${
+              score > 0 ? 'text-primary' : score < 0 ? 'text-error' : 'text-base-content/70'
+            }`}
+          >
             {score}
           </span>
           <button
             onClick={() => handleVote('down')}
-            className={`p-1 rounded hover:bg-neutral-800 transition-colors ${
-              userVote === 'down' ? 'text-error-500' : 'text-neutral-500'
+            className={`p-1 rounded hover:bg-base-200 transition-colors ${
+              userVote === 'down' ? 'text-error' : 'text-base-content/60'
             }`}
           >
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -105,7 +107,7 @@ export default function Comment({
         <div className="flex-1 min-w-0">
           {/* Author Info */}
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center text-white text-xs font-semibold">
+            <div className="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center text-base-content text-xs font-semibold">
               {author.profileImage ? (
                 <img
                   src={author.profileImage}
@@ -116,22 +118,21 @@ export default function Comment({
                 <span>{author.username[0].toUpperCase()}</span>
               )}
             </div>
-            <span className="text-primary-400 hover:text-primary-300 font-medium text-sm cursor-pointer">
+            <span className="text-primary hover:text-primary/80 font-medium text-sm cursor-pointer">
               {author.username}
             </span>
             {author.reputation !== undefined && (
-              <>\n                <span className="text-neutral-600 text-xs">•</span>
-                <span className="text-neutral-500 text-xs">{author.reputation} reputation</span>
+              <>
+                <span className="text-base-content/40 text-xs">•</span>
+                <span className="text-base-content/60 text-xs">{author.reputation} reputation</span>
               </>
             )}
-            <span className="text-neutral-600 text-xs">•</span>
-            <span className="text-neutral-500 text-xs">{timeAgo}</span>
+            <span className="text-base-content/40 text-xs">·</span>
+            <span className="text-base-content/60 text-xs">{timeAgo}</span>
           </div>
 
           {/* Comment Text */}
-          <div
-            className="text-neutral-300 text-sm mb-3 leading-relaxed wrap-break-word whitespace-pre-wrap"
-          >
+          <div className="text-base-content/80 text-sm mb-3 leading-relaxed wrap-break-word whitespace-pre-wrap">
             {content}
           </div>
 
@@ -139,39 +140,33 @@ export default function Comment({
           <div className="flex items-center gap-4 mb-3">
             <button
               onClick={() => setShowReplyBox(!showReplyBox)}
-              className="text-neutral-500 hover:text-primary-400 text-xs font-medium transition-colors"
+              className="text-base-content/60 hover:text-primary text-xs font-medium transition-colors"
             >
               Reply
             </button>
-            <button className="text-neutral-500 hover:text-neutral-300 text-xs font-medium transition-colors">
+            <button className="text-base-content/60 hover:text-base-content text-xs font-medium transition-colors">
               Share
             </button>
-            <button className="text-neutral-500 hover:text-neutral-300 text-xs font-medium transition-colors opacity-0 group-hover:opacity-100">
+            <button className="text-base-content/60 hover:text-base-content text-xs font-medium transition-colors opacity-0 group-hover:opacity-100">
               Report
             </button>
           </div>
 
           {/* Reply Box */}
           {showReplyBox && (
-            <div className="mb-4 p-3 bg-neutral-900/50 rounded-lg border border-neutral-800">
+            <div className="mb-4 p-3 bg-base-200/50 rounded-lg border border-base-300">
               <textarea
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 placeholder="Write your reply..."
                 rows={3}
-                className="w-full px-3 py-2 bg-neutral-900 text-neutral-100 rounded-lg border border-neutral-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all resize-none placeholder:text-neutral-500 text-sm"
+                className="w-full px-3 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50 text-sm"
               />
               <div className="flex gap-2 mt-2">
-                <button
-                  onClick={handleReplySubmit}
-                  className="px-4 py-1.5 bg-primary-500 text-white rounded-lg text-sm font-medium hover:bg-primary-600 transition-colors"
-                >
+                <button onClick={handleReplySubmit} className="btn btn-primary btn-sm">
                   Post Reply
                 </button>
-                <button
-                  onClick={() => setShowReplyBox(false)}
-                  className="px-4 py-1.5 bg-neutral-800 text-neutral-300 rounded-lg text-sm font-medium hover:bg-neutral-700 transition-colors"
-                >
+                <button onClick={() => setShowReplyBox(false)} className="btn btn-ghost btn-sm">
                   Cancel
                 </button>
               </div>
@@ -180,7 +175,7 @@ export default function Comment({
 
           {/* Nested Replies */}
           {replies.length > 0 && (
-            <div className="mt-4 space-y-4 border-l-2 border-neutral-800 pl-4">
+            <div className="mt-4 space-y-4 border-l-2 border-base-300 pl-4">
               {replies.map((reply) => (
                 <Comment key={reply.id} {...reply} onReply={onReply} onVote={onVote} />
               ))}

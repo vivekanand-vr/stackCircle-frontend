@@ -1,6 +1,6 @@
 /**
- * TopNavigation Component
- * Main navigation bar with search and profile dropdown
+ * Navbar Component
+ * Main navigation bar with profile dropdown
  */
 
 'use client';
@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
 
-export default function TopNavigation() {
+export default function Navbar() {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
   const { currentTheme, setTheme } = useTheme();
@@ -52,21 +52,24 @@ export default function TopNavigation() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-base-200 border-b border-base-300 backdrop-blur-sm">
+    <nav className="sticky top-0 z-50 bg-base-100 border-b border-base-300 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14">
+        <div className="flex items-center justify-between h-16">
           {/* Logo/Brand */}
           <div className="flex items-center gap-4">
             <button
               onClick={() => router.push('/')}
-              className="text-xl font-bold text-primary hover:text-primary/80 transition-colors"
+              className="text-2xl font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-2"
             >
-              Ideas
+              <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span className="hidden sm:inline">CodeDiscuss</span>
             </button>
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {/* Theme Toggle */}
             <button
               onClick={() => setTheme(currentTheme === 'dark' ? 'light' : 'dark')}
@@ -104,51 +107,6 @@ export default function TopNavigation() {
                 </svg>
               )}
             </button>
-
-            {/* Search */}
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search"
-                className="input input-bordered input-sm w-64 pl-10"
-              />
-              <svg
-                className="w-5 h-5 text-base-content/40 absolute left-3 top-1/2 -translate-y-1/2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-
-            {/* Create Button */}
-            {isAuthenticated && (
-              <button
-                onClick={() => router.push('/create-post')}
-                className="btn btn-accent btn-sm gap-2"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                  />
-                </svg>
-                Create
-              </button>
-            )}
 
             {/* Profile Dropdown */}
             {isAuthenticated && user ? (

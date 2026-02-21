@@ -8,6 +8,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useRouter } from 'next/navigation';
+import Navbar from '@/components/layout/Navbar';
 import { UserService, type UserStats } from '@/lib/api/services/user.service';
 import { 
   KeyRound, 
@@ -287,7 +288,8 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-base-100">
+    <div className="min-h-screen bg-base-200">
+      <Navbar />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
         {/* Page Header */}
         <div className="mb-6 sm:mb-8">

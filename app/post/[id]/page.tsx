@@ -10,7 +10,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import TopNavigation from '@/components/layout/TopNavigation';
+import Navbar from '@/components/layout/Navbar';
 import Comment from '@/components/posts/Comment';
 import { PostService } from '@/lib/api/services/post.service';
 import { CommentService } from '@/lib/api/services/comment.service';
@@ -52,7 +52,7 @@ export default function PostDetailPage() {
       try {
         setIsLoading(true);
         const postId = params.id as string;
-        
+
         // Fetch post
         const postData = await PostService.getPostById(postId);
         setPost(postData);
@@ -76,11 +76,11 @@ export default function PostDetailPage() {
 
   if (isLoading || !post) {
     return (
-      <div className="min-h-screen bg-background">
-        <TopNavigation />
+      <div className="min-h-screen bg-base-200">
+        <Navbar />
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
           </div>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function PostDetailPage() {
   // Transform Comment to CommentData for UI
   const transformComment = (comment: CommentType): CommentData | null => {
     if (!comment.author) return null;
-    
+
     return {
       id: comment.id,
       content: comment.content,
@@ -136,8 +136,18 @@ export default function PostDetailPage() {
         // Update local state
         setPost({
           ...post,
-          likeCount: type === 'up' ? post.likeCount + 1 : (prevVote === 'up' ? post.likeCount - 1 : post.likeCount),
-          dislikeCount: type === 'down' ? post.dislikeCount + 1 : (prevVote === 'down' ? post.dislikeCount - 1 : post.dislikeCount),
+          likeCount:
+            type === 'up'
+              ? post.likeCount + 1
+              : prevVote === 'up'
+                ? post.likeCount - 1
+                : post.likeCount,
+          dislikeCount:
+            type === 'down'
+              ? post.dislikeCount + 1
+              : prevVote === 'down'
+                ? post.dislikeCount - 1
+                : post.dislikeCount,
         });
       }
     } catch (error: any) {
@@ -164,10 +174,10 @@ export default function PostDetailPage() {
         postId: post.id,
         authorId: user.id,
       });
-      
+
       setComments([...comments, comment]);
       setNewComment('');
-      
+
       // Update comment count
       setPost({
         ...post,
@@ -195,7 +205,7 @@ export default function PostDetailPage() {
         authorId: user.id,
         parentId: commentId,
       });
-      
+
       // Refresh comments to show the new reply
       const updatedComments = await CommentService.getCommentsByPost(post.id);
       setComments(updatedComments);
@@ -214,7 +224,7 @@ export default function PostDetailPage() {
 
     try {
       await CommentService.reactToComment(commentId, type === 'up' ? 'LIKE' : 'DISLIKE', user.id);
-      
+
       // Refresh comments to show updated votes
       const updatedComments = await CommentService.getCommentsByPost(post.id);
       setComments(updatedComments);
@@ -225,45 +235,52 @@ export default function PostDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <TopNavigation />
+    <div className="min-h-screen bg-base-200">
+      <Navbar />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Back Button */}
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-2 text-neutral-400 hover:text-neutral-200 mb-6 transition-colors"
+          className="flex items-center gap-2 text-base-content/60 hover:text-base-content mb-6 transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
           </svg>
           Back to feed
         </button>
 
         {/* Post Card */}
-        <div className="bg-surface-dark border border-neutral-700 rounded-lg p-6 mb-6">
-          <div className="flex gap-4">
+        <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6 mb-6">
+          <div className="flex flex-col sm:flex-row gap-4">
             {/* Vote Section */}
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex sm:flex-col flex-row items-center gap-2 sm:gap-2">
               <button
                 onClick={() => handleVote('up')}
-                className={`p-2 rounded-lg hover:bg-neutral-800 transition-colors ${
-                  userVote === 'up' ? 'text-primary-400 bg-neutral-800' : 'text-neutral-500'
+                className={`p-2 rounded-lg hover:bg-base-200 transition-colors ${
+                  userVote === 'up' ? 'text-primary bg-base-200' : 'text-base-content/60'
                 }`}
               >
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 4l-8 8h5v8h6v-8h5z" />
                 </svg>
               </button>
-              <span className={`text-lg font-bold ${
-                score > 0 ? 'text-primary-400' : score < 0 ? 'text-error-500' : 'text-neutral-400'
-              }`}>
+              <span
+                className={`text-lg font-bold ${
+                  score > 0 ? 'text-primary' : score < 0 ? 'text-error' : 'text-base-content/70'
+                }`}
+              >
                 {score}
               </span>
               <button
                 onClick={() => handleVote('down')}
-                className={`p-2 rounded-lg hover:bg-neutral-800 transition-colors ${
-                  userVote === 'down' ? 'text-error-500 bg-neutral-800' : 'text-neutral-500'
+                className={`p-2 rounded-lg hover:bg-base-200 transition-colors ${
+                  userVote === 'down' ? 'text-error bg-base-200' : 'text-base-content/60'
                 }`}
               >
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -273,18 +290,20 @@ export default function PostDetailPage() {
             </div>
 
             {/* Post Content */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               {/* Type Badge */}
-              <span className="inline-block px-3 py-1 bg-primary-500/10 text-primary-400 text-xs font-semibold rounded-full mb-3">
+              <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-3">
                 {post.type}
               </span>
 
               {/* Title */}
-              <h1 className="text-2xl font-bold text-white mb-4 wrap-break-word">{post.title}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-base-content mb-4 wrap-break-word">
+                {post.title}
+              </h1>
 
               {/* Author Info */}
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-white font-semibold">
+                <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold">
                   {post.author.profileImage ? (
                     <img
                       src={post.author.profileImage}
@@ -296,10 +315,10 @@ export default function PostDetailPage() {
                   )}
                 </div>
                 <div>
-                  <div className="text-primary-400 hover:text-primary-300 font-medium cursor-pointer">
+                  <div className="text-primary hover:text-primary/80 font-medium cursor-pointer">
                     {post.author.username}
                   </div>
-                  <div className="text-neutral-500 text-sm">
+                  <div className="text-base-content/60 text-sm">
                     {post.author.reputation} reputation • {timeAgo}
                   </div>
                 </div>
@@ -307,12 +326,10 @@ export default function PostDetailPage() {
 
               {/* Post Content */}
               <div
-                className="text-neutral-300 mb-4 prose prose-invert prose-purple max-w-full wrap-break-word whitespace-pre-wrap"
+                className="text-base-content/80 mb-4 prose prose-invert prose-purple max-w-full wrap-break-word whitespace-pre-wrap"
                 style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
               >
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {post.content}
-                </ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
               </div>
 
               {/* Tags */}
@@ -321,7 +338,7 @@ export default function PostDetailPage() {
                   {post.tags.map((tagObj) => (
                     <span
                       key={tagObj.tagId}
-                      className="px-3 py-1 bg-neutral-800/50 text-primary-400 text-sm rounded-md hover:bg-neutral-800 transition-colors cursor-pointer"
+                      className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-md hover:bg-primary/20 transition-colors cursor-pointer"
                     >
                       #{tagObj.tag.name}
                     </span>
@@ -330,17 +347,32 @@ export default function PostDetailPage() {
               )}
 
               {/* Stats */}
-              <div className="flex items-center gap-4 text-sm text-neutral-500 pt-4 border-t border-neutral-800">
+              <div className="flex items-center gap-4 text-sm text-base-content/60 pt-4 border-t border-base-300">
                 <div className="flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    />
                   </svg>
                   <span>{post.viewCount} views</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
+                    />
                   </svg>
                   <span>{comments.length} comments</span>
                 </div>
@@ -350,21 +382,19 @@ export default function PostDetailPage() {
         </div>
 
         {/* Answer/Comment Section */}
-        <div className="bg-surface-dark border border-neutral-700 rounded-lg p-6">
-          <h2 className="text-xl font-bold text-white mb-4">
+        <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6">
+          <h2 className="text-lg sm:text-xl font-bold text-base-content mb-4">
             {comments.length} {post.type === 'QUESTION' ? 'Answers' : 'Comments'}
           </h2>
 
           {/* Sort Options */}
-          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-neutral-800">
+          <div className="flex items-center gap-2 sm:gap-3 mb-6 pb-4 border-b border-base-300 overflow-x-auto">
             {(['best', 'newest', 'oldest'] as const).map((sort) => (
               <button
                 key={sort}
                 onClick={() => setSortBy(sort)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all capitalize ${
-                  sortBy === sort
-                    ? 'bg-primary-500 text-white'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800'
+                className={`px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all capitalize whitespace-nowrap ${
+                  sortBy === sort ? 'btn-primary' : 'btn-ghost'
                 }`}
               >
                 {sort}
@@ -379,15 +409,17 @@ export default function PostDetailPage() {
               onChange={(e) => setNewComment(e.target.value)}
               placeholder={`Write your ${post.type === 'QUESTION' ? 'answer' : 'comment'}...`}
               rows={4}
-              className="w-full px-4 py-3 bg-neutral-900 text-neutral-100 rounded-lg border border-neutral-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all resize-none placeholder:text-neutral-500"
+              className="w-full px-4 py-3 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50"
             />
             <div className="flex justify-end gap-3 mt-3">
               <button
                 onClick={handleCommentSubmit}
                 disabled={isSubmitting || !newComment.trim()}
-                className="px-6 py-2 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-primary"
               >
-                {isSubmitting ? 'Posting...' : `Post ${post.type === 'QUESTION' ? 'Answer' : 'Comment'}`}
+                {isSubmitting
+                  ? 'Posting...'
+                  : `Post ${post.type === 'QUESTION' ? 'Answer' : 'Comment'}`}
               </button>
             </div>
           </div>
@@ -411,8 +443,7 @@ export default function PostDetailPage() {
                   onReply={handleReply}
                   onVote={handleCommentVote}
                 />
-              ))
-            }
+              ))}
           </div>
         </div>
       </div>

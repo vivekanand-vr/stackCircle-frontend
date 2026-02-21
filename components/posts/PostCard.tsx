@@ -41,32 +41,32 @@ export default function PostCard({
   const getTypeColor = (type: string) => {
     switch (type) {
       case 'QUESTION':
-        return 'text-accent-blue';
+        return 'text-accent';
       case 'PROBLEM':
-        return 'text-amber-400';
+        return 'text-warning';
       case 'IDEA':
-        return 'text-accent-green';
+        return 'text-accent';
       case 'TUTORIAL':
-        return 'text-primary-400';
+        return 'text-primary';
       case 'DISCUSSION':
-        return 'text-primary-400';
+        return 'text-primary';
       case 'SHOWCASE':
-        return 'text-accent-blue';
+        return 'text-accent';
       case 'ANNOUNCEMENT':
-        return 'text-accent-orange';
+        return 'text-secondary';
       default:
-        return 'text-neutral-400';
+        return 'text-base-content/70';
     }
   };
 
   const timeAgo = formatDistanceToNow(new Date(createdAt), { addSuffix: true });
 
   return (
-    <div className="bg-surface-dark border border-neutral-700/50 rounded-lg p-4 hover:border-primary-500/50 transition-all duration-300 group">
+    <div className="card bg-base-100 shadow-md border border-base-300 p-4 hover:border-primary/50 transition-all duration-300 group">
       <div className="flex items-start gap-3">
         {/* Author Avatar */}
         <Link href={`/profile/${author.username}`}>
-          <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-white font-semibold shrink-0 cursor-pointer hover:ring-2 hover:ring-primary-500 transition-all">
+          <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold shrink-0 cursor-pointer hover:ring-2 hover:ring-primary transition-all">
             {author.profileImage ? (
               <img
                 src={author.profileImage}
@@ -85,25 +85,23 @@ export default function PostCard({
           <div className="flex items-center gap-2 mb-2">
             <Link
               href={`/profile/${author.username}`}
-              className="text-neutral-300 hover:text-primary-400 font-medium text-sm transition-colors"
+              className="text-base-content/80 hover:text-primary font-medium text-sm transition-colors"
             >
               {author.username}
             </Link>
-            <span className="text-neutral-500 text-xs">·</span>
-            <span className="text-neutral-500 text-xs">{timeAgo}</span>
+            <span className="text-base-content/50 text-xs">·</span>
+            <span className="text-base-content/60 text-xs">{timeAgo}</span>
           </div>
 
           {/* Post Title */}
           <Link href={`/post/${id}`}>
-            <h3 className="text-white text-base font-semibold mb-2 group-hover:text-primary-400 transition-colors line-clamp-2 cursor-pointer">
+            <h3 className="text-base-content text-base font-semibold mb-2 group-hover:text-primary transition-colors line-clamp-2 cursor-pointer">
               {title}
             </h3>
           </Link>
 
           {/* Post Content Preview */}
-          <p className="text-neutral-400 text-sm mb-3 line-clamp-2">
-            {content}
-          </p>
+          <p className="text-base-content/70 text-sm mb-3 line-clamp-2">{content}</p>
 
           {/* Tags */}
           {tags && tags.length > 0 && (
@@ -111,7 +109,7 @@ export default function PostCard({
               {tags.slice(0, 3).map((tag, index) => (
                 <span
                   key={index}
-                  className="px-2 py-1 bg-neutral-800/50 text-primary-400 text-xs rounded-md hover:bg-neutral-800 transition-colors cursor-pointer"
+                  className="px-2 py-1 bg-primary/10 text-primary text-xs rounded-md hover:bg-primary/20 transition-colors cursor-pointer"
                 >
                   #{tag}
                 </span>
@@ -120,15 +118,10 @@ export default function PostCard({
           )}
 
           {/* Stats */}
-          <div className="flex items-center gap-4 text-sm text-neutral-500">
+          <div className="flex items-center gap-4 text-sm text-base-content/60">
             {/* Upvotes */}
-            <div className="flex items-center gap-1.5 hover:text-primary-400 transition-colors cursor-pointer">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+            <div className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -141,12 +134,7 @@ export default function PostCard({
 
             {/* Views */}
             <div className="flex items-center gap-1.5">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -164,13 +152,8 @@ export default function PostCard({
             </div>
 
             {/* Comments */}
-            <div className="flex items-center gap-1.5 hover:text-primary-400 transition-colors cursor-pointer">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+            <div className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -184,12 +167,8 @@ export default function PostCard({
         </div>
 
         {/* Three-dot Menu */}
-        <button className="text-neutral-500 hover:text-neutral-300 transition-colors p-1 opacity-0 group-hover:opacity-100">
-          <svg
-            className="w-5 h-5"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-          >
+        <button className="text-base-content/60 hover:text-base-content transition-colors p-1 opacity-0 group-hover:opacity-100">
+          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
           </svg>
         </button>
