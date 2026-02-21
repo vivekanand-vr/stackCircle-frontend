@@ -42,10 +42,16 @@ export default function PostCard({
     switch (type) {
       case 'QUESTION':
         return 'text-accent-blue';
+      case 'PROBLEM':
+        return 'text-amber-400';
+      case 'IDEA':
+        return 'text-accent-green';
+      case 'TUTORIAL':
+        return 'text-primary-400';
       case 'DISCUSSION':
         return 'text-primary-400';
-      case 'ARTICLE':
-        return 'text-accent-green';
+      case 'SHOWCASE':
+        return 'text-accent-blue';
       case 'ANNOUNCEMENT':
         return 'text-accent-orange';
       default:

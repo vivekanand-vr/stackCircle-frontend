@@ -99,34 +99,25 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-(--background-primary)">
-      {/* Background decorative elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-32 w-96 h-96 bg-(--color-primary) opacity-10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-(--color-secondary) opacity-10 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-base-200">
       {/* Register Card */}
       <div className="relative w-full max-w-md">
-        {/* Glow effect */}
-        <div className="absolute -inset-1 bg-linear-to-r from-(--color-primary) to-(--color-secondary) rounded-2xl opacity-20 blur-xl" />
-
         {/* Card content */}
-        <div className="relative bg-(--card-background) border border-(--card-border) rounded-2xl p-8 shadow-2xl">
+        <div className="card bg-base-100 shadow-xl p-8">
           {/* Logo/Brand */}
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-(--color-primary) to-(--color-secondary) bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold text-primary">
               CodeDiscuss
             </h1>
-            <p className="text-(--text-secondary) mt-2">
+            <p className="text-base-content/70 mt-2">
               Join the community of developers
             </p>
           </div>
 
           {/* General Error */}
           {errors.general && (
-            <div className="mb-6 p-4 rounded-lg bg-(--color-error)/10 border border-(--color-error)/30">
-              <p className="text-(--color-error) text-sm flex items-center gap-2">
+            <div className="alert alert-error mb-6">
+              <p className="text-sm flex items-center gap-2">
                 <svg
                   className="w-5 h-5 shrink-0"
                   fill="currentColor"
@@ -297,7 +288,7 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="focus:outline-none hover:text-(--color-primary) transition-colors"
+                  className="focus:outline-none hover:text-primary transition-colors"
                 >
                   {showConfirmPassword ? (
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -336,13 +327,13 @@ export default function RegisterPage() {
                 checked={formData.acceptTerms}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-4 h-4 mt-1 text-(--color-primary) bg-(--input-background) border-(--input-border) rounded focus:ring-2 focus:ring-(--color-primary) cursor-pointer"
+                className="checkbox checkbox-primary"
               />
-              <label className="text-sm text-(--text-secondary) cursor-pointer">
+              <label className="text-sm text-base-content/70 cursor-pointer">
                 I agree to the{' '}
                 <Link
                   href="/terms"
-                  className="text-(--color-primary) hover:text-(--color-primary-hover) font-medium"
+                  className="link link-primary font-medium"
                   target="_blank"
                 >
                   Terms of Service
@@ -350,7 +341,7 @@ export default function RegisterPage() {
                 and{' '}
                 <Link
                   href="/privacy"
-                  className="text-(--color-primary) hover:text-(--color-primary-hover) font-medium"
+                  className="link link-primary font-medium"
                   target="_blank"
                 >
                   Privacy Policy
@@ -358,7 +349,7 @@ export default function RegisterPage() {
               </label>
             </div>
             {errors.acceptTerms && (
-              <p className="text-sm text-(--color-error) flex items-center gap-1 -mt-3">
+              <p className="text-sm text-error flex items-center gap-1 -mt-3">
                 <svg
                   className="w-4 h-4"
                   fill="currentColor"
@@ -388,16 +379,7 @@ export default function RegisterPage() {
           </form>
 
           {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-(--border-primary)" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-(--card-background) text-(--text-tertiary)">
-                Or continue with
-              </span>
-            </div>
-          </div>
+          <div className="divider">Or continue with</div>
 
           {/* OAuth Buttons */}
           <div className="grid grid-cols-2 gap-3">
@@ -416,11 +398,11 @@ export default function RegisterPage() {
           </div>
 
           {/* Sign In Link */}
-          <p className="text-center text-sm text-(--text-secondary) mt-6">
+          <p className="text-center text-sm text-base-content/70 mt-6">
             Already have an account?{' '}
             <Link
               href="/login"
-              className="text-(--color-primary) hover:text-(--color-primary-hover) font-semibold transition-colors"
+              className="link link-primary font-semibold"
             >
               Sign in
             </Link>

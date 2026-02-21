@@ -1,113 +1,108 @@
 /**
  * Theme Context
  * 
- * Provides theme state and functions to toggle between light and dark modes
+ * Provides theme state and functions to manage DaisyUI themes
  */
 
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { STORAGE_KEYS } from '@/config/env';
-import type { ThemeMode } from '@/lib/types/common.types';
+
+// All available DaisyUI themes
+export const AVAILABLE_THEMES = [
+  'light',
+  'dark',
+  'cupcake',
+  'bumblebee',
+  'emerald',
+  'corporate',
+  'synthwave',
+  'retro',
+  'cyberpunk',
+  'valentine',
+  'halloween',
+  'garden',
+  'forest',
+  'aqua',
+  'lofi',
+  'pastel',
+  'fantasy',
+  'wireframe',
+  'black',
+  'luxury',
+  'dracula',
+  'cmyk',
+  'autumn',
+  'business',
+  'acid',
+  'lemonade',
+  'night',
+  'coffee',
+  'winter',
+  'dim',
+  'nord',
+  'sunset',
+] as const;
+
+export type DaisyTheme = typeof AVAILABLE_THEMES[number];
 
 interface ThemeContextType {
-  theme: ThemeMode;
-  actualTheme: 'light' | 'dark';
-  setTheme: (theme: ThemeMode) => void;
-  toggleTheme: () => void;
+  currentTheme: DaisyTheme;
+  setTheme: (theme: DaisyTheme) => void;
+  availableThemes: readonly DaisyTheme[];
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 interface ThemeProviderProps {
   children: React.ReactNode;
-  defaultTheme?: ThemeMode;
+  defaultTheme?: DaisyTheme;
 }
 
-export function ThemeProvider({ children, defaultTheme = 'system' }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<ThemeMode>(defaultTheme);
+export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProviderProps) {
+  const [currentTheme, setCurrentTheme] = useState<DaisyTheme>(defaultTheme);
   const [mounted, setMounted] = useState(false);
-
-  // Get the actual theme (resolving 'system' to 'light' or 'dark')
-  const getActualTheme = useCallback((): 'light' | 'dark' => {
-    if (theme === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    return theme;
-  }, [theme]);
-
-  const [actualTheme, setActualTheme] = useState<'light' | 'dark'>('light');
 
   // Initialize theme from localStorage
   useEffect(() => {
     setMounted(true);
     
-    const storedTheme = localStorage.getItem(STORAGE_KEYS.THEME) as ThemeMode | null;
-    if (storedTheme) {
-      setThemeState(storedTheme);
+    const storedTheme = localStorage.getItem(STORAGE_KEYS.THEME) as DaisyTheme | null;
+    if (storedTheme && AVAILABLE_THEMES.includes(storedTheme)) {
+      setCurrentTheme(storedTheme);
     }
   }, []);
 
-  // Update actual theme when theme changes
+  // Update theme when it changes
   useEffect(() => {
     if (!mounted) return;
 
-    const actual = getActualTheme();
-    setActualTheme(actual);
-
-    // Apply theme to document
+    // Apply theme to document for DaisyUI
     const root = document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(actual);
+    root.setAttribute('data-theme', currentTheme);
 
-    // Update meta theme-color
+    // Update meta theme-color based on theme
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
+      const darkThemes = ['dark', 'synthwave', 'halloween', 'forest', 'black', 'luxury', 'dracula', 'business', 'night', 'coffee', 'dim'];
+      const isDark = darkThemes.includes(currentTheme);
       metaThemeColor.setAttribute(
         'content',
-        actual === 'dark' ? '#030712' : '#ffffff'
+        isDark ? '#0f0b17' : '#ffffff'
       );
     }
-  }, [theme, mounted, getActualTheme]);
+  }, [currentTheme, mounted]);
 
-  // Listen for system theme changes
-  useEffect(() => {
-    if (theme !== 'system') return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => {
-      const actual = getActualTheme();
-      setActualTheme(actual);
-      
-      const root = document.documentElement;
-      root.classList.remove('light', 'dark');
-      root.classList.add(actual);
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [theme, getActualTheme]);
-
-  const setTheme = useCallback((newTheme: ThemeMode) => {
-    setThemeState(newTheme);
+  const setTheme = useCallback((newTheme: DaisyTheme) => {
+    setCurrentTheme(newTheme);
     localStorage.setItem(STORAGE_KEYS.THEME, newTheme);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    if (theme === 'system') {
-      // If system, switch to opposite of current actual theme
-      setTheme(actualTheme === 'dark' ? 'light' : 'dark');
-    } else {
-      // Toggle between light and dark
-      setTheme(theme === 'light' ? 'dark' : 'light');
-    }
-  }, [theme, actualTheme, setTheme]);
-
   const value: ThemeContextType = {
-    theme,
-    actualTheme,
+    currentTheme,
     setTheme,
-    toggleTheme,
+    availableThemes: AVAILABLE_THEMES,
   };
 
   // Prevent flash of unstyled content

@@ -6,8 +6,11 @@ import type { User } from './user.types';
 
 export enum PostType {
   QUESTION = 'QUESTION',
+  PROBLEM = 'PROBLEM',
+  IDEA = 'IDEA',
+  TUTORIAL = 'TUTORIAL',
   DISCUSSION = 'DISCUSSION',
-  ARTICLE = 'ARTICLE',
+  SHOWCASE = 'SHOWCASE',
   ANNOUNCEMENT = 'ANNOUNCEMENT',
 }
 

@@ -36,7 +36,7 @@ interface CreatePostFormData {
 const postSchema = z.object({
   title: z.string().min(10, 'Title must be at least 10 characters').max(200),
   content: z.string().min(20, 'Content must be at least 20 characters'),
-  type: z.enum(['QUESTION', 'DISCUSSION', 'ARTICLE', 'ANNOUNCEMENT']),
+  type: z.enum(['QUESTION', 'PROBLEM', 'IDEA', 'TUTORIAL', 'DISCUSSION', 'SHOWCASE', 'ANNOUNCEMENT']),
   tags: z.array(z.string()).max(5, 'Maximum 5 tags allowed'),
 });
 
@@ -238,7 +238,7 @@ export default function CreatePostPage() {
                 Post Type
               </label>
               <div className="grid grid-cols-2 gap-2">
-                {(['QUESTION', 'DISCUSSION', 'ARTICLE', 'ANNOUNCEMENT'] as const).map((type) => (
+                {(['QUESTION', 'PROBLEM', 'IDEA', 'TUTORIAL', 'DISCUSSION', 'SHOWCASE', 'ANNOUNCEMENT'] as const).map((type) => (
                   <button
                     key={type}
                     type="button"

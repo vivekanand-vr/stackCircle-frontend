@@ -8,10 +8,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
+import { useTheme } from '@/lib/context/ThemeContext';
 
 export default function TopNavigation() {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
+  const { currentTheme, setTheme } = useTheme();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -50,14 +52,14 @@ export default function TopNavigation() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-surface-darker border-b border-neutral-800/50 backdrop-blur-sm">
+    <nav className="sticky top-0 z-50 bg-base-200 border-b border-base-300 backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           {/* Logo/Brand */}
           <div className="flex items-center gap-4">
             <button
               onClick={() => router.push('/')}
-              className="text-xl font-bold text-primary-400 hover:text-primary-300 transition-colors"
+              className="text-xl font-bold text-primary hover:text-primary/80 transition-colors"
             >
               Ideas
             </button>
@@ -65,15 +67,53 @@ export default function TopNavigation() {
 
           {/* Right Side Actions */}
           <div className="flex items-center gap-4">
+            {/* Theme Toggle */}
+            <button
+              onClick={() => setTheme(currentTheme === 'dark' ? 'light' : 'dark')}
+              className="btn btn-ghost btn-sm btn-circle"
+              aria-label="Toggle theme"
+              title={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {currentTheme === 'dark' ? (
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+                  />
+                </svg>
+              ) : (
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                  />
+                </svg>
+              )}
+            </button>
+
             {/* Search */}
             <div className="relative">
               <input
                 type="text"
                 placeholder="Search"
-                className="w-64 px-4 py-2 pl-10 bg-neutral-800/50 text-neutral-200 rounded-lg border border-neutral-700/50 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all placeholder:text-neutral-500"
+                className="input input-bordered input-sm w-64 pl-10"
               />
               <svg
-                className="w-5 h-5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-5 h-5 text-base-content/40 absolute left-3 top-1/2 -translate-y-1/2"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -91,7 +131,7 @@ export default function TopNavigation() {
             {isAuthenticated && (
               <button
                 onClick={() => router.push('/create-post')}
-                className="flex items-center gap-2 px-4 py-2 bg-accent-green text-white rounded-lg font-medium hover:bg-accent-green/90 transition-colors shadow-lg shadow-accent-green/20"
+                className="btn btn-accent btn-sm gap-2"
               >
                 <svg
                   className="w-5 h-5"
@@ -115,7 +155,9 @@ export default function TopNavigation() {
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center gap-2 p-1 rounded-lg hover:bg-neutral-800/50 transition-colors"
+                  className="btn btn-ghost btn-sm btn-circle"
+                  aria-haspopup="menu"
+                  aria-expanded={isDropdownOpen}
                 >
                   {user.profileImage ? (
                     <img
@@ -124,7 +166,7 @@ export default function TopNavigation() {
                       className="w-8 h-8 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-primary-500/20 text-primary-400 flex items-center justify-center text-sm font-medium">
+                    <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-medium">
                       {getInitials(user.firstName, user.lastName, user.username)}
                     </div>
                   )}
@@ -132,9 +174,9 @@ export default function TopNavigation() {
 
                 {/* Dropdown Menu */}
                 {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 bg-surface-darker border border-neutral-800/50 rounded-lg shadow-xl overflow-hidden">
+                  <div className="absolute right-0 mt-2 w-64 bg-base-200 border border-base-300 rounded-lg shadow-xl overflow-hidden">
                     {/* User Info */}
-                    <div className="p-4 border-b border-neutral-800/50">
+                    <div className="p-4 border-b border-base-300">
                       <div className="flex items-center gap-3">
                         {user.profileImage ? (
                           <img
@@ -143,17 +185,17 @@ export default function TopNavigation() {
                             className="w-10 h-10 rounded-full object-cover"
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-primary-500/20 text-primary-400 flex items-center justify-center text-sm font-medium">
+                          <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-medium">
                             {getInitials(user.firstName, user.lastName, user.username)}
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-neutral-200 truncate">
+                          <p className="text-sm font-semibold text-base-content truncate">
                             {user.firstName && user.lastName
                               ? `${user.firstName} ${user.lastName}`
                               : user.username}
                           </p>
-                          <p className="text-xs text-neutral-400 truncate">@{user.username}</p>
+                          <p className="text-xs text-base-content/60 truncate">@{user.username}</p>
                         </div>
                       </div>
                     </div>
@@ -162,13 +204,13 @@ export default function TopNavigation() {
                     <div className="py-1">
                       <button
                         onClick={() => {
-                          router.push(`/profile/${user.username}`);
+                          router.push('/profile');
                           setIsDropdownOpen(false);
                         }}
-                        className="w-full px-4 py-2 text-left text-sm text-neutral-300 hover:bg-neutral-800/50 transition-colors flex items-center gap-3"
+                        className="w-full px-4 py-2.5 text-left text-sm text-base-content hover:bg-base-300 transition-colors flex items-center gap-3"
                       >
                         <svg
-                          className="w-5 h-5 text-neutral-400"
+                          className="w-5 h-5 text-base-content/60"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -187,10 +229,10 @@ export default function TopNavigation() {
                           router.push('/settings');
                           setIsDropdownOpen(false);
                         }}
-                        className="w-full px-4 py-2 text-left text-sm text-neutral-300 hover:bg-neutral-800/50 transition-colors flex items-center gap-3"
+                        className="w-full px-4 py-2.5 text-left text-sm text-base-content hover:bg-base-300 transition-colors flex items-center gap-3"
                       >
                         <svg
-                          className="w-5 h-5 text-neutral-400"
+                          className="w-5 h-5 text-base-content/60"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -213,10 +255,10 @@ export default function TopNavigation() {
                     </div>
 
                     {/* Logout */}
-                    <div className="py-1 border-t border-neutral-800/50">
+                    <div className="py-1">
                       <button
                         onClick={handleLogout}
-                        className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-neutral-800/50 transition-colors flex items-center gap-3"
+                        className="w-full px-4 py-2.5 text-left text-sm text-error hover:bg-error/10 transition-colors flex items-center gap-3"
                       >
                         <svg
                           className="w-5 h-5"
@@ -240,7 +282,7 @@ export default function TopNavigation() {
             ) : (
               <button
                 onClick={() => router.push('/login')}
-                className="px-4 py-2 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 Login
               </button>
