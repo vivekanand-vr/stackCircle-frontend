@@ -1,30 +1,29 @@
 @import "tailwindcss";
-@plugin "daisyui";
 
-/* DaisyUI Custom Themes Configuration */
+/* Light theme configuration */
 :root {
   color-scheme: light;
   
-  /* DaisyUI color overrides for light theme */
-  --p: 262 80% 50%;        /* primary - purple */
-  --s: 293 69% 49%;        /* secondary - pink */
-  --a: 142 71% 45%;        /* accent - green */
-  --n: 261 26% 22%;        /* neutral - dark purple-gray */
-  --b1: 0 0% 100%;         /* base-100 - white */
-  --b2: 261 26% 98%;       /* base-200 - very light purple */
-  --b3: 258 18% 95%;       /* base-300 - light purple-gray */
-  --bc: 261 26% 22%;       /* base-content - dark text */
+  /* Color variables */
+  --primary: 139 92 246;        /* purple-500 */
+  --secondary: 236 72 153;      /* pink-500 */
+  --accent: 34 197 94;          /* green-500 */
+  
+  /* Base colors */
+  --bg-base: 255 255 255;       /* white */
+  --bg-secondary: 249 250 251;  /* gray-50 */
+  --bg-tertiary: 243 244 246;   /* gray-100 */
+  --text-base: 17 24 39;        /* gray-900 */
+  --text-secondary: 107 114 128; /* gray-500 */
+  
+  /* Border */
+  --border: 229 231 235;        /* gray-200 */
   
   /* Status colors */
-  --su: 142 71% 45%;       /* success - green */
-  --wa: 38 92% 50%;        /* warning - orange */
-  --er: 4 90% 58%;         /* error - red */
-  --in: 189 94% 43%;       /* info - cyan */
-  
-  /* Rounded corners */
-  --rounded-box: 0.5rem;
-  --rounded-btn: 0.5rem;
-  --rounded-badge: 1rem;
+  --success: 34 197 94;         /* green-500 */
+  --warning: 251 146 60;        /* orange-400 */
+  --error: 239 68 68;           /* red-500 */
+  --info: 6 182 212;            /* cyan-500 */
 }
 
 /* Dark theme configuration */
@@ -32,26 +31,134 @@
 .dark {
   color-scheme: dark;
   
-  /* DaisyUI color overrides for dark theme */
-  --p: 262 80% 50%;        /* primary - purple */
-  --s: 293 69% 49%;        /* secondary - pink */
-  --a: 142 71% 45%;        /* accent - green */
-  --n: 261 40% 12%;        /* neutral - very dark purple */
-  --b1: 261 65% 6%;        /* base-100 - near black purple */
-  --b2: 261 44% 11%;       /* base-200 - dark purple */
-  --b3: 261 34% 17%;       /* base-300 - medium dark purple */
-  --bc: 261 26% 98%;       /* base-content - light text */
+  /* Color variables */
+  --primary: 139 92 246;        /* purple-500 */
+  --secondary: 236 72 153;      /* pink-500 */
+  --accent: 34 197 94;          /* green-500 */
+  
+  /* Base colors */
+  --bg-base: 17 24 39;          /* gray-900 */
+  --bg-secondary: 31 41 55;     /* gray-800 */
+  --bg-tertiary: 55 65 81;      /* gray-700 */
+  --text-base: 249 250 251;     /* gray-50 */
+  --text-secondary: 156 163 175; /* gray-400 */
+  
+  /* Border */
+  --border: 55 65 81;           /* gray-700 */
   
   /* Status colors */
-  --su: 142 71% 45%;       /* success - green */
-  --wa: 38 92% 50%;        /* warning - orange */
-  --er: 4 90% 58%;         /* error - red */
-  --in: 189 94% 43%;       /* info - cyan */
-  
-  /* Rounded corners */
-  --rounded-box: 0.5rem;
-  --rounded-btn: 0.5rem;
-  --rounded-badge: 1rem;
+  --success: 34 197 94;         /* green-500 */
+  --warning: 251 146 60;        /* orange-400 */
+  --error: 239 68 68;           /* red-500 */
+  --info: 6 182 212;            /* cyan-500 */
+}
+
+/* Utility CSS classes using variables */
+.bg-base-100 { background-color: rgb(var(--bg-base)); }
+.bg-base-200 { background-color: rgb(var(--bg-secondary)); }
+.bg-base-300 { background-color: rgb(var(--bg-tertiary)); }
+
+.text-base-content { color: rgb(var(--text-base)); }
+.text-base-content\/60 { color: rgb(var(--text-base) / 0.6); }
+
+.border-base-300 { border-color: rgb(var(--border)); }
+
+/* Button styles */
+.btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition-property: all;
+  transition-duration: 200ms;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary {
+  color: white;
+  background-color: rgb(var(--primary));
+}
+
+.btn-primary:hover {
+  background-color: rgb(var(--primary) / 0.9);
+}
+
+.btn-secondary {
+  background-color: rgb(var(--bg-secondary));
+  color: rgb(var(--text-base));
+}
+
+.btn-secondary:hover {
+  background-color: rgb(var(--bg-tertiary));
+}
+
+/* Input styles */
+.input {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  transition-property: color, background-color, border-color;
+  transition-duration: 200ms;
+  background-color: rgb(var(--bg-base));
+  border-color: rgb(var(--border));
+  color: rgb(var(--text-base));
+}
+
+.input:focus {
+  outline: 2px solid rgb(var(--primary));
+  outline-offset: 2px;
+}
+
+.input-bordered {
+  border-width: 1px;
+}
+
+/* Card styles */
+.card {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background-color: rgb(var(--bg-base));
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+/* Alert styles */
+.alert {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.alert-info {
+  background-color: rgb(var(--info) / 0.1);
+  color: rgb(var(--info));
+}
+
+.alert-success {
+  background-color: rgb(var(--success) / 0.1);
+  color: rgb(var(--success));
+}
+
+.alert-error {
+  background-color: rgb(var(--error) / 0.1);
+  color: rgb(var(--error));
+}
+
+/* Badge styles */
+.badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  background-color: rgb(var(--bg-secondary));
+  color: rgb(var(--text-base));
 }
 
 /* Smooth Transitions for Theme Changes */
@@ -85,38 +192,39 @@ canvas {
 
 /* Base Styles */
 body {
-  @apply bg-base-100 text-base-content;
+  background-color: rgb(var(--bg-base));
+  color: rgb(var(--text-base));
 }
 
-/* Markdown Editor Styles - Theme Aware */
+/* Markdown Editor Styles */
 .w-md-editor {
-  background-color: oklch(var(--b2)) !important;
+  background-color: rgb(var(--bg-secondary)) !important;
   border: none !important;
-  color: oklch(var(--bc)) !important;
+  color: rgb(var(--text-base)) !important;
 }
 
 .w-md-editor-toolbar {
-  background-color: oklch(var(--b3)) !important;
-  border-bottom: 1px solid oklch(var(--bc) / 0.1) !important;
+  background-color: rgb(var(--bg-tertiary)) !important;
+  border-bottom: 1px solid rgb(var(--border)) !important;
 }
 
 .w-md-editor-toolbar button {
-  color: oklch(var(--bc) / 0.6) !important;
+  color: rgb(var(--text-secondary)) !important;
 }
 
 .w-md-editor-toolbar button:hover {
-  color: oklch(var(--p)) !important;
-  background-color: oklch(var(--p) / 0.1) !important;
+  color: rgb(var(--primary)) !important;
+  background-color: rgb(var(--primary) / 0.1) !important;
 }
 
 .w-md-editor-text {
-  background-color: oklch(var(--b2)) !important;
-  color: oklch(var(--bc)) !important;
+  background-color: rgb(var(--bg-secondary)) !important;
+  color: rgb(var(--text-base)) !important;
 }
 
 .w-md-editor-text-pre,
 .w-md-editor-text-input {
-  color: oklch(var(--bc)) !important;
+  color: rgb(var(--text-base)) !important;
 }
 
 .w-md-editor-text-pre > code,
@@ -126,9 +234,9 @@ body {
   line-height: 1.6 !important;
 }
 
-/* Markdown Preview Prose Styles - Theme Aware */
+/* Markdown Preview Prose Styles */
 .prose-invert {
-  color: oklch(var(--bc));
+  color: rgb(var(--text-base));
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
@@ -139,7 +247,7 @@ body {
 .prose-invert h4,
 .prose-invert h5,
 .prose-invert h6 {
-  color: oklch(var(--bc));
+  color: rgb(var(--text-base));
   font-weight: 700;
   margin-top: 1.5em;
   margin-bottom: 0.75em;
@@ -148,13 +256,13 @@ body {
 
 .prose-invert h1 {
   font-size: 2em;
-  border-bottom: 2px solid oklch(var(--bc) / 0.2);
+  border-bottom: 2px solid rgb(var(--border));
   padding-bottom: 0.3em;
 }
 
 .prose-invert h2 {
   font-size: 1.5em;
-  border-bottom: 1px solid oklch(var(--bc) / 0.2);
+  border-bottom: 1px solid rgb(var(--border));
   padding-bottom: 0.3em;
 }
 
@@ -171,25 +279,25 @@ body {
 }
 
 .prose-invert a {
-  color: oklch(var(--p));
+  color: rgb(var(--primary));
   text-decoration: none;
   font-weight: 500;
   word-break: break-all;
 }
 
 .prose-invert a:hover {
-  color: oklch(var(--p) / 0.8);
+  color: rgb(var(--primary) / 0.8);
   text-decoration: underline;
 }
 
 .prose-invert strong {
-  color: oklch(var(--bc));
+  color: rgb(var(--text-base));
   font-weight: 600;
 }
 
 .prose-invert code {
-  background-color: oklch(var(--b3));
-  color: oklch(var(--s));
+  background-color: rgb(var(--bg-tertiary));
+  color: rgb(var(--secondary));
   padding: 0.2em 0.4em;
   border-radius: 0.25rem;
   font-size: 0.875em;
@@ -199,8 +307,8 @@ body {
 }
 
 .prose-invert pre {
-  background-color: oklch(var(--b2));
-  border: 1px solid oklch(var(--bc) / 0.2);
+  background-color: rgb(var(--bg-secondary));
+  border: 1px solid rgb(var(--border));
   border-radius: 0.5rem;
   padding: 1em;
   overflow-x: auto;
@@ -209,17 +317,17 @@ body {
 
 .prose-invert pre code {
   background-color: transparent;
-  color: oklch(var(--bc));
+  color: rgb(var(--text-base));
   padding: 0;
   font-size: 0.875em;
   line-height: 1.7;
 }
 
 .prose-invert blockquote {
-  border-left: 4px solid oklch(var(--p));
+  border-left: 4px solid rgb(var(--primary));
   padding-left: 1em;
   margin: 1em 0;
-  color: oklch(var(--bc) / 0.7);
+  color: rgb(var(--text-secondary));
   font-style: italic;
 }
 
@@ -244,7 +352,7 @@ body {
 
 .prose-invert hr {
   border: none;
-  border-top: 2px solid oklch(var(--bc) / 0.2);
+  border-top: 2px solid rgb(var(--border));
   margin: 2em 0;
 }
 
@@ -256,19 +364,19 @@ body {
 
 .prose-invert th,
 .prose-invert td {
-  border: 1px solid oklch(var(--bc) / 0.2);
+  border: 1px solid rgb(var(--border));
   padding: 0.5em 1em;
   text-align: left;
 }
 
 .prose-invert th {
-  background-color: oklch(var(--b3));
+  background-color: rgb(var(--bg-tertiary));
   font-weight: 600;
-  color: oklch(var(--bc));
+  color: rgb(var(--text-base));
 }
 
 .prose-invert tr:nth-child(even) {
-  background-color: oklch(var(--b2));
+  background-color: rgb(var(--bg-secondary));
 }
 
 .prose-invert img {
@@ -279,15 +387,19 @@ body {
 }
 
 .prose-purple a {
-  color: oklch(var(--p));
+  color: rgb(var(--primary));
 }
 
 .prose-purple a:hover {
-  color: oklch(var(--p) / 0.8);
+  color: rgb(var(--primary) / 0.8);
 }
 
 .prose-purple code {
-  color: oklch(var(--s));
+  color: rgb(var(--secondary));
+}
+
+.prose-purple blockquote {
+  border-left-color: rgb(var(--primary));
 }
 
 /* Utility Classes for Text Overflow */
@@ -301,12 +413,7 @@ body {
   word-break: break-word;
 }
 
-/* Prevent text overflow in containers */
 .text-break-all {
   word-break: break-all;
-}
-
-.prose-purple blockquote {
-  border-left-color: oklch(var(--p));
 }
 

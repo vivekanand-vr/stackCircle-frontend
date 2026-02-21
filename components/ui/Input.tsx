@@ -1,7 +1,7 @@
 /**
  * Input Component
  * 
- * Reusable input component with DaisyUI styling and error handling
+ * Reusable input component with custom styling and error handling
  */
 
 import React from 'react';
@@ -34,7 +34,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     // Generate unique ID if not provided
     const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
 
-    // Base DaisyUI input styles
+    // Base input styles
     const baseStyles = ['input', 'input-bordered'];
 
     // Error styles

@@ -1,7 +1,7 @@
 /**
  * Button Component
  * 
- * Reusable button component with DaisyUI styling
+ * Reusable button component with custom styling
  */
 
 import React from 'react';
@@ -28,10 +28,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    // Base DaisyUI button class
+    // Base button class
     const baseStyles = ['btn'];
 
-    // Variant styles using DaisyUI classes
+    // Variant styles
     const variantStyles = {
       primary: ['btn-primary'],
       secondary: ['btn-secondary'],
@@ -39,7 +39,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost: ['btn-ghost'],
     };
 
-    // Size styles using DaisyUI classes
+    // Size styles
     const sizeStyles = {
       sm: ['btn-sm'],
       md: ['btn-md'],

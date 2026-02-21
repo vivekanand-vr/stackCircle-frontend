@@ -8,7 +8,6 @@
 import React from 'react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import ThemeSelector from '@/components/ui/ThemeSelector';
 
 export default function ProfilePage() {
   const { user, isAuthenticated } = useAuth();
@@ -204,7 +203,6 @@ export default function ProfilePage() {
             <p className="text-base-content/60 mb-6">
               Choose from {32} available themes to personalize your experience
             </p>
-            <ThemeSelector />
           </div>
         </div>
 
