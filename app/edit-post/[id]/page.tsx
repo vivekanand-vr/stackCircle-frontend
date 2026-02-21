@@ -43,7 +43,7 @@ const postSchema = z.object({
 export default function EditPostPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const postId = params.id as string;
 
   const [formData, setFormData] = useState<EditPostFormData>({
@@ -57,6 +57,14 @@ export default function EditPostPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Redirect if not authenticated (but only after auth is initialized)
+  useEffect(() => {
+    if (!isAuthLoading && !isAuthenticated) {
+      console.log('⚠️ Not authenticated - redirecting to login');
+      router.push('/login');
+    }
+  }, [isAuthLoading, isAuthenticated, router]);
 
   // Load post data
   useEffect(() => {

@@ -5,21 +5,273 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useRouter } from 'next/navigation';
+import { UserService, type UserStats } from '@/lib/api/services/user.service';
+import { 
+  KeyRound, 
+  Lock, 
+  Bell, 
+  Settings, 
+  LucideIcon, 
+  Edit, 
+  Mail,
+  FileText,
+  MessageSquare,
+  ThumbsUp,
+  Palette,
+  Loader2,
+  MapPin,
+  Globe,
+  Github,
+  Linkedin,
+  Briefcase,
+  Award,
+  Code
+} from 'lucide-react';
+
+// Profile stats configuration
+interface StatCard {
+  id: string;
+  label: string;
+  value: number;
+  description: string;
+  icon: LucideIcon;
+  colorClass: 'primary' | 'secondary' | 'accent';
+}
+
+// Function to generate stats data from API response
+const generateStatsData = (stats: UserStats | null): StatCard[] => [
+  {
+    id: 'posts',
+    label: 'Posts',
+    value: stats?.postCount ?? 0,
+    description: 'Total posts created',
+    icon: FileText,
+    colorClass: 'primary',
+  },
+  {
+    id: 'comments',
+    label: 'Comments',
+    value: stats?.commentCount ?? 0,
+    description: 'Total comments made',
+    icon: MessageSquare,
+    colorClass: 'secondary',
+  },
+  {
+    id: 'likes',
+    label: 'Likes',
+    value: stats?.likesReceived ?? 0,
+    description: 'Total likes received',
+    icon: ThumbsUp,
+    colorClass: 'accent',
+  },
+];
+
+// Account settings configuration
+interface SettingOption {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  description?: string;
+}
+
+const accountSettingsData: SettingOption[] = [
+  {
+    id: 'change-password',
+    label: 'Change Password',
+    icon: KeyRound,
+    description: 'Update your security credentials',
+  },
+  {
+    id: 'privacy',
+    label: 'Privacy Settings',
+    icon: Lock,
+    description: 'Control your privacy preferences',
+  },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: Bell,
+    description: 'Manage email and push notifications',
+  },
+];
+
+// Profile Stats Grid Component
+interface ProfileStatsProps {
+  stats: StatCard[];
+}
+
+function ProfileStatsGrid({ stats }: ProfileStatsProps) {
+  const getColorClasses = (colorClass: 'primary' | 'secondary' | 'accent') => {
+    const colorMap = {
+      primary: {
+        text: 'text-primary',
+        bg: 'bg-primary/10',
+        gradient: 'from-primary/50 to-primary',
+      },
+      secondary: {
+        text: 'text-secondary',
+        bg: 'bg-secondary/10',
+        gradient: 'from-secondary/50 to-secondary',
+      },
+      accent: {
+        text: 'text-accent',
+        bg: 'bg-accent/10',
+        gradient: 'from-accent/50 to-accent',
+      },
+    };
+    return colorMap[colorClass];
+  };
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      {stats.map((stat) => {
+        const Icon = stat.icon;
+        const colors = getColorClasses(stat.colorClass);
+        return (
+          <div
+            key={stat.id}
+            className="relative overflow-hidden bg-base-200 rounded-xl shadow-lg border border-base-300 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
+          >
+            <div className="p-5 sm:p-6">
+              {/* Icon and Value Row */}
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <p className="text-xs sm:text-sm font-semibold text-base-content/60 uppercase tracking-wide mb-2">
+                    {stat.label}
+                  </p>
+                  <p className={`text-4xl sm:text-5xl font-bold ${colors.text} transition-transform group-hover:scale-105`}>
+                    {stat.value.toLocaleString()}
+                  </p>
+                </div>
+                <div className={`p-3 rounded-xl ${colors.bg} group-hover:scale-110 transition-transform`}>
+                  <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${colors.text}`} />
+                </div>
+              </div>
+              
+              {/* Description */}
+              <p className="text-xs sm:text-sm text-base-content/50 font-medium">
+                {stat.description}
+              </p>
+            </div>
+            
+            {/* Decorative gradient bar */}
+            <div className={`absolute bottom-0 left-0 right-0 h-1 bg-linear-to-r ${colors.gradient} opacity-80 group-hover:opacity-100 transition-opacity`}></div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Account Settings Component
+interface AccountSettingsProps {
+  settings: SettingOption[];
+  onSettingClick?: (settingId: string) => void;
+}
+
+function AccountSettings({ settings, onSettingClick }: AccountSettingsProps) {
+  return (
+    <div className="card bg-base-200 shadow-xl border border-base-300">
+      <div className="card-body p-4 sm:p-6">
+        <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-base-content mb-3 sm:mb-4">
+          <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+          Account Settings
+        </h2>
+        <div className="space-y-2">
+          {settings.map((setting) => {
+            const Icon = setting.icon;
+            return (
+              <button
+                key={setting.id}
+                onClick={() => onSettingClick?.(setting.id)}
+                className="btn btn-ghost justify-start w-full gap-3 hover:bg-base-300 border border-transparent hover:border-base-300 text-left"
+              >
+                <Icon className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex flex-col items-start flex-1 min-w-0">
+                  <span className="text-sm sm:text-base font-medium text-base-content">
+                    {setting.label}
+                  </span>
+                  {setting.description && (
+                    <span className="text-xs text-base-content/60 truncate w-full">
+                      {setting.description}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ProfilePage() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const router = useRouter();
+  const [stats, setStats] = useState<UserStats | null>(null);
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
-  // Redirect if not authenticated
-  React.useEffect(() => {
-    if (!isAuthenticated) {
+  // Redirect if not authenticated (but only after auth is initialized)
+  useEffect(() => {
+    if (!isAuthLoading && !isAuthenticated) {
+      console.log('⚠️ Not authenticated - redirecting to login');
       router.push('/login');
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthLoading, isAuthenticated, router]);
 
+  // Fetch user stats
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!user?.id) return;
+
+      try {
+        setIsLoadingStats(true);
+        setStatsError(null);
+        const userStats = await UserService.getUserStats(user.id);
+        setStats(userStats);
+      } catch (error) {
+        console.error('Failed to fetch user stats:', error);
+        setStatsError('Failed to load statistics');
+        // Set default stats on error
+        setStats({
+          postCount: 0,
+          commentCount: 0,
+          likesReceived: 0,
+          followerCount: 0,
+          followingCount: 0,
+        });
+      } finally {
+        setIsLoadingStats(false);
+      }
+    };
+
+    fetchStats();
+  }, [user?.id]);
+
+  // Handle settings click
+  const handleSettingClick = (settingId: string) => {
+    console.log('Setting clicked:', settingId);
+    // TODO: Implement navigation or modal opening based on settingId
+  };
+
+  // Show loading state while auth is initializing
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen bg-base-100 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+          <p className="text-base-content/60">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render if not authenticated (will redirect)
   if (!isAuthenticated || !user) {
     return null;
   }
@@ -36,28 +288,28 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-base-100">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
         {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-base-content">My Profile</h1>
-          <p className="text-base-content/60 mt-2">Manage your profile and preferences</p>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-base-content">My Profile</h1>
+          <p className="text-base-content/60 mt-2 text-sm sm:text-base">Manage your profile and preferences</p>
         </div>
 
         {/* Profile Card */}
-        <div className="card bg-base-200 shadow-xl mb-8">
-          <div className="card-body">
-            <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
+        <div className="card bg-base-200 shadow-xl mb-6 sm:mb-8 border border-base-300">
+          <div className="card-body p-4 sm:p-6">
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center">
               {/* Profile Image */}
-              <div className="avatar">
-                <div className="w-24 h-24 rounded-full">
+              <div className="avatar mx-auto sm:mx-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full ring-2 ring-primary/20 ring-offset-2 ring-offset-base-100">
                   {user.profileImage ? (
                     <img
                       src={user.profileImage}
                       alt={user.username}
-                      className="object-cover"
+                      className="object-cover rounded-full"
                     />
                   ) : (
-                    <div className="w-full h-full bg-primary/20 text-primary flex items-center justify-center text-3xl font-bold">
+                    <div className="w-full h-full bg-linear-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl sm:text-3xl font-bold text-primary rounded-full">
                       {getInitials(user.firstName, user.lastName, user.username)}
                     </div>
                   )}
@@ -65,224 +317,168 @@ export default function ProfilePage() {
               </div>
 
               {/* User Details */}
-              <div className="flex-1">
-                <h2 className="text-2xl font-bold text-base-content">
-                  {user.firstName && user.lastName
-                    ? `${user.firstName} ${user.lastName}`
-                    : user.username}
-                </h2>
-                <p className="text-base-content/60 text-lg">@{user.username}</p>
+              <div className="flex-1 text-center sm:text-left">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <h2 className="text-xl sm:text-2xl font-bold text-base-content">
+                    {user.firstName && user.lastName
+                      ? `${user.firstName} ${user.lastName}`
+                      : user.username}
+                  </h2>
+                  {user.reputation !== undefined && (
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                      <Award className="w-4 h-4" />
+                      {user.reputation} Rep
+                    </span>
+                  )}
+                </div>
+                <p className="text-base-content/60 text-base sm:text-lg mt-1">@{user.username}</p>
                 {user.email && (
-                  <p className="text-base-content/60 mt-2">
+                  <p className="text-base-content/70 mt-2 text-sm sm:text-base">
                     <span className="inline-flex items-center gap-2">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                        />
-                      </svg>
+                      <Mail className="w-4 h-4 text-base-content/60" />
                       {user.email}
                     </span>
+                  </p>
+                )}
+                {user.jobTitle && user.company && (
+                  <p className="text-base-content/70 mt-1 text-sm sm:text-base">
+                    <span className="inline-flex items-center gap-2">
+                      <Briefcase className="w-4 h-4 text-base-content/60" />
+                      {user.jobTitle} at {user.company}
+                    </span>
+                  </p>
+                )}
+                {user.bio && (
+                  <p className="text-base-content/60 mt-3 text-sm sm:text-base italic">
+                    &quot;{user.bio}&quot;
                   </p>
                 )}
               </div>
 
               {/* Edit Button */}
-              <button className="btn btn-outline btn-primary">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
-                Edit Profile
+              <button className="btn btn-outline btn-primary w-full sm:w-auto gap-2">
+                <Edit className="w-5 h-5" />
+                <span>Edit Profile</span>
               </button>
             </div>
           </div>
         </div>
 
+        {/* Additional Info Card */}
+        {(user.location || user.website || user.githubProfile || user.linkedinProfile || (user.skills && user.skills.length > 0)) && (
+          <div className="card bg-base-200 shadow-xl mb-6 sm:mb-8 border border-base-300">
+            <div className="card-body p-4 sm:p-6">
+              <h3 className="text-lg sm:text-xl font-bold text-base-content mb-4">Additional Information</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {user.location && (
+                  <div className="flex items-center gap-3 text-base-content/70">
+                    <MapPin className="w-5 h-5 text-primary shrink-0" />
+                    <span className="text-sm sm:text-base">{user.location}</span>
+                  </div>
+                )}
+                {user.website && (
+                  <div className="flex items-center gap-3 text-base-content/70">
+                    <Globe className="w-5 h-5 text-primary shrink-0" />
+                    <a 
+                      href={user.website.startsWith('http') ? user.website : `https://${user.website}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm sm:text-base hover:text-primary transition-colors truncate"
+                    >
+                      {user.website}
+                    </a>
+                  </div>
+                )}
+                {user.githubProfile && (
+                  <div className="flex items-center gap-3 text-base-content/70">
+                    <Github className="w-5 h-5 text-primary shrink-0" />
+                    <a 
+                      href={user.githubProfile.startsWith('http') ? user.githubProfile : `https://github.com/${user.githubProfile}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm sm:text-base hover:text-primary transition-colors truncate"
+                    >
+                      {user.githubProfile.replace('https://github.com/', '')}
+                    </a>
+                  </div>
+                )}
+                {user.linkedinProfile && (
+                  <div className="flex items-center gap-3 text-base-content/70">
+                    <Linkedin className="w-5 h-5 text-primary shrink-0" />
+                    <a 
+                      href={user.linkedinProfile.startsWith('http') ? user.linkedinProfile : `https://linkedin.com/in/${user.linkedinProfile}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm sm:text-base hover:text-primary transition-colors truncate"
+                    >
+                      {user.linkedinProfile.replace('https://linkedin.com/in/', '')}
+                    </a>
+                  </div>
+                )}
+              </div>
+              {user.skills && user.skills.length > 0 && (
+                <div className="mt-4 pt-4 border-t border-base-300">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Code className="w-5 h-5 text-primary" />
+                    <h4 className="font-semibold text-base-content">Skills</h4>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {user.skills.map((skill, index) => (
+                      <span
+                        key={index}
+                        className="badge badge-primary badge-outline text-xs sm:text-sm px-3 py-2"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Profile Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="stat bg-base-200 rounded-lg shadow">
-            <div className="stat-figure text-primary">
-              <svg
-                className="w-8 h-8"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
+        <div className="mb-6 sm:mb-8">
+          {isLoadingStats ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+              <span className="ml-3 text-base-content/60">Loading statistics...</span>
             </div>
-            <div className="stat-title">Posts</div>
-            <div className="stat-value text-primary">0</div>
-            <div className="stat-desc">Total posts created</div>
-          </div>
-
-          <div className="stat bg-base-200 rounded-lg shadow">
-            <div className="stat-figure text-secondary">
-              <svg
-                className="w-8 h-8"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                />
-              </svg>
+          ) : statsError ? (
+            <div className="alert alert-error">
+              <span>{statsError}</span>
             </div>
-            <div className="stat-title">Comments</div>
-            <div className="stat-value text-secondary">0</div>
-            <div className="stat-desc">Total comments made</div>
-          </div>
-
-          <div className="stat bg-base-200 rounded-lg shadow">
-            <div className="stat-figure text-accent">
-              <svg
-                className="w-8 h-8"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
-                />
-              </svg>
-            </div>
-            <div className="stat-title">Likes</div>
-            <div className="stat-value text-accent">0</div>
-            <div className="stat-desc">Total likes received</div>
-          </div>
+          ) : (
+            <ProfileStatsGrid stats={generateStatsData(stats)} />
+          )}
         </div>
 
         {/* Theme Selector Section */}
-        <div className="card bg-base-200 shadow-xl">
-          <div className="card-body">
-            <h2 className="card-title text-2xl mb-4">
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"
-                />
-              </svg>
+        <div className="card bg-base-200 shadow-xl border border-base-300 mb-6 sm:mb-8">
+          <div className="card-body p-4 sm:p-6">
+            <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-base-content mb-3 sm:mb-4">
+              <Palette className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               Theme Customization
             </h2>
-            <p className="text-base-content/60 mb-6">
-              Choose from {32} available themes to personalize your experience
+            <p className="text-base-content/60 mb-4 sm:mb-6 text-sm sm:text-base">
+              Switch between light and dark themes to personalize your experience
             </p>
+            <div className="bg-base-100 p-3 sm:p-4 rounded-lg border border-base-300">
+              <p className="text-xs sm:text-sm text-base-content/70 mb-2">Current theme settings</p>
+              <div className="flex items-center gap-2 text-base-content">
+                <span className="text-xl">🎨</span>
+                <span className="text-sm sm:text-base font-medium">Light & Dark mode available</span>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Account Settings */}
-        <div className="card bg-base-200 shadow-xl mt-8">
-          <div className="card-body">
-            <h2 className="card-title text-2xl mb-4">
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-              Account Settings
-            </h2>
-            <div className="space-y-3">
-              <button className="btn btn-ghost justify-start w-full">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
-                  />
-                </svg>
-                Change Password
-              </button>
-              <button className="btn btn-ghost justify-start w-full">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                  />
-                </svg>
-                Privacy Settings
-              </button>
-              <button className="btn btn-ghost justify-start w-full">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                  />
-                </svg>
-                Notifications
-              </button>
-            </div>
-          </div>
-        </div>
+        <AccountSettings 
+          settings={accountSettingsData} 
+          onSettingClick={handleSettingClick}
+        />
       </div>
     </div>
   );

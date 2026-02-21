@@ -8,7 +8,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { AuthService } from '@/lib/api/services/auth.service';
-import { isAuthenticated, clearAuthData } from '@/lib/api/client';
+import { clearAuthData, isAuthenticated } from '@/lib/api/client';
 import { STORAGE_KEYS } from '@/config/env';
 import type {
   User,
@@ -22,6 +22,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isLoggedIn: boolean; // Simple boolean flag
   status: RequestStatus;
   error: string | null;
   login: (credentials: LoginCredentials) => Promise<void>;
@@ -45,20 +46,34 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   /**
    * Initialize auth state from storage
+   * Simply check if token and user data exist
    */
   useEffect(() => {
     const initializeAuth = async () => {
       try {
+        // Check if token exists
         if (isAuthenticated()) {
           // Try to get user from localStorage
           const storedUser = localStorage.getItem(STORAGE_KEYS.USER_DATA);
           if (storedUser) {
             const userData = JSON.parse(storedUser);
             setUser(userData);
+            console.log('✅ Auth initialized - user restored from storage');
+          } else {
+            // Token exists but no user data - clear everything
+            console.warn('⚠️ Token exists but no user data found - clearing auth');
+            clearAuthData();
+          }
+        } else {
+          // No token - clear any stale user data
+          const storedUser = localStorage.getItem(STORAGE_KEYS.USER_DATA);
+          if (storedUser) {
+            console.warn('⚠️ No token found - clearing stale user data');
+            clearAuthData();
           }
         }
       } catch (err) {
-        console.error('Error initializing auth:', err);
+        console.error('❌ Error initializing auth:', err);
         // Clear invalid data
         clearAuthData();
       } finally {
@@ -150,6 +165,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     user,
     isLoading,
     isAuthenticated: !!user,
+    isLoggedIn: !!user, // Simple boolean based on user existence
     status,
     error,
     login,

@@ -87,18 +87,13 @@ apiClient.interceptors.response.use(
     }
 
     // Handle 401 Unauthorized - Token expired or invalid
-    if (error.response?.status === 401) {
-      const errorMessage = error.response?.data?.message || '';
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      console.warn('⚠️ Unauthorized or Forbidden - clearing auth data');
+      clearAuthData();
       
-      // Check if it's a token expiry issue
-      if (errorMessage.toLowerCase().includes('token') || errorMessage.toLowerCase().includes('unauthorized')) {
-        console.warn('Token expired or invalid - clearing auth data');
-        clearAuthData();
-        
-        // Redirect to login page
-        if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-          window.location.href = '/login';
-        }
+      // Redirect to login page
+      if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+        window.location.href = '/login';
       }
     }
 
@@ -147,13 +142,17 @@ function clearAuthData(): void {
   // Clear cookies (if any)
   Cookies.remove(COOKIE_CONFIG.ACCESS_TOKEN, { path: '/' });
   Cookies.remove(COOKIE_CONFIG.REFRESH_TOKEN, { path: '/' });
+  
+  console.log('🗑️ Auth data cleared from storage');
 }
 
 /**
  * Helper function to check if user is authenticated
+ * Simply checks if token exists in localStorage
  */
 export function isAuthenticated(): boolean {
-  const token = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) : null;
+  if (typeof window === 'undefined') return false;
+  const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
   return !!token;
 }
 
@@ -184,4 +183,4 @@ export function storeAuthTokens(accessToken: string, refreshToken?: string, reme
  * Export configured axios instance and helper functions
  */
 export default apiClient;
-export { clearAuthData, storeAuthTokens, getAuthToken };
+export { clearAuthData };

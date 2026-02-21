@@ -42,7 +42,7 @@ const postSchema = z.object({
 
 export default function CreatePostPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [formData, setFormData] = useState<CreatePostFormData>({
     title: '',
     content: '',
@@ -53,6 +53,14 @@ export default function CreatePostPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+
+  // Redirect if not authenticated (but only after auth is initialized)
+  React.useEffect(() => {
+    if (!isAuthLoading && !isAuthenticated) {
+      console.log('⚠️ Not authenticated - redirecting to login');
+      router.push('/login');
+    }
+  }, [isAuthLoading, isAuthenticated, router]);
 
   const handleAddTag = () => {
     if (tagInput.trim() && formData.tags.length < 5 && !formData.tags.includes(tagInput.trim())) {

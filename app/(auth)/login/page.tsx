@@ -18,7 +18,15 @@ import { type ZodError } from 'zod';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, isLoading } = useAuth();
+  const { login, isLoading, isAuthenticated } = useAuth();
+
+  // Redirect to home if already authenticated
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      console.log('✅ Already authenticated - redirecting to home');
+      router.push('/');
+    }
+  }, [isAuthenticated, router]);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -86,6 +94,18 @@ export default function LoginPage() {
       }
     }
   };
+
+  // Don't render login form if already authenticated
+  if (isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 bg-base-200">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-base-content/60">Redirecting...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-base-200">
