@@ -1,0 +1,97 @@
+'use client';
+
+import React from 'react';
+import Comment from '@/components/posts/Comment';
+import type { CommentData } from '@/hooks/usePostDetail';
+import type { SortOption } from '@/hooks/usePostDetail';
+import type { PostType } from '@/lib/types/post.types';
+
+interface CommentsSectionProps {
+  comments: CommentData[];
+  commentsCount: number;
+  postType: PostType;
+  newComment: string;
+  sortBy: SortOption;
+  isSubmitting: boolean;
+  onNewCommentChange: (value: string) => void;
+  onSortChange: (sort: SortOption) => void;
+  onCommentSubmit: () => void;
+  onReply: (commentId: string, content: string) => void;
+  onVote: (commentId: string, type: 'up' | 'down') => void;
+}
+
+export default function CommentsSection({
+  comments,
+  commentsCount,
+  postType,
+  newComment,
+  sortBy,
+  isSubmitting,
+  onNewCommentChange,
+  onSortChange,
+  onCommentSubmit,
+  onReply,
+  onVote,
+}: CommentsSectionProps) {
+  return (
+    <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6">
+      <h2 className="text-lg sm:text-xl font-bold text-base-content mb-4">
+        {commentsCount} {postType === 'QUESTION' ? 'Answers' : 'Comments'}
+      </h2>
+
+      {/* Sort Options */}
+      <div className="flex items-center gap-2 sm:gap-3 mb-6 pb-4 border-b border-base-300 overflow-x-auto">
+        {(['best', 'newest', 'oldest'] as const).map((sort) => (
+          <button
+            key={sort}
+            onClick={() => onSortChange(sort)}
+            className={`px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all capitalize whitespace-nowrap ${
+              sortBy === sort ? 'btn-primary' : 'btn-ghost'
+            }`}
+          >
+            {sort}
+          </button>
+        ))}
+      </div>
+
+      {/* Add Comment */}
+      <div className="mb-6">
+        <textarea
+          value={newComment}
+          onChange={(e) => onNewCommentChange(e.target.value)}
+          placeholder={`Write your ${postType === 'QUESTION' ? 'answer' : 'comment'}...`}
+          rows={4}
+          className="w-full px-4 py-3 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50"
+        />
+        <div className="flex justify-end gap-3 mt-3">
+          <button
+            onClick={onCommentSubmit}
+            disabled={isSubmitting || !newComment.trim()}
+            className="btn btn-primary"
+          >
+            {isSubmitting ? 'Posting...' : `Post ${postType === 'QUESTION' ? 'Answer' : 'Comment'}`}
+          </button>
+        </div>
+      </div>
+
+      {/* Comments List */}
+      <div className="space-y-6">
+        {comments.map((comment) => (
+          <Comment
+            key={comment.id}
+            id={comment.id}
+            content={comment.content}
+            author={comment.author}
+            likeCount={comment.likeCount}
+            dislikeCount={comment.dislikeCount}
+            createdAt={comment.createdAt}
+            isAccepted={comment.isAccepted}
+            replies={comment.replies}
+            onReply={onReply}
+            onVote={onVote}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

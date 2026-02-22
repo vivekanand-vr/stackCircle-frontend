@@ -14,10 +14,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CodeDiscuss - Technical Discussion Platform",
+  title: "StackCircle - Technical Discussion Platform",
   description: "A modern platform for developers to share knowledge, ask questions, and engage in technical discussions",
   keywords: ["coding", "programming", "discussion", "developers", "technical", "community"],
-  authors: [{ name: "CodeDiscuss Team" }],
+  authors: [{ name: "StackCircle Team" }],
 };
 
 export const viewport: Viewport = {

@@ -1,4 +1,4 @@
-# CodeDiscuss Frontend Architecture
+# StackCircle Frontend Architecture
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -13,7 +13,7 @@
 
 ## Overview
 
-This document defines the frontend architecture for **CodeDiscuss**, a modern technical discussion platform built with Next.js 16, React, TypeScript, and Tailwind CSS.
+This document defines the frontend architecture for **StackCircle**, a modern technical discussion platform built with Next.js 16, React, TypeScript, and Tailwind CSS.
 
 ### Key Goals
 - **Scalability**: Easy to add new features without affecting existing code
@@ -532,7 +532,7 @@ app/(main)/bookmarks/page.tsx
 ### Environment Variables
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api
-NEXT_PUBLIC_APP_NAME=CodeDiscuss
+NEXT_PUBLIC_APP_NAME=StackCircle
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 

@@ -33,4 +33,34 @@ const getInitials = (firstName?: string, lastName?: string, username?: string) =
   return 'U';
 };
 
-export { getImageUrl, getInitials };
+/**
+ * Generate markdown syntax for inserting an image.
+ * @param url The URL of the image.
+ * @param altText Optional alt text for the image.
+ * @returns Markdown formatted image string.
+ */
+const createImageMarkdown = (url: string, altText: string = 'Image'): string => {
+  return `\n![${altText}](${url})\n`;
+};
+
+/**
+ * Creates a full URL from a potentially relative URL using the API base URL.
+ * @param relativeUrl The relative or absolute URL.
+ * @returns The full URL string.
+ */
+const createFullUrl = (relativeUrl: string): string => {
+  const baseUrl = API_CONFIG.BASE_URL.replace('/api', '');
+  return `${baseUrl}${relativeUrl}`;
+};
+
+/**
+ * Calculate the score (upvotes - downvotes) for a post or comment.
+ * @param likeCount Number of likes
+ * @param dislikeCount Number of dislikes
+ * @returns The calculated score
+ */
+const calculateScore = (likeCount: number, dislikeCount: number): number => {
+  return likeCount - dislikeCount;
+};
+
+export { getImageUrl, getInitials, createImageMarkdown, createFullUrl, calculateScore };

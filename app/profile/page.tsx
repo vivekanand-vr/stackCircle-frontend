@@ -29,7 +29,7 @@ import {
 import AccountSettings, { SettingOption } from '@/components/profile/AccountSettings';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import ProfileStatsGrid, { StatCard } from '@/components/profile/ProfileStats';
-import EditProfileModal from '@/components/profile/EditProfileModal';
+import ProfileEditModal from '@/components/profile/ProfileEdit';
 import { useProfile } from '@/hooks/useProfile';
 
 // Function to generate stats data from API response
@@ -334,7 +334,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Edit Profile Modal */}
-      <EditProfileModal
+      <ProfileEditModal
         isOpen={isEditModalOpen}
         user={user}
         formData={formData}

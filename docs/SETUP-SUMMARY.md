@@ -214,7 +214,7 @@ lib/api/services/user.service.ts
 Make sure `.env.local` contains:
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api
-NEXT_PUBLIC_APP_NAME=CodeDiscuss
+NEXT_PUBLIC_APP_NAME=StackCircle
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
@@ -298,4 +298,4 @@ if (!emailResult.isValid) {
 
 **Setup completed successfully! 🎉**
 
-Ready to build the CodeDiscuss platform!
+Ready to build the StackCircle platform!

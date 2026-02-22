@@ -23,7 +23,7 @@ import {
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import { type UpdateUserData } from '@/lib/api/services/user.service';
 
-interface EditProfileModalProps {
+interface ProfileEditProps {
   isOpen: boolean;
   user: {
     username?: string;
@@ -45,7 +45,7 @@ interface EditProfileModalProps {
   onImageDelete: () => void;
 }
 
-export default function EditProfileModal({
+export default function ProfileEditModal({
   isOpen,
   user,
   formData,
@@ -61,7 +61,7 @@ export default function EditProfileModal({
   onRemoveSkill,
   onImageUpload,
   onImageDelete,
-}: EditProfileModalProps) {
+}: ProfileEditProps) {
   if (!isOpen) return null;
 
   return (

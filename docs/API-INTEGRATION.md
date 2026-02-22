@@ -29,7 +29,7 @@ Create a `.env.local` file:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api
-NEXT_PUBLIC_APP_NAME=CodeDiscuss
+NEXT_PUBLIC_APP_NAME=StackCircle
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 

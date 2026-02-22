@@ -13,7 +13,7 @@ export const API_CONFIG = {
 
 // App Configuration
 export const APP_CONFIG = {
-  NAME: process.env.NEXT_PUBLIC_APP_NAME || 'CodeDiscuss',
+  NAME: process.env.NEXT_PUBLIC_APP_NAME || 'StackCircle',
   URL: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
   DESCRIPTION: 'Technical discussion platform for developers',
 } as const;

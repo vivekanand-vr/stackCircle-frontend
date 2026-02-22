@@ -1,4 +1,4 @@
-# CodeDiscuss Frontend
+# StackCircle Frontend
 
 A modern technical discussion platform built with Next.js 16, React 19, TypeScript 5, and Tailwind CSS 4.
 
@@ -34,7 +34,7 @@ A modern technical discussion platform built with Next.js 16, React 19, TypeScri
    Edit `.env.local` with your configuration:
    ```env
    NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api
-   NEXT_PUBLIC_APP_NAME=CodeDiscuss
+   NEXT_PUBLIC_APP_NAME=StackCircle
    NEXT_PUBLIC_APP_URL=http://localhost:3000
    ```
 
