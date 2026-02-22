@@ -1,0 +1,284 @@
+/**
+ * useProfile Hook
+ * Custom hook to manage profile page state and logic
+ */
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/context/AuthContext';
+import { UserService, type UserStats, type UpdateUserData } from '@/lib/api/services/user.service';
+
+export function useProfile() {
+  const { user, isAuthenticated, isLoading: isAuthLoading, updateUser } = useAuth();
+  const router = useRouter();
+
+  // Stats state
+  const [stats, setStats] = useState<UserStats | null>(null);
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
+
+  // Edit profile modal state
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
+  // Form state
+  const [initialFormData, setInitialFormData] = useState<UpdateUserData>({
+    firstName: '',
+    lastName: '',
+    phoneNumber: null,
+    bio: null,
+    location: null,
+    website: null,
+    githubProfile: null,
+    linkedinProfile: null,
+    company: null,
+    jobTitle: null,
+    skills: null,
+  });
+
+  const [formData, setFormData] = useState<UpdateUserData>({
+    firstName: '',
+    lastName: '',
+    phoneNumber: null,
+    bio: null,
+    location: null,
+    website: null,
+    githubProfile: null,
+    linkedinProfile: null,
+    company: null,
+    jobTitle: null,
+    skills: null,
+  });
+
+  const [skillInput, setSkillInput] = useState('');
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  // Redirect if not authenticated (but only after auth is initialized)
+  useEffect(() => {
+    if (!isAuthLoading && !isAuthenticated) {
+      console.log('⚠️ Not authenticated - redirecting to login');
+      router.push('/login');
+    }
+  }, [isAuthLoading, isAuthenticated, router]);
+
+  // Fetch user stats
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!user?.id) return;
+
+      try {
+        setIsLoadingStats(true);
+        setStatsError(null);
+        const userStats = await UserService.getUserStats(user.id);
+        setStats(userStats);
+      } catch (error) {
+        console.error('Failed to fetch user stats:', error);
+        setStatsError('Failed to load statistics');
+        // Set default stats on error
+        setStats({
+          postCount: 0,
+          commentCount: 0,
+          likesReceived: 0,
+          followerCount: 0,
+          followingCount: 0,
+        });
+      } finally {
+        setIsLoadingStats(false);
+      }
+    };
+
+    fetchStats();
+  }, [user?.id]);
+
+  // Handle settings click
+  const handleSettingClick = (settingId: string) => {
+    console.log('Setting clicked:', settingId);
+    // TODO: Implement navigation or modal opening based on settingId
+  };
+
+  // Open edit modal and populate with current user data
+  const handleEditProfile = () => {
+    if (!user) return;
+
+    const currentData = {
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
+      phoneNumber: user.phoneNumber || null,
+      bio: user.bio || null,
+      location: user.location || null,
+      website: user.website || null,
+      githubProfile: user.githubProfile || null,
+      linkedinProfile: user.linkedinProfile || null,
+      company: user.company || null,
+      jobTitle: user.jobTitle || null,
+      skills: user.skills || null,
+    };
+
+    setInitialFormData(currentData);
+    setFormData(currentData);
+    setImagePreview(user.profileImage || null);
+    setIsEditModalOpen(true);
+  };
+
+  // Close edit modal
+  const handleCloseModal = () => {
+    setIsEditModalOpen(false);
+  };
+
+  // Handle form input changes
+  const handleInputChange = (field: keyof UpdateUserData, value: string | null) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value === '' ? null : value,
+    }));
+  };
+
+  // Handle skill management
+  const handleAddSkill = () => {
+    if (!skillInput.trim()) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      skills: [...(prev.skills || []), skillInput.trim()],
+    }));
+    setSkillInput('');
+  };
+
+  const handleRemoveSkill = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      skills: (prev.skills || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  // Handle profile image upload
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user?.id) return;
+
+    try {
+      setIsUploadingImage(true);
+
+      // Upload file directly to profile-image endpoint
+      const updatedUser = await UserService.uploadProfileImage(user.id, file);
+
+      // Update local state and auth context
+      setImagePreview(updatedUser.profileImage || null);
+      if (updateUser) {
+        updateUser(updatedUser);
+      }
+    } catch (error) {
+      console.error('Failed to upload profile image:', error);
+      alert('Failed to upload image. Please try again.');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  // Handle profile image delete
+  const handleImageDelete = async () => {
+    if (!user?.id) return;
+
+    if (!confirm('Are you sure you want to delete your profile image?')) return;
+
+    try {
+      setIsUploadingImage(true);
+
+      const updatedUser = await UserService.deleteProfileImage(user.id);
+
+      // Update local state and auth context
+      setImagePreview(null);
+      if (updateUser) {
+        updateUser(updatedUser);
+      }
+    } catch (error) {
+      console.error('Failed to delete profile image:', error);
+      alert('Failed to delete image. Please try again.');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  // Handle form submission
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user?.id) return;
+
+    try {
+      setIsSaving(true);
+
+      // Only send changed fields
+      const changedFields: Partial<UpdateUserData> = {};
+
+      (Object.keys(formData) as Array<keyof UpdateUserData>).forEach((key) => {
+        const currentValue = formData[key];
+        const initialValue = initialFormData[key];
+
+        // Handle arrays (skills) separately
+        if (Array.isArray(currentValue) && Array.isArray(initialValue)) {
+          if (JSON.stringify(currentValue) !== JSON.stringify(initialValue)) {
+            changedFields[key] = currentValue as any;
+          }
+        } else if (currentValue !== initialValue) {
+          changedFields[key] = currentValue as any;
+        }
+      });
+
+      // Only make API call if there are changes
+      if (Object.keys(changedFields).length === 0) {
+        setIsEditModalOpen(false);
+        return;
+      }
+
+      const updatedUser = await UserService.updateUser(user.id, changedFields);
+
+      // Update auth context
+      if (updateUser) {
+        updateUser(updatedUser);
+      }
+
+      // Close modal
+      setIsEditModalOpen(false);
+    } catch (error) {
+      console.error('Failed to update profile:', error);
+      alert('Failed to update profile. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return {
+    // Auth state
+    user,
+    isAuthenticated,
+    isAuthLoading,
+
+    // Stats state
+    stats,
+    isLoadingStats,
+    statsError,
+
+    // Modal state
+    isEditModalOpen,
+    isSaving,
+    isUploadingImage,
+
+    // Form state
+    formData,
+    skillInput,
+    setSkillInput,
+    imagePreview,
+
+    // Handlers
+    handleSettingClick,
+    handleEditProfile,
+    handleCloseModal,
+    handleInputChange,
+    handleAddSkill,
+    handleRemoveSkill,
+    handleImageUpload,
+    handleImageDelete,
+    handleSaveProfile,
+  };
+}

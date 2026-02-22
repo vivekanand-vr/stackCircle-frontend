@@ -16,4 +16,21 @@ const getImageUrl = (imagePath: string | null | undefined): string | null => {
   return `${baseUrl}${imagePath}`;
 };
 
-export { getImageUrl };
+/**
+ * Get the initials of a user based on their first name, last name, or username.
+ * @param firstName The first name of the user.
+ * @param lastName The last name of the user.
+ * @param username The username of the user.
+ * @returns The initials of the user.
+ */
+const getInitials = (firstName?: string, lastName?: string, username?: string) => {
+  if (firstName && lastName) {
+    return `${firstName[0]}${lastName[0]}`.toUpperCase();
+  }
+  if (username) {
+    return username.slice(0, 2).toUpperCase();
+  }
+  return 'U';
+};
+
+export { getImageUrl, getInitials };
