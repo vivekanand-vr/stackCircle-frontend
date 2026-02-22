@@ -5,7 +5,6 @@
 
 'use client';
 
-import React from 'react';
 import type { PostListItem } from '@/lib/types/post.types';
 
 interface ExploreSidebarProps {

@@ -5,9 +5,9 @@
 
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
+import { getImageUrl } from '@/lib/utils/helpers';
 
 interface PostCardProps {
   id: string;
@@ -67,9 +67,9 @@ export default function PostCard({
         {/* Author Avatar */}
         <Link href={`/profile/${author.username}`}>
           <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold shrink-0 cursor-pointer hover:ring-2 hover:ring-primary transition-all">
-            {author.profileImage ? (
+            {getImageUrl(author.profileImage) ? (
               <img
-                src={author.profileImage}
+                src={getImageUrl(author.profileImage)!}
                 alt={author.username}
                 className="w-full h-full rounded-full object-cover"
               />

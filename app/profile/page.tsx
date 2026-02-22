@@ -11,12 +11,10 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import { Input } from '@/components/ui/Input';
 import { UserService, type UserStats, type UpdateUserData } from '@/lib/api/services/user.service';
-import { API_CONFIG } from '@/config/env';
 import {
   KeyRound,
   Lock,
   Bell,
-  Settings,
   LucideIcon,
   Edit,
   Mail,
@@ -40,28 +38,11 @@ import {
   User,
   Phone,
 } from 'lucide-react';
-
-// Helper function to get full image URL
-const getImageUrl = (imagePath: string | null | undefined): string | null => {
-  if (!imagePath) return null;
-  // If already a full URL, return as is
-  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-    return imagePath;
-  }
-  // Remove /api from BASE_URL and append the image path
-  const baseUrl = API_CONFIG.BASE_URL.replace('/api', '');
-  return `${baseUrl}${imagePath}`;
-};
+import AccountSettings, { SettingOption } from '@/components/profile/AccountSettings';
+import { getImageUrl } from '@/lib/utils/helpers';
+import ProfileStatsGrid, { StatCard } from '@/components/profile/ProfileStats';
 
 // Profile stats configuration
-interface StatCard {
-  id: string;
-  label: string;
-  value: number;
-  description: string;
-  icon: LucideIcon;
-  colorClass: 'primary' | 'secondary' | 'accent';
-}
 
 // Function to generate stats data from API response
 const generateStatsData = (stats: UserStats | null): StatCard[] => [
@@ -91,14 +72,6 @@ const generateStatsData = (stats: UserStats | null): StatCard[] => [
   },
 ];
 
-// Account settings configuration
-interface SettingOption {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  description?: string;
-}
-
 const accountSettingsData: SettingOption[] = [
   {
     id: 'change-password',
@@ -121,121 +94,6 @@ const accountSettingsData: SettingOption[] = [
 ];
 
 // Profile Stats Grid Component
-interface ProfileStatsProps {
-  stats: StatCard[];
-}
-
-function ProfileStatsGrid({ stats }: ProfileStatsProps) {
-  const getColorClasses = (colorClass: 'primary' | 'secondary' | 'accent') => {
-    const colorMap = {
-      primary: {
-        text: 'text-primary',
-        bg: 'bg-primary/10',
-        gradient: 'from-primary/50 to-primary',
-      },
-      secondary: {
-        text: 'text-secondary',
-        bg: 'bg-secondary/10',
-        gradient: 'from-secondary/50 to-secondary',
-      },
-      accent: {
-        text: 'text-accent',
-        bg: 'bg-accent/10',
-        gradient: 'from-accent/50 to-accent',
-      },
-    };
-    return colorMap[colorClass];
-  };
-
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-      {stats.map((stat) => {
-        const Icon = stat.icon;
-        const colors = getColorClasses(stat.colorClass);
-        return (
-          <div
-            key={stat.id}
-            className="relative overflow-hidden bg-base-200 rounded-xl shadow-lg border border-base-300 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
-          >
-            <div className="p-5 sm:p-6">
-              {/* Icon and Value Row */}
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
-                  <p className="text-xs sm:text-sm font-semibold text-base-content/60 uppercase tracking-wide mb-2">
-                    {stat.label}
-                  </p>
-                  <p
-                    className={`text-4xl sm:text-5xl font-bold ${colors.text} transition-transform group-hover:scale-105`}
-                  >
-                    {stat.value.toLocaleString()}
-                  </p>
-                </div>
-                <div
-                  className={`p-3 rounded-xl ${colors.bg} group-hover:scale-110 transition-transform`}
-                >
-                  <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${colors.text}`} />
-                </div>
-              </div>
-
-              {/* Description */}
-              <p className="text-xs sm:text-sm text-base-content/50 font-medium">
-                {stat.description}
-              </p>
-            </div>
-
-            {/* Decorative gradient bar */}
-            <div
-              className={`absolute bottom-0 left-0 right-0 h-1 bg-linear-to-r ${colors.gradient} opacity-80 group-hover:opacity-100 transition-opacity`}
-            ></div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-// Account Settings Component
-interface AccountSettingsProps {
-  settings: SettingOption[];
-  onSettingClick?: (settingId: string) => void;
-}
-
-function AccountSettings({ settings, onSettingClick }: AccountSettingsProps) {
-  return (
-    <div className="card bg-base-200 shadow-xl border border-base-300">
-      <div className="card-body p-4 sm:p-6">
-        <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-base-content mb-3 sm:mb-4">
-          <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-          Account Settings
-        </h2>
-        <div className="space-y-2">
-          {settings.map((setting) => {
-            const Icon = setting.icon;
-            return (
-              <button
-                key={setting.id}
-                onClick={() => onSettingClick?.(setting.id)}
-                className="btn btn-ghost justify-start w-full gap-3 hover:bg-base-300 border border-transparent hover:border-base-300 text-left"
-              >
-                <Icon className="w-5 h-5 text-primary shrink-0" />
-                <div className="flex flex-col items-start flex-1 min-w-0">
-                  <span className="text-sm sm:text-base font-medium text-base-content">
-                    {setting.label}
-                  </span>
-                  {setting.description && (
-                    <span className="text-xs text-base-content/60 truncate w-full">
-                      {setting.description}
-                    </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function ProfilePage() {
   const { user, isAuthenticated, isLoading: isAuthLoading, updateUser } = useAuth();
@@ -510,164 +368,169 @@ export default function ProfilePage() {
         {/* Profile Card */}
         <div className="card bg-base-200 shadow-xl mb-6 sm:mb-8 border border-base-300">
           <div className="card-body p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center">
-              {/* Profile Image */}
-              <div className="avatar mx-auto sm:mx-0">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full ring-2 ring-primary/20 ring-offset-2 ring-offset-base-100">
-                  {getImageUrl(user.profileImage) ? (
-                    <img
-                      src={getImageUrl(user.profileImage)!}
-                      alt={user.username}
-                      className="object-cover rounded-full"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-linear-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl sm:text-3xl font-bold text-primary rounded-full">
-                      {getInitials(user.firstName, user.lastName, user.username)}
+            <div className="flex flex-col gap-6">
+              {/* Top Section: Image, Details, and Edit Button */}
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
+                {/* Profile Image */}
+                <div className="avatar mx-auto sm:mx-0 shrink-0">
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full ring-2 ring-primary/20 ring-offset-2 ring-offset-base-100">
+                    {getImageUrl(user.profileImage) ? (
+                      <img
+                        src={getImageUrl(user.profileImage)!}
+                        alt={user.username}
+                        className="object-cover rounded-full"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-linear-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-3xl sm:text-4xl font-bold text-primary rounded-full">
+                        {getInitials(user.firstName, user.lastName, user.username)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* User Details */}
+                <div className="flex-1 text-center sm:text-left min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 sm:justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                      <h2 className="text-xl sm:text-2xl font-bold text-base-content">
+                        {user.firstName && user.lastName
+                          ? `${user.firstName} ${user.lastName}`
+                          : user.username}
+                      </h2>
+                      {user.reputation !== undefined && (
+                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                          <Award className="w-4 h-4" />
+                          {user.reputation} Rep
+                        </span>
+                      )}
+                    </div>
+                    {/* Edit Button - Desktop */}
+                    <button
+                      onClick={handleEditProfile}
+                      className="hidden sm:flex btn btn-outline btn-primary btn-sm gap-2"
+                    >
+                      <Edit className="w-4 h-4" />
+                      <span>Edit Profile</span>
+                    </button>
+                  </div>
+
+                  <p className="text-base-content/60 text-base sm:text-lg mt-1">@{user.username}</p>
+
+                  {/* Primary Info Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                    {user.email && (
+                      <div className="flex items-center gap-2 text-base-content/70 text-sm sm:text-base">
+                        <Mail className="w-4 h-4 text-primary shrink-0" />
+                        <span className="truncate">{user.email}</span>
+                      </div>
+                    )}
+                    {user.jobTitle && user.company && (
+                      <div className="flex items-center gap-2 text-base-content/70 text-sm sm:text-base">
+                        <Briefcase className="w-4 h-4 text-primary shrink-0" />
+                        <span className="truncate">
+                          {user.jobTitle} at {user.company}
+                        </span>
+                      </div>
+                    )}
+                    {user.location && (
+                      <div className="flex items-center gap-2 text-base-content/70 text-sm sm:text-base">
+                        <MapPin className="w-4 h-4 text-primary shrink-0" />
+                        <span className="truncate">{user.location}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {user.bio && (
+                    <p className="text-base-content/60 mt-3 text-sm sm:text-base italic border-l-2 border-primary/30 pl-3">
+                      &quot;{user.bio}&quot;
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Additional Information Section */}
+              {(user.website ||
+                user.githubProfile ||
+                user.linkedinProfile ||
+                (user.skills && user.skills.length > 0)) && (
+                <div className="pt-4 border-t border-base-300">
+                  {/* Social Links */}
+                  {(user.website || user.githubProfile || user.linkedinProfile) && (
+                    <div className="flex flex-wrap gap-3 mb-4">
+                      {user.website && (
+                        <a
+                          href={
+                            user.website.startsWith('http')
+                              ? user.website
+                              : `https://${user.website}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-3 py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-sm text-base-content/70 hover:text-primary"
+                        >
+                          <Globe className="w-4 h-4" />
+                          <span className="truncate max-w-40">
+                            {user.website.replace(/^https?:\/\//, '')}
+                          </span>
+                        </a>
+                      )}
+                      {user.githubProfile && (
+                        <a
+                          href={
+                            user.githubProfile.startsWith('http')
+                              ? user.githubProfile
+                              : `https://github.com/${user.githubProfile}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-3 py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-sm text-base-content/70 hover:text-primary"
+                        >
+                          <Github className="w-4 h-4" />
+                          <span>{user.githubProfile.replace('https://github.com/', '')}</span>
+                        </a>
+                      )}
+                      {user.linkedinProfile && (
+                        <a
+                          href={
+                            user.linkedinProfile.startsWith('http')
+                              ? user.linkedinProfile
+                              : `https://linkedin.com/in/${user.linkedinProfile}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-3 py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-sm text-base-content/70 hover:text-primary"
+                        >
+                          <Linkedin className="w-4 h-4" />
+                          <span>LinkedIn</span>
+                        </a>
+                      )}
                     </div>
                   )}
-                </div>
-              </div>
 
-              {/* User Details */}
-              <div className="flex-1 text-center sm:text-left">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                  <h2 className="text-xl sm:text-2xl font-bold text-base-content">
-                    {user.firstName && user.lastName
-                      ? `${user.firstName} ${user.lastName}`
-                      : user.username}
-                  </h2>
-                  {user.reputation !== undefined && (
-                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
-                      <Award className="w-4 h-4" />
-                      {user.reputation} Rep
-                    </span>
+                  {/* Skills */}
+                  {user.skills && user.skills.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Code className="w-4 h-4 text-primary" />
+                        <h4 className="text-sm font-semibold text-base-content">Skills</h4>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {user.skills.map((skill, index) => (
+                          <span
+                            key={index}
+                            className="badge badge-primary badge-outline text-xs px-2 py-1"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                </div>
-                <p className="text-base-content/60 text-base sm:text-lg mt-1">@{user.username}</p>
-                {user.email && (
-                  <p className="text-base-content/70 mt-2 text-sm sm:text-base">
-                    <span className="inline-flex items-center gap-2">
-                      <Mail className="w-4 h-4 text-base-content/60" />
-                      {user.email}
-                    </span>
-                  </p>
-                )}
-                {user.jobTitle && user.company && (
-                  <p className="text-base-content/70 mt-1 text-sm sm:text-base">
-                    <span className="inline-flex items-center gap-2">
-                      <Briefcase className="w-4 h-4 text-base-content/60" />
-                      {user.jobTitle} at {user.company}
-                    </span>
-                  </p>
-                )}
-                {user.bio && (
-                  <p className="text-base-content/60 mt-3 text-sm sm:text-base italic">
-                    &quot;{user.bio}&quot;
-                  </p>
-                )}
-              </div>
-
-              {/* Edit Button */}
-              <button
-                onClick={handleEditProfile}
-                className="btn btn-outline btn-primary w-full sm:w-auto gap-2"
-              >
-                <Edit className="w-5 h-5" />
-                <span>Edit Profile</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Additional Info Card */}
-        {(user.location ||
-          user.website ||
-          user.githubProfile ||
-          user.linkedinProfile ||
-          (user.skills && user.skills.length > 0)) && (
-          <div className="card bg-base-200 shadow-xl mb-6 sm:mb-8 border border-base-300">
-            <div className="card-body p-4 sm:p-6">
-              <h3 className="text-lg sm:text-xl font-bold text-base-content mb-4">
-                Additional Information
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {user.location && (
-                  <div className="flex items-center gap-3 text-base-content/70">
-                    <MapPin className="w-5 h-5 text-primary shrink-0" />
-                    <span className="text-sm sm:text-base">{user.location}</span>
-                  </div>
-                )}
-                {user.website && (
-                  <div className="flex items-center gap-3 text-base-content/70">
-                    <Globe className="w-5 h-5 text-primary shrink-0" />
-                    <a
-                      href={
-                        user.website.startsWith('http') ? user.website : `https://${user.website}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm sm:text-base hover:text-primary transition-colors truncate"
-                    >
-                      {user.website}
-                    </a>
-                  </div>
-                )}
-                {user.githubProfile && (
-                  <div className="flex items-center gap-3 text-base-content/70">
-                    <Github className="w-5 h-5 text-primary shrink-0" />
-                    <a
-                      href={
-                        user.githubProfile.startsWith('http')
-                          ? user.githubProfile
-                          : `https://github.com/${user.githubProfile}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm sm:text-base hover:text-primary transition-colors truncate"
-                    >
-                      {user.githubProfile.replace('https://github.com/', '')}
-                    </a>
-                  </div>
-                )}
-                {user.linkedinProfile && (
-                  <div className="flex items-center gap-3 text-base-content/70">
-                    <Linkedin className="w-5 h-5 text-primary shrink-0" />
-                    <a
-                      href={
-                        user.linkedinProfile.startsWith('http')
-                          ? user.linkedinProfile
-                          : `https://linkedin.com/in/${user.linkedinProfile}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm sm:text-base hover:text-primary transition-colors truncate"
-                    >
-                      {user.linkedinProfile.replace('https://linkedin.com/in/', '')}
-                    </a>
-                  </div>
-                )}
-              </div>
-              {user.skills && user.skills.length > 0 && (
-                <div className="mt-4 pt-4 border-t border-base-300">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Code className="w-5 h-5 text-primary" />
-                    <h4 className="font-semibold text-base-content">Skills</h4>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {user.skills.map((skill, index) => (
-                      <span
-                        key={index}
-                        className="badge badge-primary badge-outline text-xs sm:text-sm px-3 py-2"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               )}
             </div>
           </div>
-        )}
+        </div>
 
         {/* Profile Stats */}
         <div className="mb-6 sm:mb-8">
@@ -683,28 +546,6 @@ export default function ProfilePage() {
           ) : (
             <ProfileStatsGrid stats={generateStatsData(stats)} />
           )}
-        </div>
-
-        {/* Theme Selector Section */}
-        <div className="card bg-base-200 shadow-xl border border-base-300 mb-6 sm:mb-8">
-          <div className="card-body p-4 sm:p-6">
-            <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-base-content mb-3 sm:mb-4">
-              <Palette className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-              Theme Customization
-            </h2>
-            <p className="text-base-content/60 mb-4 sm:mb-6 text-sm sm:text-base">
-              Switch between light and dark themes to personalize your experience
-            </p>
-            <div className="bg-base-100 p-3 sm:p-4 rounded-lg border border-base-300">
-              <p className="text-xs sm:text-sm text-base-content/70 mb-2">Current theme settings</p>
-              <div className="flex items-center gap-2 text-base-content">
-                <span className="text-xl">🎨</span>
-                <span className="text-sm sm:text-base font-medium">
-                  Light & Dark mode available
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Account Settings */}

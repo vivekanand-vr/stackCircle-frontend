@@ -15,8 +15,21 @@ import Comment from '@/components/posts/Comment';
 import { PostService } from '@/lib/api/services/post.service';
 import { CommentService } from '@/lib/api/services/comment.service';
 import { useAuth } from '@/lib/context/AuthContext';
+import { API_CONFIG } from '@/config/env';
 import type { Post } from '@/lib/types/post.types';
 import type { Comment as CommentType } from '@/lib/types/post.types';
+
+// Helper function to get full image URL
+const getImageUrl = (imagePath: string | null | undefined): string | null => {
+  if (!imagePath) return null;
+  // If already a full URL, return as is
+  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    return imagePath;
+  }
+  // Remove /api from BASE_URL and append the image path
+  const baseUrl = API_CONFIG.BASE_URL.replace('/api', '');
+  return `${baseUrl}${imagePath}`;
+};
 
 interface CommentData {
   id: string;
@@ -304,9 +317,9 @@ export default function PostDetailPage() {
               {/* Author Info */}
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold">
-                  {post.author.profileImage ? (
+                  {getImageUrl(post.author.profileImage) ? (
                     <img
-                      src={post.author.profileImage}
+                      src={getImageUrl(post.author.profileImage)!}
                       alt={post.author.username}
                       className="w-full h-full rounded-full object-cover"
                     />

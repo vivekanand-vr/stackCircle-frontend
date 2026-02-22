@@ -5,10 +5,11 @@
 
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
+import { getImageUrl } from '@/lib/utils/helpers';
 
 export default function Navbar() {
   const router = useRouter();
@@ -62,7 +63,12 @@ export default function Navbar() {
               className="text-2xl font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-2"
             >
               <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
               </svg>
               <span className="hidden sm:inline">CodeDiscuss</span>
             </button>
@@ -78,12 +84,7 @@ export default function Navbar() {
               title={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
             >
               {currentTheme === 'dark' ? (
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -92,12 +93,7 @@ export default function Navbar() {
                   />
                 </svg>
               ) : (
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -117,9 +113,9 @@ export default function Navbar() {
                   aria-haspopup="menu"
                   aria-expanded={isDropdownOpen}
                 >
-                  {user.profileImage ? (
+                  {getImageUrl(user.profileImage) ? (
                     <img
-                      src={user.profileImage}
+                      src={getImageUrl(user.profileImage)!}
                       alt={user.username}
                       className="w-8 h-8 rounded-full object-cover"
                     />
@@ -136,9 +132,9 @@ export default function Navbar() {
                     {/* User Info */}
                     <div className="p-4 border-b border-base-300">
                       <div className="flex items-center gap-3">
-                        {user.profileImage ? (
+                        {getImageUrl(user.profileImage) ? (
                           <img
-                            src={user.profileImage}
+                            src={getImageUrl(user.profileImage)!}
                             alt={user.username}
                             className="w-10 h-10 rounded-full object-cover"
                           />
@@ -238,10 +234,7 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <button
-                onClick={() => router.push('/login')}
-                className="btn btn-primary btn-sm"
-              >
+              <button onClick={() => router.push('/login')} className="btn btn-primary btn-sm">
                 Login
               </button>
             )}

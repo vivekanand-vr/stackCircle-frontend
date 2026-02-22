@@ -5,9 +5,9 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-
+import { getImageUrl } from '@/lib/utils/helpers';
 interface CommentProps {
   id: string;
   content: string;
@@ -108,9 +108,9 @@ export default function Comment({
           {/* Author Info */}
           <div className="flex items-center gap-2 mb-2">
             <div className="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center text-base-content text-xs font-semibold">
-              {author.profileImage ? (
+              {getImageUrl(author.profileImage) ? (
                 <img
-                  src={author.profileImage}
+                  src={getImageUrl(author.profileImage)!}
                   alt={author.username}
                   className="w-full h-full rounded-full object-cover"
                 />
