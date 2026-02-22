@@ -20,6 +20,7 @@ import apiClient from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { API_CONFIG } from '@/config/env';
 import type { PostType } from '@/lib/types/post.types';
+import * as commands from '@uiw/react-md-editor/commands';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -65,6 +66,22 @@ export default function EditPostPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Filter out unwanted commands from the toolbar
+  const customCommands = [
+    commands.bold,
+    commands.italic,
+    commands.hr,
+    commands.divider,
+    commands.link,
+    commands.quote,
+    commands.code,
+    commands.image,
+    commands.divider,
+    commands.unorderedListCommand,
+    commands.orderedListCommand,
+    commands.checkedListCommand,
+  ];
 
   // Redirect if not authenticated (but only after auth is initialized)
   useEffect(() => {
@@ -252,14 +269,11 @@ export default function EditPostPage() {
       <Navbar />
 
       {/* Main Content */}
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Page Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-base-content">Edit Post</h1>
-            <p className="text-sm text-base-content/60 mt-1">Update your post</p>
-          </div>
-          <div className="flex items-center gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header - Title and Actions */}
+        <div className="flex items-center justify-end mb-6">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-base-content/50">Saved</span>
             <Button type="button" variant="ghost" onClick={() => router.back()}>
               Cancel
             </Button>
@@ -283,20 +297,29 @@ export default function EditPostPage() {
           </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Top Section - Title, Type, Tags */}
-          <div className="card bg-base-100 shadow-md border border-base-300 p-6 mb-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Post Type */}
-              <div>
-                <label className="block text-sm font-medium text-base-content/70 mb-2">
-                  Post Type
-                </label>
+        {/* Single Unified Container */}
+        <form onSubmit={handleSubmit}>
+          <div className="bg-base-100 rounded-lg border border-base-300 overflow-hidden">
+            {/* Title Input Section */}
+            <div className="px-6 py-4 border-b border-base-300">
+              <input
+                type="text"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                placeholder="Enter a descriptive title"
+                className="w-full text-2xl bg-transparent text-base-content outline-none placeholder:text-base-content/30"
+              />
+              {errors.title && <p className="mt-2 text-sm text-error">{errors.title}</p>}
+            </div>
+
+            {/* Toolbar Section - Type, Tags, Upload in one row */}
+            <div className="px-6 py-3 border-b border-base-300 flex items-center gap-3">
+              {/* Type Dropdown with Custom Chevron */}
+              <div className="relative">
                 <select
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value as PostType })}
-                  className="w-full px-4 py-2.5 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  className="appearance-none px-4 py-2 pr-10 bg-base-200/50 text-base-content text-sm rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all cursor-pointer"
                 >
                   <option value="QUESTION">Question</option>
                   <option value="PROBLEM">Problem</option>
@@ -306,66 +329,75 @@ export default function EditPostPage() {
                   <option value="SHOWCASE">Showcase</option>
                   <option value="ANNOUNCEMENT">Announcement</option>
                 </select>
+                <svg
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
               </div>
 
-              {/* Title */}
-              <div className="lg:col-span-2">
-                <Input
-                  label="Title"
-                  value={formData.title}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    setFormData({ ...formData, title: e.target.value })
-                  }
-                  placeholder="Enter a descriptive title"
-                  error={errors.title}
-                />
-              </div>
-            </div>
+              <div className="h-6 w-px bg-base-300"></div>
 
-            {/* Tags */}
-            <div className="mt-6">
-              <label className="block text-sm font-medium text-base-content/70 mb-2">
-                Tags (Optional)
-              </label>
-              <div className="flex gap-2 mb-3">
+              {/* Tag Input */}
+              <div className="flex items-center gap-2 flex-1">
                 <input
                   type="text"
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-                  placeholder="Add tag (press Enter)"
-                  className="flex-1 px-4 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-base-content/50"
+                  placeholder="Add tags..."
+                  className="flex-1 px-3 py-2 text-sm bg-transparent text-base-content outline-none placeholder:text-base-content/30"
                 />
-                <Button type="button" onClick={handleAddTag} variant="secondary">
-                  Add Tag
-                </Button>
-                {/* Hidden file input for image uploads */}
-                <input
-                  type="file"
-                  id="imageUpload"
-                  accept="image/*"
-                  onChange={handleImageSelect}
-                  className="hidden"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => document.getElementById('imageUpload')?.click()}
-                  disabled={isUploading}
-                  className="gap-2"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
-                  {isUploading ? 'Uploading...' : 'Upload Image'}
-                </Button>
+                {tagInput && (
+                  <button
+                    type="button"
+                    onClick={handleAddTag}
+                    className="text-sm text-primary hover:text-primary/80 font-medium"
+                  >
+                    Add
+                  </button>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2">
+
+              <div className="h-6 w-px bg-base-300"></div>
+
+              {/* Upload Image Button */}
+              <input
+                type="file"
+                id="imageUpload"
+                accept="image/*"
+                onChange={handleImageSelect}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => document.getElementById('imageUpload')?.click()}
+                disabled={isUploading}
+                className="flex items-center gap-2 px-3 py-2 text-sm text-base-content/70 hover:text-base-content transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+                {isUploading ? 'Uploading...' : 'Image'}
+              </button>
+            </div>
+
+            {/* Tags Display */}
+            {formData.tags.length > 0 && (
+              <div className="px-6 py-3 border-b border-base-300 flex flex-wrap gap-2">
                 {formData.tags.map((tag) => (
                   <span
                     key={tag}
@@ -375,99 +407,62 @@ export default function EditPostPage() {
                     <button
                       type="button"
                       onClick={() => handleRemoveTag(tag)}
-                      className="hover:text-primary/80 text-lg leading-none"
+                      className="hover:text-primary/80 text-base leading-none"
                     >
                       ×
                     </button>
                   </span>
                 ))}
               </div>
-              {errors.tags && <p className="mt-1 text-sm text-error">{errors.tags}</p>}
-            </div>
-          </div>
+            )}
+            {errors.tags && (
+              <div className="px-6 py-2 border-b border-base-300">
+                <p className="text-sm text-error">{errors.tags}</p>
+              </div>
+            )}
 
-          {/* Two Column Layout - Editor & Preview */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Editor Section */}
-            <div className="card bg-base-100 shadow-md border border-base-300 overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-base-300">
-                <h2 className="text-sm font-semibold text-base-content">Editor</h2>
-                <div className="flex items-center gap-2 text-xs text-base-content/60">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  Supports Markdown & paste images
+            {/* Editor and Preview - Side by Side with Divider */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 divide-x divide-base-300">
+              {/* Editor Section */}
+              <div className="flex flex-col">
+                <div className="prose-editor" data-color-mode="dark" onPaste={handlePaste}>
+                  <MDEditor
+                    value={formData.content}
+                    onChange={(val) => setFormData({ ...formData, content: val || '' })}
+                    preview="edit"
+                    height="calc(100vh - 350px)"
+                    visibleDragbar={false}
+                    highlightEnable={false}
+                    className="custom-md-editor"
+                    commands={customCommands}
+                    extraCommands={[]}
+                    textareaProps={{
+                      placeholder:
+                        'Write your post content here... You can use Markdown formatting and paste images directly.',
+                    }}
+                  />
                 </div>
-              </div>
-              <div className="prose-editor" data-color-mode="dark" onPaste={handlePaste}>
-                <MDEditor
-                  value={formData.content}
-                  onChange={(val) => setFormData({ ...formData, content: val || '' })}
-                  preview="edit"
-                  height={600}
-                  visibleDragbar={false}
-                  highlightEnable={false}
-                  className="bg-neutral-900! border-0!"
-                  textareaProps={{
-                    placeholder:
-                      'Write your post content here... You can use Markdown formatting and paste images directly.',
-                  }}
-                />
-              </div>
-              {errors.content && (
-                <div className="px-4 py-2 border-t border-base-300">
-                  <p className="text-sm text-error">{errors.content}</p>
-                </div>
-              )}
-            </div>
-
-            {/* Preview Section */}
-            <div className="card bg-base-100 shadow-md border border-base-300 overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-base-300">
-                <h2 className="text-sm font-semibold text-base-content">Preview</h2>
-                <span className="text-xs text-base-content/60">Live Preview</span>
-              </div>
-              <div className="p-6 prose prose-invert prose-purple max-w-none min-h-144 overflow-y-auto">
-                {formData.content ? (
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{formData.content}</ReactMarkdown>
-                ) : (
-                  <div className="text-base-content/50 italic">
-                    Your content preview will appear here...
+                {errors.content && (
+                  <div className="px-4 py-2 border-t border-base-300 bg-base-200/20">
+                    <p className="text-sm text-error">{errors.content}</p>
                   </div>
                 )}
               </div>
-            </div>
-          </div>
 
-          {/* Help Section */}
-          <div className="mt-4 p-4 card bg-base-200/50 border border-base-300">
-            <div className="flex items-start gap-3">
-              <svg
-                className="w-5 h-5 text-primary shrink-0 mt-0.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                />
-              </svg>
-              <div className="text-sm text-base-content/70">
-                <p className="font-medium text-base-content mb-1">Writing Tips:</p>
-                <ul className="space-y-1 list-disc list-inside">
-                  <li>Use markdown formatting for better readability</li>
-                  <li>Add code blocks with syntax highlighting using triple backticks</li>
-                  <li>Paste images directly or click the Upload Image button</li>
-                  <li>Preview your post before updating</li>
-                </ul>
+              {/* Preview Section */}
+              <div className="flex flex-col">
+                <div
+                  className="p-6 prose prose-invert prose-purple max-w-none overflow-y-auto bg-base-100"
+                  style={{ height: 'calc(100vh - 350px)' }}
+                >
+                  {formData.content ? (
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{formData.content}</ReactMarkdown>
+                  ) : (
+                    <div className="text-base-content/30 text-sm">
+                      Your content preview will appear here...
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

@@ -1,0 +1,326 @@
+/* Markdown Editor Styles - Clean & Minimalistic - Seamless Integration */
+.w-md-editor {
+  background-color: rgb(var(--bg-base)) !important;
+  border: none !important;
+  color: rgb(var(--text-base)) !important;
+  box-shadow: none !important;
+  height: 500px !important;
+}
+
+.w-md-editor-content {
+  height: 100% !important;
+}
+
+.w-md-editor-toolbar {
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgb(var(--border)) !important;
+  padding: 10px 16px !important;
+  min-height: 50px !important;
+}
+
+.w-md-editor-toolbar button {
+  color: rgb(var(--text-base) / 0.6) !important;
+  border-radius: 6px !important;
+  padding: 8px 10px !important;
+  transition: all 0.2s ease !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.w-md-editor-toolbar button svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.w-md-editor-toolbar button:hover {
+  color: rgb(var(--text-base)) !important;
+  background-color: rgb(var(--bg-secondary)) !important;
+}
+
+.w-md-editor-toolbar button[data-active='true'] {
+  color: rgb(var(--primary)) !important;
+  background-color: rgb(var(--primary) / 0.1) !important;
+}
+
+.w-md-editor-text {
+  background-color: rgb(var(--bg-base)) !important;
+  color: rgb(var(--text-base)) !important;
+  padding: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+.w-md-editor-text-pre,
+.w-md-editor-text-input {
+  color: rgb(var(--text-base)) !important;
+  padding: 20px !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+.w-md-editor-text-pre > code,
+.w-md-editor-text-input {
+  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Courier New', monospace !important;
+  font-size: 14px !important;
+  line-height: 1.75 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.w-md-editor-text-input::placeholder {
+  color: rgb(var(--text-base) / 0.25) !important;
+}
+
+.w-md-editor-input {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.w-md-editor-area {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.w-md-editor-input textarea {
+  resize: none !important;
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+/* Clean scrollbar for editor */
+.w-md-editor-text::-webkit-scrollbar,
+.w-md-editor-text-input::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.w-md-editor-text::-webkit-scrollbar-track,
+.w-md-editor-text-input::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.w-md-editor-text::-webkit-scrollbar-thumb,
+.w-md-editor-text-input::-webkit-scrollbar-thumb {
+  background: rgb(var(--text-base) / 0.2);
+  border-radius: 3px;
+}
+
+.w-md-editor-text::-webkit-scrollbar-thumb:hover,
+.w-md-editor-text-input::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--text-base) / 0.3);
+}
+
+/* Hide unnecessary editor elements for cleaner look */
+.w-md-editor-toolbar-divider {
+  background-color: rgb(var(--border)) !important;
+  margin: 0 4px !important;
+}
+
+/* Markdown Preview Prose Styles - Enhanced & Clean */
+.prose-invert {
+  color: rgb(var(--text-base));
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Clean scrollbar for preview section */
+.prose-invert::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.prose-invert::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.prose-invert::-webkit-scrollbar-thumb {
+  background: rgb(var(--base-content) / 0.2);
+  border-radius: 3px;
+}
+
+.prose-invert::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--base-content) / 0.3);
+}
+
+.prose-invert h1,
+.prose-invert h2,
+.prose-invert h3,
+.prose-invert h4,
+.prose-invert h5,
+.prose-invert h6 {
+  color: rgb(var(--text-base));
+  font-weight: 600;
+  margin-top: 1.75em;
+  margin-bottom: 0.75em;
+  word-wrap: break-word;
+  letter-spacing: -0.01em;
+}
+
+.prose-invert h1 {
+  font-size: 2em;
+  border-bottom: 2px solid rgb(var(--border));
+  padding-bottom: 0.4em;
+  font-weight: 700;
+}
+
+.prose-invert h2 {
+  font-size: 1.5em;
+  border-bottom: 1px solid rgb(var(--border));
+  padding-bottom: 0.35em;
+  font-weight: 600;
+}
+
+.prose-invert h3 {
+  font-size: 1.25em;
+}
+
+.prose-invert p {
+  margin-top: 0.85em;
+  margin-bottom: 0.85em;
+  line-height: 1.75;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  color: rgb(var(--text-base));
+}
+
+.prose-invert a {
+  color: rgb(var(--primary));
+  text-decoration: none;
+  font-weight: 500;
+  word-break: break-all;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.prose-invert a:hover {
+  color: rgb(var(--primary) / 0.85);
+  border-bottom-color: rgb(var(--primary) / 0.5);
+}
+
+.prose-invert strong {
+  color: rgb(var(--text-base));
+  font-weight: 600;
+}
+
+.prose-invert code {
+  background-color: rgb(var(--bg-tertiary));
+  color: rgb(var(--secondary));
+  padding: 0.2em 0.5em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Courier New', monospace;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  font-weight: 500;
+}
+
+.prose-invert pre {
+  background-color: rgb(var(--bg-secondary));
+  border: 1px solid rgb(var(--border));
+  border-radius: 8px;
+  padding: 1.25em;
+  overflow-x: auto;
+  margin: 1.25em 0;
+}
+
+.prose-invert pre code {
+  background-color: transparent;
+  color: rgb(var(--text-base));
+  padding: 0;
+  font-size: 0.9em;
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+.prose-invert blockquote {
+  border-left: 3px solid rgb(var(--primary));
+  padding-left: 1.25em;
+  margin: 1.25em 0;
+  color: rgb(var(--text-base) / 0.85);
+  font-style: italic;
+}
+
+.prose-invert ul,
+.prose-invert ol {
+  margin: 1em 0;
+  padding-left: 2em;
+}
+
+.prose-invert li {
+  margin: 0.5em 0;
+  line-height: 1.75;
+  color: rgb(var(--text-base));
+}
+
+.prose-invert ul {
+  list-style-type: disc;
+}
+
+.prose-invert ol {
+  list-style-type: decimal;
+}
+
+.prose-invert hr {
+  border: none;
+  border-top: 1px solid rgb(var(--border));
+  margin: 2.5em 0;
+}
+
+.prose-invert table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25em 0;
+  font-size: 0.95em;
+}
+
+.prose-invert th,
+.prose-invert td {
+  border: 1px solid rgb(var(--border));
+  padding: 0.65em 1em;
+  text-align: left;
+}
+
+.prose-invert th {
+  background-color: rgb(var(--bg-tertiary));
+  font-weight: 600;
+  color: rgb(var(--text-base));
+}
+
+.prose-invert tr:nth-child(even) {
+  background-color: rgb(var(--bg-secondary));
+}
+
+.prose-invert img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 1.5em 0;
+  border: 1px solid rgb(var(--border));
+}
+
+.prose-purple a {
+  color: rgb(var(--primary));
+}
+
+.prose-purple a:hover {
+  color: rgb(var(--primary) / 0.8);
+}
+
+.prose-purple code {
+  color: rgb(var(--secondary));
+}
+
+.prose-purple blockquote {
+  border-left-color: rgb(var(--primary));
+}
