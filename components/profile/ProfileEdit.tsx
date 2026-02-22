@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 import {
   X,
   Upload,
@@ -73,9 +74,9 @@ export default function ProfileEditModal({
             <Edit className="w-6 h-6 text-primary" />
             Edit Profile
           </h2>
-          <button onClick={onClose} className="btn btn-ghost btn-sm btn-circle" disabled={isSaving}>
+          <Button onClick={onClose} variant="ghost" size="icon" disabled={isSaving}>
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Modal Body */}
@@ -103,9 +104,15 @@ export default function ProfileEditModal({
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <label className="btn btn-primary btn-sm gap-2">
-                  <Upload className="w-4 h-4" />
-                  Upload New Image
+                <label className="inline-flex">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    iconLeft={<Upload className="w-4 h-4" />}
+                    disabled={isUploadingImage}
+                  >
+                    Upload New Image
+                  </Button>
                   <input
                     type="file"
                     accept="image/*"
@@ -115,15 +122,16 @@ export default function ProfileEditModal({
                   />
                 </label>
                 {imagePreview && (
-                  <button
+                  <Button
                     type="button"
                     onClick={onImageDelete}
                     disabled={isUploadingImage}
-                    className="btn btn-error btn-sm gap-2"
+                    variant="danger"
+                    size="sm"
+                    iconLeft={<Trash2 className="w-4 h-4" />}
                   >
-                    <Trash2 className="w-4 h-4" />
                     Delete Image
-                  </button>
+                  </Button>
                 )}
                 {isUploadingImage && (
                   <div className="flex items-center gap-2 text-sm text-base-content/60">
@@ -229,9 +237,9 @@ export default function ProfileEditModal({
                     fullWidth
                     leftIcon={<Code className="w-5 h-5" />}
                   />
-                  <button type="button" onClick={onAddSkill} className="btn btn-primary shrink-0">
+                  <Button type="button" onClick={onAddSkill} variant="primary" className="shrink-0">
                     Add
-                  </button>
+                  </Button>
                 </div>
                 {formData.skills && formData.skills.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-3">
@@ -301,27 +309,19 @@ export default function ProfileEditModal({
 
           {/* Form Actions */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-base-300">
-            <button type="submit" disabled={isSaving} className="btn btn-primary flex-1 gap-2">
-              {isSaving ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="w-5 h-5" />
-                  Save Changes
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
+            <Button
+              type="submit"
               disabled={isSaving}
-              className="btn btn-outline flex-1"
+              variant="primary"
+              fullWidth
+              loading={isSaving}
+              iconLeft={!isSaving ? <Save className="w-5 h-5" /> : undefined}
             >
+              {isSaving ? 'Saving...' : 'Save Changes'}
+            </Button>
+            <Button type="button" onClick={onClose} disabled={isSaving} variant="outline" fullWidth>
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       </div>

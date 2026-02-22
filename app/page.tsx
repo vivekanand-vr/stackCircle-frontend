@@ -8,6 +8,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
+import { Button } from '@/components/ui/Button';
+import { Plus, TrendingUp, Clock, Flame } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
@@ -139,76 +141,45 @@ export default function HomePage() {
                 <p className="text-sm text-base-content/60">Explore ideas and join conversations</p>
               </div>
               {isAuthenticated && (
-                <button
+                <Button
                   onClick={() => router.push('/create-post')}
-                  className="btn btn-primary gap-2"
+                  variant="primary"
+                  iconLeft={<Plus className="w-5 h-5" />}
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
                   <span className="hidden sm:inline">Create Post</span>
                   <span className="sm:hidden">New</span>
-                </button>
+                </Button>
               )}
             </div>
 
             {/* Filter Card */}
-            <div className="card bg-base-100 shadow-md border border-base-300 p-4">
+            <div className="border border-base-300 rounded-lg p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex flex-wrap gap-2">
-                  <button
+                  <Button
                     onClick={() => handleSortChange('popularity')}
-                    className={`btn btn-sm gap-2 ${
-                      sortBy === 'popularity' ? 'btn-primary' : 'btn-ghost'
-                    }`}
+                    variant={sortBy === 'popularity' ? 'primary' : 'ghost'}
+                    size="sm"
+                    iconLeft={<TrendingUp className="w-4 h-4" />}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-                      />
-                    </svg>
                     Popular
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => handleSortChange('newest')}
-                    className={`btn btn-sm gap-2 ${
-                      sortBy === 'newest' ? 'btn-primary' : 'btn-ghost'
-                    }`}
+                    variant={sortBy === 'newest' ? 'primary' : 'ghost'}
+                    size="sm"
+                    iconLeft={<Clock className="w-4 h-4" />}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
                     Recent
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => handleSortChange('trending')}
-                    className={`btn btn-sm gap-2 ${
-                      sortBy === 'trending' ? 'btn-primary' : 'btn-ghost'
-                    }`}
+                    variant={sortBy === 'trending' ? 'primary' : 'ghost'}
+                    size="sm"
+                    iconLeft={<Flame className="w-4 h-4" />}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
                     Trending
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -259,16 +230,15 @@ export default function HomePage() {
                   )}
 
                   {hasMore && (
-                    <button
+                    <Button
                       onClick={handleLoadMore}
                       disabled={isLoading}
-                      className="btn btn-outline btn-wide"
+                      variant="outline"
+                      className="w-full sm:w-auto"
+                      loading={isLoading}
                     >
                       {isLoading ? (
-                        <span className="flex items-center gap-2">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                          Loading...
-                        </span>
+                        'Loading...'
                       ) : (
                         <>
                           <svg
@@ -287,7 +257,7 @@ export default function HomePage() {
                           Load More Posts
                         </>
                       )}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </>

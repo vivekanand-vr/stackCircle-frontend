@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { useCreatePost } from '@/hooks/useCreatePost';
 import type { PostType } from '@/lib/types/post.types';
 import * as commands from '@uiw/react-md-editor/commands';
+import { Plane, Send } from 'lucide-react';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -84,14 +85,7 @@ export default function CreatePostPage() {
               loading={isSubmitting}
               className="gap-2"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-                />
-              </svg>
+              <Send className="w-4 h-4" />
               Post
             </Button>
           </div>

@@ -7,6 +7,7 @@
 
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
+import { Button } from '@/components/ui/Button';
 import { getImageUrl } from '@/lib/utils/helpers';
 interface CommentProps {
   id: string;
@@ -163,12 +164,12 @@ export default function Comment({
                 className="w-full px-3 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50 text-sm"
               />
               <div className="flex gap-2 mt-2">
-                <button onClick={handleReplySubmit} className="btn btn-primary btn-sm">
+                <Button onClick={handleReplySubmit} variant="primary" size="sm">
                   Post Reply
-                </button>
-                <button onClick={() => setShowReplyBox(false)} className="btn btn-ghost btn-sm">
+                </Button>
+                <Button onClick={() => setShowReplyBox(false)} variant="ghost" size="sm">
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           )}

@@ -15,10 +15,8 @@ interface ProvidersProps {
 
 export function Providers({ children }: ProvidersProps) {
   return (
-    <ThemeProvider defaultTheme="system">
-      <AuthProvider>
-        {children}
-      </AuthProvider>
+    <ThemeProvider defaultTheme="dark">
+      <AuthProvider>{children}</AuthProvider>
     </ThemeProvider>
   );
 }

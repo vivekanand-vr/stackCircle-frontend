@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Button } from '@/components/ui/Button';
 import Comment from '@/components/posts/Comment';
 import type { CommentData } from '@/hooks/usePostDetail';
 import type { SortOption } from '@/hooks/usePostDetail';
@@ -42,15 +43,15 @@ export default function CommentsSection({
       {/* Sort Options */}
       <div className="flex items-center gap-2 sm:gap-3 mb-6 pb-4 border-b border-base-300 overflow-x-auto">
         {(['best', 'newest', 'oldest'] as const).map((sort) => (
-          <button
+          <Button
             key={sort}
             onClick={() => onSortChange(sort)}
-            className={`px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all capitalize whitespace-nowrap ${
-              sortBy === sort ? 'btn-primary' : 'btn-ghost'
-            }`}
+            variant={sortBy === sort ? 'primary' : 'ghost'}
+            size="sm"
+            className="capitalize whitespace-nowrap"
           >
             {sort}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -64,13 +65,14 @@ export default function CommentsSection({
           className="w-full px-4 py-3 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50"
         />
         <div className="flex justify-end gap-3 mt-3">
-          <button
+          <Button
             onClick={onCommentSubmit}
             disabled={isSubmitting || !newComment.trim()}
-            className="btn btn-primary"
+            variant="primary"
+            loading={isSubmitting}
           >
             {isSubmitting ? 'Posting...' : `Post ${postType === 'QUESTION' ? 'Answer' : 'Comment'}`}
-          </button>
+          </Button>
         </div>
       </div>
 

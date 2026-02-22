@@ -1,6 +1,7 @@
 'use client';
 
 import { LucideIcon, Settings } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 export interface SettingOption {
   id: string;
@@ -26,10 +27,11 @@ function AccountSettings({ settings, onSettingClick }: AccountSettingsProps) {
           {settings.map((setting) => {
             const Icon = setting.icon;
             return (
-              <button
+              <Button
                 key={setting.id}
                 onClick={() => onSettingClick?.(setting.id)}
-                className="btn btn-ghost justify-start w-full gap-3 hover:bg-base-300 border border-transparent hover:border-base-300 text-left"
+                variant="ghost"
+                className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
               >
                 <Icon className="w-5 h-5 text-primary shrink-0" />
                 <div className="flex flex-col items-start flex-1 min-w-0">
@@ -42,7 +44,7 @@ function AccountSettings({ settings, onSettingClick }: AccountSettingsProps) {
                     </span>
                   )}
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>

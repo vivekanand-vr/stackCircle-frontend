@@ -7,6 +7,7 @@
 
 import React from 'react';
 import Navbar from '@/components/layout/Navbar';
+import { Button } from '@/components/ui/Button';
 import { type UserStats } from '@/lib/api/services/user.service';
 import {
   KeyRound,
@@ -187,13 +188,15 @@ export default function ProfilePage() {
                       )}
                     </div>
                     {/* Edit Button - Desktop */}
-                    <button
+                    <Button
                       onClick={handleEditProfile}
-                      className="hidden sm:flex btn btn-outline btn-primary btn-sm gap-2"
+                      variant="outline"
+                      size="sm"
+                      className="hidden sm:flex"
+                      iconLeft={<Edit className="w-4 h-4" />}
                     >
-                      <Edit className="w-4 h-4" />
-                      <span>Edit Profile</span>
-                    </button>
+                      Edit Profile
+                    </Button>
                   </div>
 
                   <p className="text-base-content/60 text-base sm:text-lg mt-1">@{user.username}</p>

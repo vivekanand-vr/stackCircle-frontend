@@ -185,7 +185,6 @@ export function RegisterForm({
           <Button
             type="submit"
             variant="primary"
-            size="lg"
             fullWidth
             loading={isLoading}
             disabled={isLoading}
