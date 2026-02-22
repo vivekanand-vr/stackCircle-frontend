@@ -5,11 +5,11 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import Navbar from '@/components/layout/Navbar';
-import ExploreSidebar from '@/components/layout/ExploreSidebar';
+import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
 import { PostService } from '@/lib/api/services/post.service';
 import { PAGINATION } from '@/config/env';
@@ -84,13 +84,13 @@ export default function HomePage() {
           views: post.viewCount,
           commentCount: post.commentCount,
           createdAt: post.createdAt,
-          tags: post.tags?.map(pt => pt.tag.name),
+          tags: post.tags?.map((pt) => pt.tag.name),
         }));
 
         if (currentPage === 1) {
           setPosts(transformedPosts);
         } else {
-          setPosts(prev => [...prev, ...transformedPosts]);
+          setPosts((prev) => [...prev, ...transformedPosts]);
         }
 
         setTotalPages(response.pagination.totalPages);
@@ -112,7 +112,7 @@ export default function HomePage() {
 
   const handleLoadMore = () => {
     if (hasMore && !isLoading) {
-      setCurrentPage(prev => prev + 1);
+      setCurrentPage((prev) => prev + 1);
     }
   };
 
@@ -143,12 +143,7 @@ export default function HomePage() {
                   onClick={() => router.push('/create-post')}
                   className="btn btn-primary gap-2"
                 >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -165,44 +160,52 @@ export default function HomePage() {
             {/* Filter Card */}
             <div className="card bg-base-100 shadow-md border border-base-300 p-4">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-medium text-base-content/70">Sort by:</span>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleSortChange('popularity')}
                     className={`btn btn-sm gap-2 ${
-                      sortBy === 'popularity'
-                        ? 'btn-primary'
-                        : 'btn-ghost'
+                      sortBy === 'popularity' ? 'btn-primary' : 'btn-ghost'
                     }`}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                      />
                     </svg>
                     Popular
                   </button>
                   <button
                     onClick={() => handleSortChange('newest')}
                     className={`btn btn-sm gap-2 ${
-                      sortBy === 'newest'
-                        ? 'btn-primary'
-                        : 'btn-ghost'
+                      sortBy === 'newest' ? 'btn-primary' : 'btn-ghost'
                     }`}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     Recent
                   </button>
                   <button
                     onClick={() => handleSortChange('trending')}
                     className={`btn btn-sm gap-2 ${
-                      sortBy === 'trending'
-                        ? 'btn-primary'
-                        : 'btn-ghost'
+                      sortBy === 'trending' ? 'btn-primary' : 'btn-ghost'
                     }`}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13 10V3L4 14h7v7l9-11h-7z"
+                      />
                     </svg>
                     Trending
                   </button>
@@ -221,8 +224,18 @@ export default function HomePage() {
             ) : posts.length === 0 ? (
               <div className="card bg-base-100 shadow-md border border-base-300 p-12">
                 <div className="flex flex-col items-center justify-center text-center">
-                  <svg className="w-16 h-16 text-base-content/30 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  <svg
+                    className="w-16 h-16 text-base-content/30 mb-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   <p className="text-base-content text-lg font-semibold mb-2">No posts found</p>
                   <p className="text-base-content/60 text-sm">Be the first to create a post!</p>
@@ -244,7 +257,7 @@ export default function HomePage() {
                       Page {currentPage} of {totalPages}
                     </p>
                   )}
-                  
+
                   {hasMore && (
                     <button
                       onClick={handleLoadMore}
@@ -258,8 +271,18 @@ export default function HomePage() {
                         </span>
                       ) : (
                         <>
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          <svg
+                            className="w-5 h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 9l-7 7-7-7"
+                            />
                           </svg>
                           Load More Posts
                         </>
@@ -273,7 +296,7 @@ export default function HomePage() {
 
           {/* Right Sidebar - Explore (Hidden on mobile) */}
           <div className="hidden lg:block lg:col-span-4">
-            <ExploreSidebar posts={topLikedPosts} isLoading={isLoadingTopPosts} />
+            <TopPosts posts={topLikedPosts} isLoading={isLoadingTopPosts} />
           </div>
         </div>
       </div>

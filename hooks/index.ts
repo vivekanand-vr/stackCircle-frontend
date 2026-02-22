@@ -5,3 +5,5 @@
 export { useProfile } from './useProfile';
 export { useCreatePost } from './useCreatePost';
 export { usePostDetail } from './usePostDetail';
+export { useLogin } from './useLogin';
+export { useRegister } from './useRegister';

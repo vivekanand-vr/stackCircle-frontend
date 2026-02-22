@@ -5,19 +5,17 @@
 
 'use client';
 
-import React from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import Navbar from '@/components/layout/Navbar';
 import PostDetails from '@/components/posts/PostDetails';
 import CommentsSection from '@/components/posts/CommentsSection';
 import { usePostDetail } from '@/hooks/usePostDetail';
 import { calculateScore } from '@/lib/utils/helpers';
-import { GoBack } from '@/components/layout/GoBack';
+import BackButton from '@/components/layout/BackButton';
 
 export default function PostDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const postId = params.id as string;
 
   const {
@@ -40,7 +38,7 @@ export default function PostDetailPage() {
     return (
       <div className="min-h-screen bg-base-200">
         <Navbar />
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
           </div>
@@ -56,9 +54,9 @@ export default function PostDetailPage() {
     <div className="min-h-screen bg-base-200">
       <Navbar />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Back Button */}
-        <GoBack />
+        <BackButton />
 
         {/* Post Card */}
         <PostDetails

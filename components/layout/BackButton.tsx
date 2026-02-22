@@ -3,7 +3,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-export const GoBack = () => {
+const BackButton = () => {
   const router = useRouter();
 
   return (
@@ -16,3 +16,5 @@ export const GoBack = () => {
     </button>
   );
 };
+
+export default BackButton;
