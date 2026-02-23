@@ -5,124 +5,32 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { Button } from '@/components/ui/Button';
-import { Plus, TrendingUp, Clock, Flame } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
-import { PostService } from '@/lib/api/services/post.service';
-import { PAGINATION } from '@/config/env';
-import type { PostListItem, PostType } from '@/lib/types/post.types';
-import type { PostSortBy } from '@/lib/types/common.types';
-
-interface PostCardData {
-  id: string;
-  title: string;
-  content: string;
-  author: {
-    id: string;
-    username: string;
-    profileImage?: string;
-  };
-  type: string;
-  upvotes: number;
-  views: number;
-  commentCount: number;
-  createdAt: string;
-  tags?: string[];
-}
+import PageHeader from '@/components/home/PageHeader';
+import SortFilter from '@/components/home/SortFilter';
+import { useHomeFeed } from '@/hooks';
 
 export default function HomePage() {
-  const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const [posts, setPosts] = useState<PostCardData[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [sortBy, setSortBy] = useState<PostSortBy>('popularity');
-  const [currentPage, setCurrentPage] = useState<number>(PAGINATION.DEFAULT_PAGE);
-  const [totalPages, setTotalPages] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const [topLikedPosts, setTopLikedPosts] = useState<PostListItem[]>([]);
-  const [isLoadingTopPosts, setIsLoadingTopPosts] = useState(true);
-
-  // Fetch top liked posts
-  useEffect(() => {
-    const fetchTopLiked = async () => {
-      try {
-        setIsLoadingTopPosts(true);
-        const topPosts = await PostService.getTopLikedPosts();
-        setTopLikedPosts(topPosts);
-      } catch (error) {
-        console.error('Failed to fetch top liked posts:', error);
-      } finally {
-        setIsLoadingTopPosts(false);
-      }
-    };
-
-    fetchTopLiked();
-  }, []);
-
-  // Fetch posts from API
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        setIsLoading(true);
-        const response = await PostService.getPosts({
-          page: currentPage,
-          limit: PAGINATION.DEFAULT_LIMIT,
-          sort: sortBy,
-        });
-
-        // Transform API response to match PostCard props
-        const transformedPosts: PostCardData[] = response.items.map((post: PostListItem) => ({
-          id: post.id,
-          title: post.title,
-          content: post.content,
-          author: post.author,
-          type: post.type,
-          upvotes: post.likeCount - post.dislikeCount,
-          views: post.viewCount,
-          commentCount: post.commentCount,
-          createdAt: post.createdAt,
-          tags: post.tags?.map((pt) => pt.tag.name),
-        }));
-
-        if (currentPage === 1) {
-          setPosts(transformedPosts);
-        } else {
-          setPosts((prev) => [...prev, ...transformedPosts]);
-        }
-
-        setTotalPages(response.pagination.totalPages);
-        setHasMore(response.pagination.hasNext);
-      } catch (error: any) {
-        console.error('Failed to fetch posts:', error);
-        // Keep existing posts or show empty state
-        if (currentPage === 1) {
-          setPosts([]);
-          setHasMore(false);
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchPosts();
-  }, [sortBy, currentPage]);
-
-  const handleLoadMore = () => {
-    if (hasMore && !isLoading) {
-      setCurrentPage((prev) => prev + 1);
-    }
-  };
-
-  const handleSortChange = (newSort: PostSortBy) => {
-    setSortBy(newSort);
-    setCurrentPage(1);
-    setPosts([]);
-  };
+  const {
+    posts,
+    isLoading,
+    sortBy,
+    currentPage,
+    totalPages,
+    hasMore,
+    topLikedPosts,
+    isLoadingTopPosts,
+    searchTerm,
+    handleLoadMore,
+    handleSortChange,
+    handleSearchChange,
+  } = useHomeFeed();
 
   return (
     <div className="min-h-screen bg-base-200">
@@ -135,54 +43,19 @@ export default function HomePage() {
           {/* Left Content - Posts Feed */}
           <div className="lg:col-span-8 space-y-6">
             {/* Header with Create Button */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-base-content mb-1">Discussion Feed</h1>
-                <p className="text-sm text-base-content/60">Explore ideas and join conversations</p>
-              </div>
-              {isAuthenticated && (
-                <Button
-                  onClick={() => router.push('/create-post')}
-                  variant="primary"
-                  iconLeft={<Plus className="w-5 h-5" />}
-                >
-                  <span className="hidden sm:inline">Create Post</span>
-                  <span className="sm:hidden">New</span>
-                </Button>
-              )}
-            </div>
+            <PageHeader
+              title="Discussion Feed"
+              description="Explore ideas and join conversations"
+              showCreateButton={isAuthenticated}
+            />
 
             {/* Filter Card */}
-            <div className="border border-base-300 rounded-lg p-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    onClick={() => handleSortChange('popularity')}
-                    variant={sortBy === 'popularity' ? 'primary' : 'ghost'}
-                    size="sm"
-                    iconLeft={<TrendingUp className="w-4 h-4" />}
-                  >
-                    Popular
-                  </Button>
-                  <Button
-                    onClick={() => handleSortChange('newest')}
-                    variant={sortBy === 'newest' ? 'primary' : 'ghost'}
-                    size="sm"
-                    iconLeft={<Clock className="w-4 h-4" />}
-                  >
-                    Recent
-                  </Button>
-                  <Button
-                    onClick={() => handleSortChange('trending')}
-                    variant={sortBy === 'trending' ? 'primary' : 'ghost'}
-                    size="sm"
-                    iconLeft={<Flame className="w-4 h-4" />}
-                  >
-                    Trending
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <SortFilter
+              currentSort={sortBy}
+              searchTerm={searchTerm}
+              onSortChange={handleSortChange}
+              onSearchChange={handleSearchChange}
+            />
 
             {/* Posts List */}
             {isLoading && posts.length === 0 ? (
@@ -234,29 +107,11 @@ export default function HomePage() {
                       onClick={handleLoadMore}
                       disabled={isLoading}
                       variant="outline"
-                      className="w-full sm:w-auto"
+                      className="w-full sm:w-auto gap-2"
                       loading={isLoading}
                     >
-                      {isLoading ? (
-                        'Loading...'
-                      ) : (
-                        <>
-                          <svg
-                            className="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 9l-7 7-7-7"
-                            />
-                          </svg>
-                          Load More Posts
-                        </>
-                      )}
+                      <ChevronDown className="w-5 h-5" />
+                      Load More Posts
                     </Button>
                   )}
                 </div>

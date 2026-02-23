@@ -39,7 +39,14 @@ export interface PaginatedResponse<T> {
 
 // Sort and Filter Types
 export type SortOrder = 'asc' | 'desc';
-export type PostSortBy = 'newest' | 'oldest' | 'popularity' | 'trending' | 'most_liked' | 'most_commented';
+export type PostSortBy =
+  | 'for-you'
+  | 'newest'
+  | 'oldest'
+  | 'popularity'
+  | 'trending'
+  | 'most_liked'
+  | 'most_commented';
 export type CommentSortBy = 'newest' | 'oldest' | 'best' | 'most_liked';
 
 // Status Types

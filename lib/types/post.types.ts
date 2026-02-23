@@ -113,7 +113,14 @@ export interface UpdatePostData {
 export interface PostFilters {
   page?: number;
   limit?: number;
-  sort?: 'newest' | 'oldest' | 'popularity' | 'trending' | 'most_liked' | 'most_commented';
+  sort?:
+    | 'for-you'
+    | 'newest'
+    | 'oldest'
+    | 'popularity'
+    | 'trending'
+    | 'most_liked'
+    | 'most_commented';
   type?: PostType;
   tags?: string;
   categoryId?: string;

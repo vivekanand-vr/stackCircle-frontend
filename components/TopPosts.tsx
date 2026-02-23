@@ -15,7 +15,7 @@ interface TopPostsProps {
 export default function TopPosts({ posts, isLoading }: TopPostsProps) {
   return (
     <div className="sticky top-20">
-      <div className="card bg-base-100 shadow-md border border-base-300 p-6">
+      <div className="card bg-base-100 shadow-md border border-base-300 rounded-2xl p-6">
         <div className="flex items-center gap-2 mb-5">
           <svg
             className="w-5 h-5 text-primary"

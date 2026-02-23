@@ -61,7 +61,7 @@ export default function LoginPage() {
           </div>
 
           {/* Card content */}
-          <div className="card bg-base-100 shadow-xl p-6 lg:p-8">
+          <div className="bg-base-100 shadow-xl p-6 lg:p-8 rounded-2xl border border-base-300">
             {/* Logo/Brand - Desktop */}
             <div className="text-center mb-6 hidden lg:block">
               <h2 className="text-2xl font-bold text-primary mb-2">Sign In</h2>
