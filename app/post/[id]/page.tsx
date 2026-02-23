@@ -8,11 +8,11 @@
 import { useParams } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import Navbar from '@/components/layout/Navbar';
+import PageHeader from '@/components/PageHeader';
 import PostDetails from '@/components/posts/PostDetails';
 import CommentsSection from '@/components/posts/CommentsSection';
 import { usePostDetail } from '@/hooks/usePostDetail';
 import { calculateScore } from '@/lib/utils/helpers';
-import BackButton from '@/components/layout/BackButton';
 
 export default function PostDetailPage() {
   const params = useParams();
@@ -55,8 +55,14 @@ export default function PostDetailPage() {
       <Navbar />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Back Button */}
-        <BackButton />
+        {/* Page Header */}
+        <div className="mb-6">
+          <PageHeader
+            title={post.title}
+            subtitle={`Posted by ${post.author?.username || 'Unknown'} • ${timeAgo}`}
+            backTitle="Back to feed"
+          />
+        </div>
 
         {/* Post Card */}
         <PostDetails

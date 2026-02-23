@@ -6,16 +6,18 @@
 'use client';
 
 import { useAuth } from '@/lib/context/AuthContext';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
-import PageHeader from '@/components/home/PageHeader';
+import PageHeader from '@/components/PageHeader';
 import SortFilter from '@/components/home/SortFilter';
 import { useHomeFeed } from '@/hooks';
 
 export default function HomePage() {
+  const router = useRouter();
   const { isAuthenticated } = useAuth();
   const {
     posts,
@@ -38,16 +40,24 @@ export default function HomePage() {
       <Navbar />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Content - Posts Feed */}
           <div className="lg:col-span-8 space-y-6">
             {/* Header with Create Button */}
-            <PageHeader
-              title="Discussion Feed"
-              description="Explore ideas and join conversations"
-              showCreateButton={isAuthenticated}
-            />
+            <PageHeader title="Discussion Feed" subtitle="Explore ideas and join conversations">
+              {isAuthenticated && (
+                <Button
+                  onClick={() => router.push('/create-post')}
+                  variant="primary"
+                  className="gap-2"
+                >
+                  <Plus className="w-5 h-5" />
+                  <span className="hidden sm:inline">Create Post</span>
+                  <span className="sm:hidden">New</span>
+                </Button>
+              )}
+            </PageHeader>
 
             {/* Filter Card */}
             <SortFilter

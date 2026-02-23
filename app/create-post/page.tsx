@@ -11,11 +11,12 @@ import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Navbar from '@/components/layout/Navbar';
+import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { useCreatePost } from '@/hooks/useCreatePost';
 import type { PostType } from '@/lib/types/post.types';
 import * as commands from '@uiw/react-md-editor/commands';
-import { Plane, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -70,22 +71,28 @@ export default function CreatePostPage() {
       <Navbar />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header - Title and Actions */}
-        <div className="flex items-center justify-end mb-6">
-          <Button type="button" variant="ghost" onClick={() => router.back()}>
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            onClick={handleSubmit}
-            loading={isSubmitting}
-            className="gap-2"
+        <div className="mb-6">
+          <PageHeader
+            title="Create Post"
+            subtitle="Share your ideas, questions, or discussions with the community"
+            backTitle="Back to feed"
           >
-            <Send className="w-4 h-4" />
-            Post
-          </Button>
+            <Button type="button" variant="ghost" onClick={() => router.back()}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleSubmit}
+              loading={isSubmitting}
+              className="gap-2"
+            >
+              <Send className="w-4 h-4" />
+              Post
+            </Button>
+          </PageHeader>
         </div>
 
         {/* Single Unified Container */}

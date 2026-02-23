@@ -7,6 +7,7 @@
 
 import React from 'react';
 import Navbar from '@/components/layout/Navbar';
+import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { type UserStats } from '@/lib/api/services/user.service';
 import {
@@ -137,15 +138,14 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-base-200">
       <Navbar />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
         {/* Page Header */}
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-base-content">
-            My Profile
-          </h1>
-          <p className="text-base-content/60 mt-2 text-sm sm:text-base">
-            Manage your profile and preferences
-          </p>
+          <PageHeader
+            title="My Profile"
+            subtitle="Manage your profile and preferences"
+            backTitle="Back to feed"
+          />
         </div>
 
         {/* Profile Card */}
