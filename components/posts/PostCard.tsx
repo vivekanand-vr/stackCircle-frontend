@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { ThumbsUp, Eye, MessageSquare, MoreVertical } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils/helpers';
+import Chip from '@/components/ui/Chip';
 
 interface PostCardProps {
   id: string;
@@ -109,12 +110,9 @@ export default function PostCard({
           {tags && tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-3">
               {tags.slice(0, 3).map((tag, index) => (
-                <span
-                  key={index}
-                  className="px-2 py-1 bg-primary/10 text-primary text-xs rounded-md hover:bg-primary/20 transition-colors cursor-pointer"
-                >
+                <Chip key={index} variant="primary" size="sm">
                   #{tag}
-                </span>
+                </Chip>
               ))}
             </div>
           )}

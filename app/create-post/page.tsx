@@ -13,6 +13,7 @@ import remarkGfm from 'remark-gfm';
 import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
+import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 import { useCreatePost } from '@/hooks/useCreatePost';
 import type { PostType } from '@/lib/types/post.types';
 import * as commands from '@uiw/react-md-editor/commands';
@@ -64,6 +65,16 @@ export default function CreatePostPage() {
       router.push('/login');
     }
   }, [isAuthLoading, isAuthenticated, router]);
+
+  // Show skeleton while auth is loading
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen bg-base-200">
+        <Navbar />
+        <PostEditorSkeleton />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-base-200">

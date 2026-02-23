@@ -47,23 +47,23 @@ function ProfileStatsGrid({ stats }: ProfileStatsProps) {
             key={stat.id}
             className="relative overflow-hidden bg-base-200 rounded-xl shadow-lg border border-base-300 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
           >
-            <div className="p-5 sm:p-6">
+            <div className="p-4 sm:p-5 lg:p-6">
               {/* Icon and Value Row */}
-              <div className="flex items-start justify-between mb-4">
+              <div className="flex items-start justify-between mb-3 sm:mb-4">
                 <div className="flex-1">
-                  <p className="text-xs sm:text-sm font-semibold text-base-content/60 uppercase tracking-wide mb-2">
+                  <p className="text-xs sm:text-sm font-semibold text-base-content/60 uppercase tracking-wide mb-1 sm:mb-2">
                     {stat.label}
                   </p>
                   <p
-                    className={`text-4xl sm:text-5xl font-bold ${colors.text} transition-transform group-hover:scale-105`}
+                    className={`text-3xl sm:text-4xl lg:text-5xl font-bold ${colors.text} transition-transform group-hover:scale-105`}
                   >
                     {stat.value.toLocaleString()}
                   </p>
                 </div>
                 <div
-                  className={`p-3 rounded-xl ${colors.bg} group-hover:scale-110 transition-transform`}
+                  className={`p-2 sm:p-3 rounded-xl ${colors.bg} group-hover:scale-110 transition-transform`}
                 >
-                  <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${colors.text}`} />
+                  <Icon className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 ${colors.text}`} />
                 </div>
               </div>
 

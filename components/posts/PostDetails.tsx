@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ThumbsUp, ThumbsDown, Eye, MessageSquare } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils/helpers';
+import Chip from '@/components/ui/Chip';
 import type { Post } from '@/lib/types/post.types';
 
 interface PostDetailsProps {
@@ -65,12 +66,9 @@ export default function PostDetails({
         {post.tags && post.tags.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-4">
             {post.tags.map((tagObj) => (
-              <span
-                key={tagObj.tagId}
-                className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-md hover:bg-primary/20 transition-colors cursor-pointer"
-              >
+              <Chip key={tagObj.tagId} variant="primary" size="md">
                 #{tagObj.tag.name}
-              </span>
+              </Chip>
             ))}
           </div>
         )}

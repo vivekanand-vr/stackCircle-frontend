@@ -9,6 +9,7 @@ import React from 'react';
 import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
+import Chip from '@/components/ui/Chip';
 import { type UserStats } from '@/lib/api/services/user.service';
 import {
   KeyRound,
@@ -174,18 +175,26 @@ export default function ProfilePage() {
                 {/* User Details */}
                 <div className="flex-1 text-center sm:text-left min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 sm:justify-between">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                    <div className="flex flex-col items-center sm:items-start gap-2">
                       <h2 className="text-xl sm:text-2xl font-bold text-base-content">
                         {user.firstName && user.lastName
                           ? `${user.firstName} ${user.lastName}`
                           : user.username}
                       </h2>
-                      {user.reputation !== undefined && (
-                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
-                          <Award className="w-4 h-4" />
-                          {user.reputation} Rep
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+                        <p className="text-base-content/60 text-sm sm:text-base">
+                          @{user.username}
+                        </p>
+                        {user.reputation !== undefined && (
+                          <>
+                            <span className="text-base-content/30 hidden sm:inline">•</span>
+                            <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                              <Award className="w-4 h-4" />
+                              {user.reputation} Rep
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
                     {/* Edit Button - Desktop */}
                     <Button
@@ -197,8 +206,6 @@ export default function ProfilePage() {
                       Edit Profile
                     </Button>
                   </div>
-
-                  <p className="text-base-content/60 text-base sm:text-lg mt-1">@{user.username}</p>
 
                   {/* Primary Info Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
@@ -240,54 +247,58 @@ export default function ProfilePage() {
                 <div className="pt-4 border-t border-base-300">
                   {/* Social Links */}
                   {(user.website || user.githubProfile || user.linkedinProfile) && (
-                    <div className="flex flex-wrap gap-3 mb-4">
-                      {user.website && (
-                        <a
-                          href={
-                            user.website.startsWith('http')
-                              ? user.website
-                              : `https://${user.website}`
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-3 py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-sm text-base-content/70 hover:text-primary"
-                        >
-                          <Globe className="w-4 h-4" />
-                          <span className="truncate max-w-40">
-                            {user.website.replace(/^https?:\/\//, '')}
-                          </span>
-                        </a>
-                      )}
-                      {user.githubProfile && (
-                        <a
-                          href={
-                            user.githubProfile.startsWith('http')
-                              ? user.githubProfile
-                              : `https://github.com/${user.githubProfile}`
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-3 py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-sm text-base-content/70 hover:text-primary"
-                        >
-                          <Github className="w-4 h-4" />
-                          <span>{user.githubProfile.replace('https://github.com/', '')}</span>
-                        </a>
-                      )}
-                      {user.linkedinProfile && (
-                        <a
-                          href={
-                            user.linkedinProfile.startsWith('http')
-                              ? user.linkedinProfile
-                              : `https://linkedin.com/in/${user.linkedinProfile}`
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-3 py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-sm text-base-content/70 hover:text-primary"
-                        >
-                          <Linkedin className="w-4 h-4" />
-                          <span>LinkedIn</span>
-                        </a>
-                      )}
+                    <div className="flex justify-start sm:justify-center mb-4">
+                      <div className="flex flex-wrap gap-2 sm:gap-3 justify-center sm:justify-start">
+                        {user.website && (
+                          <a
+                            href={
+                              user.website.startsWith('http')
+                                ? user.website
+                                : `https://${user.website}`
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-xs sm:text-sm text-base-content/70 hover:text-primary"
+                          >
+                            <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            <span className="truncate max-w-28 sm:max-w-40">
+                              {user.website.replace(/^https?:\/\//, '')}
+                            </span>
+                          </a>
+                        )}
+                        {user.githubProfile && (
+                          <a
+                            href={
+                              user.githubProfile.startsWith('http')
+                                ? user.githubProfile
+                                : `https://github.com/${user.githubProfile}`
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-xs sm:text-sm text-base-content/70 hover:text-primary"
+                          >
+                            <Github className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            <span className="truncate max-w-28">
+                              {user.githubProfile.replace('https://github.com/', '')}
+                            </span>
+                          </a>
+                        )}
+                        {user.linkedinProfile && (
+                          <a
+                            href={
+                              user.linkedinProfile.startsWith('http')
+                                ? user.linkedinProfile
+                                : `https://linkedin.com/in/${user.linkedinProfile}`
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-base-100 hover:bg-primary/10 border border-base-300 hover:border-primary rounded-lg transition-all text-xs sm:text-sm text-base-content/70 hover:text-primary"
+                          >
+                            <Linkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            <span>LinkedIn</span>
+                          </a>
+                        )}
+                      </div>
                     </div>
                   )}
 
@@ -298,14 +309,11 @@ export default function ProfilePage() {
                         <Code className="w-4 h-4 text-primary" />
                         <h4 className="text-sm font-semibold text-base-content">Skills</h4>
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
                         {user.skills.map((skill, index) => (
-                          <span
-                            key={index}
-                            className="badge badge-primary badge-outline text-xs px-2 py-1"
-                          >
+                          <Chip key={index} variant="primary" size="sm">
                             {skill}
-                          </span>
+                          </Chip>
                         ))}
                       </div>
                     </div>

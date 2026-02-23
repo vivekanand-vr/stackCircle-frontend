@@ -8,12 +8,14 @@
 import { useAuth } from '@/lib/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown, Plus, FileText } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
 import PageHeader from '@/components/PageHeader';
 import SortFilter from '@/components/home/SortFilter';
+import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
+import Empty from '@/components/Empty';
 import { useHomeFeed } from '@/hooks';
 
 export default function HomePage() {
@@ -69,32 +71,13 @@ export default function HomePage() {
 
             {/* Posts List */}
             {isLoading && posts.length === 0 ? (
-              <div className="card bg-base-100 shadow-md border border-base-300 p-12">
-                <div className="flex flex-col items-center justify-center">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
-                  <p className="text-base-content/60">Loading posts...</p>
-                </div>
-              </div>
+              <PostsListSkeleton />
             ) : posts.length === 0 ? (
-              <div className="card bg-base-100 shadow-md border border-base-300 p-12">
-                <div className="flex flex-col items-center justify-center text-center">
-                  <svg
-                    className="w-16 h-16 text-base-content/30 mb-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                  <p className="text-base-content text-lg font-semibold mb-2">No posts found</p>
-                  <p className="text-base-content/60 text-sm">Be the first to create a post!</p>
-                </div>
-              </div>
+              <Empty
+                icon={FileText}
+                title="No posts found"
+                subtitle="Be the first to create a post!"
+              />
             ) : (
               <>
                 {/* Posts List */}

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import Chip from '@/components/ui/Chip';
 import {
   X,
   Upload,
@@ -254,16 +255,14 @@ export default function ProfileEditModal({
                   {formData.skills && formData.skills.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-3">
                       {formData.skills.map((skill, index) => (
-                        <span key={index} className="badge badge-primary badge-lg gap-2">
+                        <Chip
+                          key={index}
+                          variant="primary"
+                          size="md"
+                          onRemove={() => onRemoveSkill(index)}
+                        >
                           {skill}
-                          <button
-                            type="button"
-                            onClick={() => onRemoveSkill(index)}
-                            className="hover:text-error"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </span>
+                        </Chip>
                       ))}
                     </div>
                   )}

@@ -21,6 +21,7 @@ import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { API_CONFIG } from '@/config/env';
 import type { PostType } from '@/lib/types/post.types';
 import * as commands from '@uiw/react-md-editor/commands';
+import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -254,9 +255,7 @@ export default function EditPostPage() {
     return (
       <div className="min-h-screen bg-base-200">
         <Navbar />
-        <div className="flex items-center justify-center py-12">
-          <div className="text-base-content/60">Loading post...</div>
-        </div>
+        <PostEditorSkeleton />
       </div>
     );
   }

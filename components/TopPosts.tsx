@@ -6,6 +6,8 @@
 'use client';
 
 import type { PostListItem } from '@/lib/types/post.types';
+import TopPostsSkeleton from './shimmer/TopPostsSkeleton';
+import Chip from './ui/Chip';
 
 interface TopPostsProps {
   posts: PostListItem[];
@@ -13,6 +15,10 @@ interface TopPostsProps {
 }
 
 export default function TopPosts({ posts, isLoading }: TopPostsProps) {
+  if (isLoading) {
+    return <TopPostsSkeleton />;
+  }
+
   return (
     <div className="sticky top-20">
       <div className="card bg-base-100 shadow-md border border-base-300 rounded-2xl p-6">
@@ -35,11 +41,7 @@ export default function TopPosts({ posts, isLoading }: TopPostsProps) {
 
         {/* Top Liked Posts */}
         <div className="space-y-4">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
-          ) : posts.length > 0 ? (
+          {posts.length > 0 ? (
             posts.slice(0, 5).map((post, index) => (
               <a
                 key={post.id}
@@ -56,9 +58,9 @@ export default function TopPosts({ posts, isLoading }: TopPostsProps) {
                     </h3>
                     <div className="flex items-center gap-2 flex-wrap">
                       {post.tags && post.tags.length > 0 && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary">
+                        <Chip variant="primary" size="sm">
                           #{post.tags[0].tag.name}
-                        </span>
+                        </Chip>
                       )}
                       <div className="flex items-center gap-3 text-xs text-base-content/60">
                         <span className="flex items-center gap-1">
