@@ -53,21 +53,21 @@ export default function SortFilter({
   onSearchChange,
 }: SortFilterProps) {
   return (
-    <div className="border border-base-300 rounded-lg p-4 space-y-4">
-      {/* Search Bar */}
-      <div className="w-full">
-        <Input
-          type="text"
-          placeholder="Search posts..."
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-          leftIcon={<Search className="w-5 h-5" />}
-          fullWidth
-        />
-      </div>
+    <div className="border border-base-300 rounded-lg p-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        {/* Search Bar - Takes available space on desktop, full width on mobile */}
+        <div className="w-full sm:flex-1">
+          <Input
+            type="text"
+            placeholder="Search posts..."
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+            leftIcon={<Search className="w-5 h-5" />}
+            fullWidth
+          />
+        </div>
 
-      {/* Sort Buttons */}
-      <div className="flex flex-wrap items-center gap-3">
+        {/* Sort Buttons */}
         <div className="flex flex-wrap gap-2">
           {sortOptions.map((option) => (
             <Button

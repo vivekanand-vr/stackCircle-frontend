@@ -5,26 +5,26 @@
 :root {
   color-scheme: light;
   
-  /* Color variables */
-  --primary: 139 92 246;        /* purple-500 */
-  --secondary: 236 72 153;      /* pink-500 */
-  --accent: 34 197 94;          /* green-500 */
+  /* Color variables - Monochromatic Purple Palette */
+  --primary: 82 63 158;         /* #523f9e - medium purple for primary actions */
+  --secondary: 116 101 177;     /* #7465b1 - lighter purple for secondary actions */
+  --accent: 151 139 196;        /* #978bc4 - lightest purple for subtle accents */
   
   /* Base colors */
   --bg-base: 255 255 255;       /* white */
-  --bg-secondary: 249 250 251;  /* gray-50 */
-  --bg-tertiary: 243 244 246;   /* gray-100 */
-  --text-base: 17 24 39;        /* gray-900 */
-  --text-secondary: 107 114 128; /* gray-500 */
+  --bg-secondary: 250 249 253;  /* very light purple tint */
+  --bg-tertiary: 245 243 250;   /* light purple tint */
+  --text-base: 31 25 62;        /* very dark purple (#1f193e) */
+  --text-secondary: 82 63 158;  /* primary purple for secondary text */
   
   /* Border */
-  --border: 229 231 235;        /* gray-200 */
+  --border: 235 232 245;        /* light purple-gray */
   
   /* Status colors */
   --success: 34 197 94;         /* green-500 */
   --warning: 251 146 60;        /* orange-400 */
   --error: 239 68 68;           /* red-500 */
-  --info: 6 182 212;            /* cyan-500 */
+  --info: 116 101 177;          /* secondary purple for info */
 }
 
 /* Dark theme configuration */
@@ -32,26 +32,26 @@
 .dark {
   color-scheme: dark;
   
-  /* Color variables */
-  --primary: 139 92 246;        /* purple-500 */
-  --secondary: 236 72 153;      /* pink-500 */
-  --accent: 34 197 94;          /* green-500 */
+  /* Color variables - Monochromatic Purple Palette */
+  --primary: 151 139 196;       /* #978bc4 - lighter purple for contrast on dark */
+  --secondary: 116 101 177;     /* #7465b1 - medium purple */
+  --accent: 82 63 158;          /* #523f9e - darker purple for depth */
   
-  /* Base colors */
-  --bg-base: 17 24 39;          /* gray-900 */
-  --bg-secondary: 31 41 55;     /* gray-800 */
-  --bg-tertiary: 55 65 81;      /* gray-700 */
-  --text-base: 249 250 251;     /* gray-50 */
-  --text-secondary: 156 163 175; /* gray-400 */
+  /* Base colors - Dark purple-tinted grays */
+  --bg-base: 20 15 35;          /* very dark purple-gray */
+  --bg-secondary: 31 25 50;     /* dark purple-gray (based on #31255e) */
+  --bg-tertiary: 45 35 70;      /* medium dark purple-gray */
+  --text-base: 245 243 250;     /* light with purple tint */
+  --text-secondary: 151 139 196; /* lighter purple for secondary text */
   
   /* Border */
-  --border: 55 65 81;           /* gray-700 */
+  --border: 65 50 100;          /* medium purple-gray for borders */
   
   /* Status colors */
   --success: 34 197 94;         /* green-500 */
   --warning: 251 146 60;        /* orange-400 */
   --error: 239 68 68;           /* red-500 */
-  --info: 6 182 212;            /* cyan-500 */
+  --info: 151 139 196;          /* lighter purple for info */
 }
 
 /* Utility CSS classes using variables */

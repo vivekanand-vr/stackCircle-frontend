@@ -73,22 +73,19 @@ export default function CreatePostPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header - Title and Actions */}
         <div className="flex items-center justify-end mb-6">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-base-content/50">Saved</span>
-            <Button type="button" variant="ghost" onClick={() => router.back()}>
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              onClick={handleSubmit}
-              loading={isSubmitting}
-              className="gap-2"
-            >
-              <Send className="w-4 h-4" />
-              Post
-            </Button>
-          </div>
+          <Button type="button" variant="ghost" onClick={() => router.back()}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={handleSubmit}
+            loading={isSubmitting}
+            className="gap-2"
+          >
+            <Send className="w-4 h-4" />
+            Post
+          </Button>
         </div>
 
         {/* Single Unified Container */}

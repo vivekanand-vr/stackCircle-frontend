@@ -40,16 +40,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       'px-4',
       'py-2.5',
       'rounded-lg',
-      'bg-[var(--input-background)]',
+      'bg-base-200',
       'border',
-      'border-[var(--input-border)]',
-      'text-[var(--text-primary)]',
-      'placeholder:text-[var(--input-placeholder)]',
+      'border-[rgb(var(--border))]',
+      'text-base-content',
+      'placeholder:text-base-content/50',
       'transition-all',
       'duration-200',
       'focus:outline-none',
       'focus:ring-2',
-      'focus:ring-[var(--color-primary)]',
+      'focus:ring-[rgb(var(--primary))]',
       'focus:border-transparent',
       'disabled:opacity-50',
       'disabled:cursor-not-allowed',
@@ -57,11 +57,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     // Error styles
     const errorStyles = error
-      ? [
-          'border-[var(--color-error)]',
-          'focus:ring-[var(--color-error)]',
-          'focus:ring-opacity-50',
-        ]
+      ? ['border-[rgb(var(--error))]', 'focus:ring-[rgb(var(--error))]', 'focus:ring-opacity-50']
       : [];
 
     // Icon padding
@@ -85,10 +81,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <div className={containerStyles}>
         {/* Label */}
         {label && (
-          <label
-            htmlFor={inputId}
-            className="block text-sm font-medium text-(--text-primary) mb-2"
-          >
+          <label htmlFor={inputId} className="block text-sm font-medium text-base-content mb-2">
             {label}
           </label>
         )}
@@ -97,23 +90,17 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <div className="relative">
           {/* Left Icon */}
           {leftIcon && (
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-tertiary)">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/60">
               {leftIcon}
             </div>
           )}
 
           {/* Input */}
-          <input
-            ref={ref}
-            id={inputId}
-            disabled={disabled}
-            className={inputStyles}
-            {...props}
-          />
+          <input ref={ref} id={inputId} disabled={disabled} className={inputStyles} {...props} />
 
           {/* Right Icon */}
           {rightIcon && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-(--text-tertiary)">
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/60">
               {rightIcon}
             </div>
           )}
@@ -121,7 +108,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         {/* Error or Helper Text */}
         {error && (
-          <p className="mt-1.5 text-sm text-(--color-error) flex items-center gap-1">
+          <p className="mt-1.5 text-sm text-error flex items-center gap-1">
             <svg
               className="w-4 h-4"
               fill="currentColor"
@@ -139,9 +126,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
 
         {!error && helperText && (
-          <p className="mt-1.5 text-sm text-(--text-tertiary)">
-            {helperText}
-          </p>
+          <p className="mt-1.5 text-sm text-base-content/60">{helperText}</p>
         )}
       </div>
     );
