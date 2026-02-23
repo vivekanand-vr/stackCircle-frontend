@@ -57,7 +57,6 @@ export function useProfile() {
   // Redirect if not authenticated (but only after auth is initialized)
   useEffect(() => {
     if (!isAuthLoading && !isAuthenticated) {
-      console.log('⚠️ Not authenticated - redirecting to login');
       router.push('/login');
     }
   }, [isAuthLoading, isAuthenticated, router]);
@@ -93,7 +92,6 @@ export function useProfile() {
 
   // Handle settings click
   const handleSettingClick = (settingId: string) => {
-    console.log('Setting clicked:', settingId);
     // TODO: Implement navigation or modal opening based on settingId
   };
 

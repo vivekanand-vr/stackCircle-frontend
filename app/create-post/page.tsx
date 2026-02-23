@@ -61,7 +61,6 @@ export default function CreatePostPage() {
   // Redirect if not authenticated (but only after auth is initialized)
   useEffect(() => {
     if (!isAuthLoading && !isAuthenticated) {
-      console.log('⚠️ Not authenticated - redirecting to login');
       router.push('/login');
     }
   }, [isAuthLoading, isAuthenticated, router]);

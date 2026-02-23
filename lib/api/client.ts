@@ -30,28 +30,18 @@ const apiClient: AxiosInstance = axios.create({
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     // Get token from localStorage
-    const token = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) : null;
+    const token =
+      typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) : null;
 
     // Add Authorization header if token exists
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    // Log request in development
-    if (process.env.NODE_ENV === 'development') {
-      console.log('📤 API Request:', {
-        method: config.method?.toUpperCase(),
-        url: config.url,
-        data: config.data,
-        params: config.params,
-        hasToken: !!token,
-      });
-    }
-
     return config;
   },
   (error: AxiosError) => {
-    console.error('❌ Request Error:', error);
+    console.error('Request Error:', error);
     return Promise.reject(error);
   }
 );
@@ -64,15 +54,6 @@ apiClient.interceptors.request.use(
  */
 apiClient.interceptors.response.use(
   (response: AxiosResponse<ApiResponse>) => {
-    // Log successful response in development
-    if (process.env.NODE_ENV === 'development') {
-      console.log('📥 API Response:', {
-        status: response.status,
-        url: response.config.url,
-        data: response.data,
-      });
-    }
-
     return response;
   },
   async (error: AxiosError<ApiResponse>) => {
@@ -90,7 +71,7 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 || error.response?.status === 403) {
       console.warn('⚠️ Unauthorized or Forbidden - clearing auth data');
       clearAuthData();
-      
+
       // Redirect to login page
       if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
         window.location.href = '/login';
@@ -98,7 +79,8 @@ apiClient.interceptors.response.use(
     }
 
     // Handle other error statuses
-    const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || error.message || 'An unexpected error occurred';
     const errorData: ApiResponse = {
       success: false,
       message: errorMessage,
@@ -138,12 +120,10 @@ function clearAuthData(): void {
     localStorage.removeItem(STORAGE_KEYS.USER_DATA);
     localStorage.removeItem(STORAGE_KEYS.REMEMBER_ME);
   }
-  
+
   // Clear cookies (if any)
   Cookies.remove(COOKIE_CONFIG.ACCESS_TOKEN, { path: '/' });
   Cookies.remove(COOKIE_CONFIG.REFRESH_TOKEN, { path: '/' });
-  
-  console.log('🗑️ Auth data cleared from storage');
 }
 
 /**

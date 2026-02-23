@@ -58,7 +58,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (storedUser) {
             const userData = JSON.parse(storedUser);
             setUser(userData);
-            console.log('✅ Auth initialized - user restored from storage');
           } else {
             // Token exists but no user data - clear everything
             console.warn('⚠️ Token exists but no user data found - clearing auth');

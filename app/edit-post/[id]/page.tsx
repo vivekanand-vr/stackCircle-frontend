@@ -86,7 +86,6 @@ export default function EditPostPage() {
   // Redirect if not authenticated (but only after auth is initialized)
   useEffect(() => {
     if (!isAuthLoading && !isAuthenticated) {
-      console.log('⚠️ Not authenticated - redirecting to login');
       router.push('/login');
     }
   }, [isAuthLoading, isAuthenticated, router]);
@@ -229,8 +228,6 @@ export default function EditPostPage() {
         type: formData.type,
         tags: formData.tags.length > 0 ? formData.tags : undefined,
       });
-
-      console.log('Post updated successfully:', updatedPost);
 
       // Redirect to the post detail page
       router.push(`/post/${postId}`);

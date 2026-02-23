@@ -159,8 +159,6 @@ export const useCreatePost = () => {
           tags: formData.tags.length > 0 ? formData.tags : undefined,
         });
 
-        console.log('Post created successfully:', createdPost);
-
         // Redirect to the created post or home page
         router.push('/');
       } catch (error: any) {

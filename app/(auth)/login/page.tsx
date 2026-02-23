@@ -29,7 +29,6 @@ export default function LoginPage() {
   // Redirect to home if already authenticated
   React.useEffect(() => {
     if (isAuthenticated) {
-      console.log('✅ Already authenticated - redirecting to home');
       router.push('/');
     }
   }, [isAuthenticated, router]);
