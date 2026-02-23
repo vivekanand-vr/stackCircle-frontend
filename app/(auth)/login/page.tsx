@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import HeroSection from '@/components/HeroSection';
+import HeroBanner from '@/components/HeroBanner';
 import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks';
 import { LoginForm } from '@/components/auth/LoginForm';
@@ -49,7 +49,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left Side - Hero Section (70%) */}
-      <HeroSection />
+      <HeroBanner />
 
       {/* Right Side - Login Form (30%) */}
       <div className="w-full lg:w-[30%] flex items-center justify-center p-6 lg:p-8 bg-base-200 min-h-screen lg:min-h-0">

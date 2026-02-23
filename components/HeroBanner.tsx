@@ -1,6 +1,6 @@
 'use client';
 
-export default function HeroSection() {
+export default function HeroBanner() {
   return (
     <div className="hidden lg:flex lg:w-[70%] relative overflow-hidden bg-linear-to-br from-primary/30 to-secondary/30">
       {/* Gradient overlay */}
