@@ -17,7 +17,7 @@ export interface AccountSettingsProps {
 
 function AccountSettings({ settings, onSettingClick }: AccountSettingsProps) {
   return (
-    <div className="card bg-base-200 shadow-xl border border-base-300">
+    <div className="card bg-base-200 shadow-xl border border-base-300 rounded-2xl">
       <div className="card-body p-4 sm:p-6">
         <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-base-content mb-3 sm:mb-4">
           <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />

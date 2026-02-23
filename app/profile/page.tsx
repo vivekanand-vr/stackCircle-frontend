@@ -138,7 +138,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-base-200">
       <Navbar />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
         <div className="mb-6 sm:mb-8">
           <PageHeader
@@ -149,14 +149,14 @@ export default function ProfilePage() {
         </div>
 
         {/* Profile Card */}
-        <div className="card bg-base-200 shadow-xl mb-6 sm:mb-8 border border-base-300">
+        <div className="card bg-base-200 shadow-xl mb-6 sm:mb-8 border border-base-300 rounded-2xl">
           <div className="card-body p-4 sm:p-6">
             <div className="flex flex-col gap-6">
               {/* Top Section: Image, Details, and Edit Button */}
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
                 {/* Profile Image */}
                 <div className="avatar mx-auto sm:mx-0 shrink-0">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full ring-2 ring-primary/20 ring-offset-2 ring-offset-base-100">
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-3 border-img">
                     {getImageUrl(user.profileImage) ? (
                       <img
                         src={getImageUrl(user.profileImage)!}
@@ -191,7 +191,6 @@ export default function ProfilePage() {
                     <Button
                       onClick={handleEditProfile}
                       variant="outline"
-                      size="sm"
                       className="hidden sm:flex"
                       iconLeft={<Edit className="w-4 h-4" />}
                     >

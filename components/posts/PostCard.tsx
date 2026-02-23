@@ -67,7 +67,7 @@ export default function PostCard({
       <div className="flex items-start gap-3">
         {/* Author Avatar */}
         <Link href={`/profile/${author.username}`}>
-          <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold shrink-0 cursor-pointer hover:ring-2 hover:ring-primary transition-all">
+          <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold shrink-0 cursor-pointer hover:ring-2 hover:ring-primary border border-img transition-all">
             {getImageUrl(author.profileImage) ? (
               <img
                 src={getImageUrl(author.profileImage)!}

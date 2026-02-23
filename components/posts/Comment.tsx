@@ -108,7 +108,7 @@ export default function Comment({
         <div className="flex-1 min-w-0">
           {/* Author Info */}
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center text-base-content text-xs font-semibold">
+            <div className="w-6 h-6 rounded-full bg-gradient-primary flex items-center justify-center text-base-content text-xs font-semibold border border-img">
               {getImageUrl(author.profileImage) ? (
                 <img
                   src={getImageUrl(author.profileImage)!}

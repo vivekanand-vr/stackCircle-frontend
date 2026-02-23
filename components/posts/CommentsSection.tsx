@@ -35,7 +35,7 @@ export default function CommentsSection({
   onVote,
 }: CommentsSectionProps) {
   return (
-    <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6">
+    <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6 rounded-2xl">
       <h2 className="text-lg sm:text-xl font-bold text-base-content mb-4">
         {commentsCount} {postType === 'QUESTION' ? 'Answers' : 'Comments'}
       </h2>

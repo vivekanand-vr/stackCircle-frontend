@@ -94,7 +94,7 @@ export default function Navbar() {
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors border border-img"
                   aria-haspopup="menu"
                   aria-expanded={isDropdownOpen}
                 >
@@ -121,10 +121,10 @@ export default function Navbar() {
                           <img
                             src={getImageUrl(user.profileImage)!}
                             alt={user.username}
-                            className="w-10 h-10 rounded-full object-cover"
+                            className="w-10 h-10 rounded-full object-cover border border-img"
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-medium">
+                          <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-medium border border-img">
                             {getInitials(user.firstName, user.lastName, user.username)}
                           </div>
                         )}
