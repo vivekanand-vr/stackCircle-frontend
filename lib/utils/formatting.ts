@@ -165,3 +165,45 @@ export function getReadingTime(text: string, wordsPerMinute: number = 200): stri
   const minutes = Math.ceil(words / wordsPerMinute);
   return `${minutes} min read`;
 }
+
+/**
+ * Normalize URL to include protocol
+ */
+export function normalizeUrl(url: string): string {
+  if (!url) return '';
+  return url.startsWith('http') ? url : `https://${url}`;
+}
+
+/**
+ * Format URL for display (remove protocol)
+ */
+export function formatUrlForDisplay(url: string): string {
+  if (!url) return '';
+  return url.replace(/^https?:\/\//, '');
+}
+
+/**
+ * Normalize GitHub profile URL
+ */
+export function normalizeGithubUrl(profile: string): string {
+  if (!profile) return '';
+  if (profile.startsWith('http')) return profile;
+  return `https://github.com/${profile}`;
+}
+
+/**
+ * Format GitHub profile for display
+ */
+export function formatGithubProfile(profile: string): string {
+  if (!profile) return '';
+  return profile.replace('https://github.com/', '');
+}
+
+/**
+ * Normalize LinkedIn profile URL
+ */
+export function normalizeLinkedinUrl(profile: string): string {
+  if (!profile) return '';
+  if (profile.startsWith('http')) return profile;
+  return `https://linkedin.com/in/${profile}`;
+}
