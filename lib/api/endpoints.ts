@@ -40,6 +40,7 @@ export const API_ENDPOINTS = {
     BY_ID: (id: string) => `/posts/${id}`,
     BY_SLUG: (slug: string) => `/posts/slug/${slug}`,
     TOP_LIKED: '/posts/top-liked',
+    MY_POSTS: '/posts/my-posts',
     REACTIONS: (id: string) => `/posts/${id}/reactions`,
     BOOKMARK: (id: string) => `/posts/${id}/bookmark`,
   },

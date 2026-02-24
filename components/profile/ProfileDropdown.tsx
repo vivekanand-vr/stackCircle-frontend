@@ -5,7 +5,7 @@
 import { User } from '@/lib/types/user.types';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { LogOut, Settings, User as UserIcon } from 'lucide-react';
+import { LogOut, Settings, User as UserIcon, FileText } from 'lucide-react';
 
 interface ProfileDropdownProps {
   isOpen: boolean;
@@ -66,6 +66,18 @@ export function ProfileDropdown({
           }}
         >
           View Profile
+        </Button>
+        <Button
+          variant="ghost"
+          size="md"
+          className="w-full justify-start px-4 py-2.5 text-sm text-base-content hover:bg-base-300"
+          iconLeft={<FileText className="h-5 w-5 text-base-content/70" />}
+          onClick={() => {
+            onNavigate('/my-posts');
+            onClose();
+          }}
+        >
+          My Posts
         </Button>
         <Button
           variant="ghost"

@@ -26,6 +26,8 @@ interface PostCardProps {
   commentCount: number;
   createdAt: string;
   tags?: string[];
+  showMenu?: boolean;
+  onMenuClick?: () => void;
 }
 
 export default function PostCard({
@@ -39,6 +41,8 @@ export default function PostCard({
   commentCount,
   createdAt,
   tags,
+  showMenu = false,
+  onMenuClick,
 }: PostCardProps) {
   const getTypeColor = (type: string) => {
     switch (type) {
@@ -140,9 +144,17 @@ export default function PostCard({
         </div>
 
         {/* Three-dot Menu */}
-        <button className="text-base-content/60 hover:text-base-content transition-colors p-1 opacity-0 group-hover:opacity-100">
-          <MoreVertical className="w-5 h-5" />
-        </button>
+        {showMenu && onMenuClick && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              onMenuClick();
+            }}
+            className="text-base-content/60 hover:text-base-content transition-colors p-1 opacity-0 group-hover:opacity-100"
+          >
+            <MoreVertical className="w-5 h-5" />
+          </button>
+        )}
       </div>
     </div>
   );
