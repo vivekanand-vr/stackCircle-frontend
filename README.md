@@ -1,192 +1,349 @@
 # StackCircle Frontend
 
-A modern technical discussion platform built with Next.js 16, React 19, TypeScript 5, and Tailwind CSS 4.
+A modern, type-safe technical discussion platform built with Next.js 16, React 19, and TypeScript 5. Features a clean architecture with separation of concerns, custom hooks pattern, and comprehensive theming system.
 
-## 🚀 Features
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61dafb)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8)](https://tailwindcss.com/)
 
-- **Modern Tech Stack**: Next.js 16 with App Router, React 19, TypeScript 5
-- **Beautiful UI**: Tailwind CSS 4 with custom color palette
-- **Dark Mode**: Full dark/light mode support with system preference detection
-- **Authentication**: Complete auth system with JWT and OAuth support
-- **Type-Safe**: Strict TypeScript throughout the application
-- **API Integration**: Axios-based HTTP client with interceptors
-- **State Management**: React Context for global state
-- **Responsive Design**: Mobile-first responsive design
+## Overview
 
-## 📋 Prerequisites
+StackCircle frontend is the user interface for a technical discussion platform, connecting to the StackCircle backend API. It provides a seamless experience for creating posts, engaging in discussions, managing profiles, and community interactions.
 
-- Node.js 18+ 
-- npm or yarn
-- Backend API running (see backend docs)
+**Key Highlights:**
+- **Clean Architecture**: Separation of UI, business logic, and data layers
+- **Custom Hooks Pattern**: All business logic encapsulated in reusable hooks
+- **Advanced Theming**: Complete dark/light mode with CSS custom properties
+- **Mobile-First**: Fully responsive design with Tailwind breakpoints
+- **Type-Safe**: Strict TypeScript throughout with no `any` types
+- **Performance**: Optimized rendering with loading skeletons
 
-## 🛠️ Installation
+## Features
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
+### Core Features
 
-2. **Setup environment variables**
-   ```bash
-   cp .env.example .env.local
-   ```
-   
-   Edit `.env.local` with your configuration:
-   ```env
-   NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api
-   NEXT_PUBLIC_APP_NAME=StackCircle
-   NEXT_PUBLIC_APP_URL=http://localhost:3000
-   ```
+**Authentication & Authorization**
+- User registration and login with JWT authentication
+- Automatic token refresh and injection
+- Protected routes with auth context
+- Session persistence with localStorage
 
-3. **Run the development server**
-   ```bash
-   npm run dev
-   ```
+**Post Management**
+- Create, edit, and delete posts with markdown support
+- Multiple post types: Question, Problem, Idea, Tutorial, Discussion, Showcase, Announcement
+- Rich markdown editor with preview
+- Tag and category organization
+- Draft and publish status
 
-4. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
+**Comments & Discussions**
+- Threaded comment system with nested replies
+- Real-time comment interactions
+- Edit and delete functionality
+- Markdown support in comments
 
-## 📁 Project Structure
+**User Profiles**
+- Customizable profiles with bio, location, social links
+- Profile image upload
+- User statistics and reputation
+- Personal post collection
+- Profile edit and account settings
+
+**Content Discovery**
+- Home feed with multiple sort options (For You, Newest, Popular, Trending)
+- Search functionality with debounced input
+- Top liked posts sidebar
+- Tag and category filtering
+- Pagination with load more
+
+**UI/UX Features**
+- Dark and light theme with system preference detection
+- Smooth transitions and animations
+- Loading skeletons for better perceived performance
+- Empty states with contextual messaging
+- Toast notifications for user feedback
+- Responsive navigation with mobile menu
+
+### Technical Features
+
+**Architecture & Patterns**
+- **App Router**: Next.js 16 with file-based routing
+- **Component Architecture**: UI components separated from business logic
+- **Custom Hooks**: All API calls and state management in hooks
+- **Service Layer**: Typed API services with Axios
+- **Context Providers**: Global state for auth and theme
+- **Type Safety**: Comprehensive TypeScript types and interfaces
+
+**API Integration**
+- Axios client with request/response interceptors
+- Automatic auth token injection
+- Error handling and retry logic
+- Centralized endpoint definitions
+- Type-safe API responses
+
+**State Management**
+- React Context for global state (Auth, Theme)
+- Local component state with useState
+- Server state management in custom hooks
+- URL state with Next.js routing
+
+**Developer Experience**
+- Hot reload in development
+- ESLint for code quality
+- Prettier for code formatting
+- Intuitive folder structure
+- JSDoc comments for complex functions
+
+## Tech Stack
+
+### Core Technologies
+| Technology | Version | Purpose |
+|------------|---------|----------|
+| **Next.js** | 16.1.6 | React framework with App Router |
+| **React** | 19.2.3 | UI library |
+| **TypeScript** | 5.x | Type-safe JavaScript |
+| **Tailwind CSS** | 4.x | Utility-first CSS framework |
+
+### Key Dependencies
+- **axios** (1.13.5) - HTTP client
+- **date-fns** (4.1.0) - Date utilities
+- **lucide-react** (0.575.0) - Icon library
+- **@uiw/react-md-editor** (4.0.11) - Markdown editor
+- **react-markdown** (10.1.0) - Markdown renderer
+- **zod** (4.3.6) - Schema validation
+- **js-cookie** (3.0.5) - Cookie management
+- **class-variance-authority** (0.7.1) - Variant management
+- **clsx** & **tailwind-merge** - Class name utilities
+
+### Development Tools
+- **ESLint** (9.x) - Code linting
+- **Prettier** (3.8.1) - Code formatting
+- **TypeScript** (5.x) - Type checking
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- Backend API running on `http://localhost:8000` (see [backend setup](../ideas-indpro/README.md))
+
+### Installation
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd ideas-indpro-ui
+
+# Install dependencies
+npm install
+
+# Create environment file
+cp .env.example .env.local
+
+# Edit .env.local with your configuration
+# NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api
+# NEXT_PUBLIC_APP_NAME=StackCircle
+# NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Start development server
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Documentation
+
+Comprehensive documentation is available in the `/docs` folder:
+
+- **[ARCHITECTURE.md](./docs/ARCHITECTURE.md)** - Complete architecture guide, project structure, component patterns, hooks, API integration, theming system, and mobile responsiveness
+- **[SETUP.md](./docs/SETUP.md)** - Detailed setup instructions, available scripts, development workflow, and troubleshooting
+- **[CONTRIBUTING.md](./docs/CONTRIBUTING.md)** - How to contribute, add pages/components, create hooks, add API functions, and maintain consistency
+
+## Project Structure
 
 ```
 ideas-indpro-ui/
-├── app/                      # Next.js App Router
-│   ├── (auth)/              # Authentication pages
-│   ├── (main)/              # Main application pages
-│   ├── layout.tsx           # Root layout
-│   ├── providers.tsx        # Context providers
-│   └── globals.css          # Global styles
-├── components/              # React components
-│   ├── ui/                  # Base UI components
-│   ├── features/            # Feature components
-│   └── layout/              # Layout components
-├── lib/                     # Core library
-│   ├── api/                 # API client & services
-│   ├── context/             # React contexts
-│   ├── hooks/               # Custom hooks
-│   ├── types/               # TypeScript types
-│   └── utils/               # Utility functions
-├── styles/                  # Theme & styling
-│   └── themes/              # Color palette
-├── config/                  # Configuration
-│   └── env.ts               # Environment config
-└── docs/                    # Documentation
-    ├── ARCHITECTURE.md      # Architecture guide
-    └── API-INTEGRATION.md   # API integration guide
+├── app/                          # Next.js App Router pages
+│   ├── (auth)/                  # Auth pages (login, register)
+│   ├── create-post/             # Create post page
+│   ├── edit-post/[id]/          # Edit post page
+│   ├── my-posts/                # User's posts
+│   ├── post/[id]/               # Post detail
+│   ├── profile/                 # User profile
+│   ├── layout.tsx               # Root layout
+│   ├── page.tsx                 # Home page
+│   └── providers.tsx            # Context providers
+│
+├── components/                   # React components
+│   ├── ui/                      # Reusable UI components
+│   ├── layout/                  # Layout components
+│   ├── auth/                    # Auth components
+│   ├── posts/                   # Post components
+│   ├── profile/                 # Profile components
+│   ├── home/                    # Home components
+│   └── shimmer/                 # Loading skeletons
+│
+├── hooks/                        # Custom hooks (business logic)
+│   ├── useHomeFeed.ts           # Home feed logic
+│   ├── usePostDetail.ts         # Post detail logic
+│   ├── useManagePost.ts         # Post CRUD
+│   └── ...
+│
+├── lib/                          # Core library
+│   ├── api/                     # API layer
+│   │   ├── client.ts            # Axios instance
+│   │   ├── endpoints.ts         # Endpoint definitions
+│   │   └── services/            # API services
+│   ├── context/                 # React contexts
+│   ├── hooks/                   # Utility hooks
+│   ├── types/                   # TypeScript types
+│   └── utils/                   # Helper functions
+│
+├── config/                       # Configuration
+├── docs/                         # Documentation
+└── public/                       # Static assets
 ```
 
-## 🎨 Theme Configuration
+## Available Scripts
 
-The app includes a complete theme system with light and dark modes:
+```bash
+npm run dev      # Start development server (http://localhost:3000)
+npm run build    # Create production build
+npm run start    # Start production server
+npm run lint     # Run ESLint
+npm run format   # Format code with Prettier
+```
 
-- **Color Palette**: Defined in `styles/themes/colors.ts`
-- **CSS Variables**: In `app/globals.css`
-- **Theme Context**: In `lib/context/ThemeContext.tsx`
+## Architecture Highlights
 
-### Using Theme
+### Component Pattern
 
 ```tsx
-import { useTheme } from '@/lib/context/ThemeContext';
-
-function MyComponent() {
-  const { theme, toggleTheme } = useTheme();
+// Page component uses hooks for logic
+export default function HomePage() {
+  const { posts, isLoading, handleLoadMore } = useHomeFeed();
   
   return (
-    <button onClick={toggleTheme}>
-      Current theme: {theme}
-    </button>
+    <div>
+      {isLoading ? <PostsListSkeleton /> : (
+        posts.map(post => <PostCard {...post} />)
+      )}
+    </div>
   );
 }
 ```
 
-## 🔐 Authentication
-
-The app includes a complete authentication system:
-
-- **Login/Register**: User authentication
-- **JWT Tokens**: Access & refresh tokens
-- **Auto Refresh**: Automatic token refresh on expiry
-- **Protected Routes**: Route protection with auth context
-- **OAuth**: Support for Google and GitHub (configurable)
-
-### Using Authentication
+### Custom Hook Pattern
 
 ```tsx
-import { useAuth } from '@/lib/context/AuthContext';
-
-function MyComponent() {
-  const { user, login, logout, isAuthenticated } = useAuth();
+// Hook handles all business logic
+export function useHomeFeed() {
+  const [posts, setPosts] = useState([]);
   
-  if (!isAuthenticated) {
-    return <div>Please login</div>;
-  }
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const data = await PostService.getPosts();
+      setPosts(data);
+    };
+    fetchPosts();
+  }, []);
   
-  return <div>Hello, {user?.firstName}!</div>;
+  return { posts, isLoading };
 }
 ```
 
-## 🌐 API Integration
-
-The app uses Axios with interceptors for API calls:
-
-- **Base URL**: Configured via environment variables
-- **Auto Auth**: Automatic token injection
-- **Token Refresh**: Automatic token refresh on 401
-- **Error Handling**: Global error handling
-- **Type Safe**: Full TypeScript support
-
-### Making API Calls
+### API Service Pattern
 
 ```tsx
-import { UserService } from '@/lib/api/services/user.service';
-
-async function fetchUser(id: string) {
-  try {
-    const user = await UserService.getUserById(id);
-    console.log(user);
-  } catch (error) {
-    console.error('Failed to fetch user:', error);
-  }
-}
+// Service provides typed API functions
+export const PostService = {
+  async getPosts(filters?: PostFilters): Promise<PaginatedResponse<Post>> {
+    const response = await apiClient.get(API_ENDPOINTS.POSTS.BASE, { params: filters });
+    return response.data.data;
+  },
+};
 ```
 
-## 📚 Documentation
+### Theming
 
-- **[ARCHITECTURE.md](./docs/ARCHITECTURE.md)** - Complete architecture guide
-- **[API-INTEGRATION.md](./docs/API-INTEGRATION.md)** - API integration guide
+```tsx
+// Use theme colors from globals.css
+<div className="bg-base-100 text-base-content border-base-300">
+  <button className="bg-primary hover:bg-primary/90">
+    Click Me
+  </button>
+</div>
+```
 
-## 🛠️ Available Scripts
+## Backend Integration
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
+This frontend connects to the StackCircle backend REST API:
 
-## 🎯 Next Steps
+- **Backend Repository**: `ideas-indpro/`
+- **API Base URL**: `http://localhost:8000/api`
+- **Authentication**: JWT tokens with Bearer scheme
+- **API Documentation**: Available at `http://localhost:8000/api-docs`
 
-1. **Create Authentication Pages**
-   - Login page: `app/(auth)/login/page.tsx`
-   - Register page: `app/(auth)/register/page.tsx`
+Backend features:
+- User management and authentication
+- Post CRUD with markdown support
+- Comment system with nested replies
+- Reactions (like/dislike)
+- File uploads (images, attachments)
+- Tags and categories
+- Search and filtering
+- Pagination
 
-2. **Build Main Features**
-   - Posts feed
-   - Post detail page
-   - User profile
-   - Comments system
+See [backend README.md](../ideas-indpro/README.md) and [PRODUCT.md](../ideas-indpro/docs/PRODUCT.md) for complete backend documentation.
 
-3. **Add UI Components**
-   - Button component
-   - Input component
-   - Card component
-   - Modal component
+## Contributing
 
-## 🤝 Contributing
+We welcome contributions! Please read our [CONTRIBUTING.md](./docs/CONTRIBUTING.md) guide for:
 
-1. Create a feature branch
-2. Make your changes
-3. Write tests (when applicable)
-4. Submit a pull request
+- Project architecture and patterns
+- How to add pages and components
+- Creating custom hooks
+- Adding API functions and endpoints
+- Adding helper utilities
+- Creating loading skeletons
+- Mobile responsiveness guidelines
+- Theming guidelines
+- Code style and conventions
+
+### Quick Contribution Steps
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Make your changes following our patterns
+4. Run linting: `npm run lint`
+5. Format code: `npm run format`
+6. Commit changes: `git commit -m 'feat: add amazing feature'`
+7. Push to branch: `git push origin feature/amazing-feature`
+8. Open a Pull Request
+
+## Roadmap
+
+- [ ] Real-time notifications with WebSockets
+- [ ] Advanced search with filters
+- [ ] Bookmarking system
+- [ ] Badge and reputation system
+- [ ] User following system
+- [ ] Post reactions (beyond like/dislike)
+- [ ] Rich text editor improvements
+- [ ] Accessibility improvements (WCAG 2.1 AA)
+- [ ] Performance optimizations
+- [ ] Progressive Web App (PWA) support
+
+## License
+
+This project is part of the StackCircle platform.
+
+## Support
+
+For issues and questions:
+- Create an issue in the repository
+- Check the [documentation](./docs/)
+- Review the [setup guide](./docs/SETUP.md)
+- See [troubleshooting](./docs/SETUP.md#troubleshooting)
 
 ---
-
-Built with ❤️ using Next.js, React, and TypeScript

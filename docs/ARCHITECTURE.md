@@ -1,622 +1,826 @@
-# StackCircle Frontend Architecture
+# Architecture Guide
+
+This document provides a comprehensive overview of the StackCircle frontend architecture, including project structure, component organization, state management, and design patterns.
 
 ## Table of Contents
-1. [Overview](#overview)
-2. [Project Structure](#project-structure)
-3. [Architecture Patterns](#architecture-patterns)
-4. [Key Principles](#key-principles)
-5. [Layer Responsibilities](#layer-responsibilities)
-6. [Technology Stack](#technology-stack)
-7. [Folder Structure Details](#folder-structure-details)
 
----
+1. [Project Overview](#project-overview)
+2. [Tech Stack](#tech-stack)
+3. [Project Structure](#project-structure)
+4. [Architecture Principles](#architecture-principles)
+5. [Component Architecture](#component-architecture)
+6. [Hooks Pattern](#hooks-pattern)
+7. [API Integration](#api-integration)
+8. [State Management](#state-management)
+9. [Theming System](#theming-system)
+10. [Mobile Responsiveness](#mobile-responsiveness)
 
-## Overview
+## Project Overview
 
-This document defines the frontend architecture for **StackCircle**, a modern technical discussion platform built with Next.js 16, React, TypeScript, and Tailwind CSS.
+StackCircle is a modern technical discussion platform built with Next.js 16 (App Router), React 19, TypeScript 5, and Tailwind CSS 4. The application follows a clean architecture with clear separation of concerns, making it maintainable, scalable, and developer-friendly.
 
-### Key Goals
-- **Scalability**: Easy to add new features without affecting existing code
-- **Maintainability**: Clear separation of concerns and predictable code organization
-- **Type Safety**: Strict TypeScript usage throughout the application
-- **Performance**: Optimized bundle sizes and efficient rendering
-- **Developer Experience**: Intuitive structure and consistent patterns
+### Core Principles
 
----
+- **Separation of Concerns**: Business logic separated from UI components
+- **Type Safety**: Full TypeScript coverage
+- **Reusability**: Modular components and custom hooks
+- **Performance**: Optimized rendering and lazy loading
+- **Developer Experience**: Clean code structure with intuitive patterns
+
+## Tech Stack
+
+### Core Technologies
+- **Next.js 16**: React framework with App Router
+- **React 19**: UI library with latest features
+- **TypeScript 5**: Type-safe JavaScript
+- **Tailwind CSS 4**: Utility-first CSS framework
+
+### Key Libraries
+- **axios**: HTTP client with interceptors
+- **date-fns**: Date formatting and manipulation
+- **lucide-react**: Icon library
+- **@uiw/react-md-editor**: Markdown editor
+- **react-markdown**: Markdown renderer
+- **zod**: Schema validation
+- **js-cookie**: Cookie management
+- **clsx & tailwind-merge**: Conditional class merging
+
+### Development Tools
+- **ESLint**: Code linting
+- **Prettier**: Code formatting
+- **TypeScript**: Static type checking
 
 ## Project Structure
 
 ```
 ideas-indpro-ui/
-├── app/                          # Next.js App Router
-│   ├── (auth)/                   # Auth route group
-│   │   ├── login/
-│   │   ├── register/
-│   │   └── forgot-password/
-│   ├── (main)/                   # Main app route group
-│   │   ├── feed/
-│   │   ├── posts/
-│   │   ├── profile/
-│   │   └── settings/
-│   ├── api/                      # API routes (if needed)
-│   ├── layout.tsx                # Root layout
-│   ├── globals.css               # Global styles
-│   └── providers.tsx             # Client-side providers
+├── app/                          # Next.js App Router (Pages & Layouts)
+│   ├── (auth)/                  # Auth route group (shared layout)
+│   │   ├── login/page.tsx       # Login page
+│   │   └── register/page.tsx    # Register page
+│   ├── create-post/             # Create post page
+│   ├── edit-post/[id]/          # Dynamic edit page
+│   ├── my-posts/                # User's posts page
+│   ├── post/[id]/               # Dynamic post detail page
+│   ├── profile/                 # User profile page
+│   ├── layout.tsx               # Root layout (metadata, fonts)
+│   ├── page.tsx                 # Home page
+│   ├── providers.tsx            # Context providers wrapper
+│   ├── globals.css              # Global styles & theme
+│   └── editor.css               # Markdown editor styles
 │
-├── components/                   # Reusable UI components
-│   ├── ui/                       # Base UI components (shadcn-style)
-│   │   ├── Button.tsx
-│   │   ├── Input.tsx
-│   │   ├── Card.tsx
-│   │   └── ...
-│   ├── layout/                   # Layout components
-│   │   ├── Header.tsx
-│   │   ├── Footer.tsx
-│   │   ├── Sidebar.tsx
-│   │   └── Navigation.tsx
-│   ├── features/                 # Feature-specific components
-│   │   ├── posts/
-│   │   │   ├── PostCard.tsx
-│   │   │   ├── PostList.tsx
-│   │   │   ├── PostEditor.tsx
-│   │   │   └── PostFilters.tsx
-│   │   ├── comments/
-│   │   │   ├── CommentList.tsx
-│   │   │   ├── CommentItem.tsx
-│   │   │   └── CommentForm.tsx
-│   │   ├── auth/
-│   │   │   ├── LoginForm.tsx
-│   │   │   ├── RegisterForm.tsx
-│   │   │   └── OAuthButtons.tsx
-│   │   └── profile/
-│   │       ├── ProfileCard.tsx
-│   │       ├── ProfileStats.tsx
-│   │       └── FollowButton.tsx
-│   └── shared/                   # Shared utility components
-│       ├── LoadingSpinner.tsx
-│       ├── ErrorBoundary.tsx
-│       ├── Pagination.tsx
-│       └── SearchBar.tsx
+├── components/                   # React Components
+│   ├── ui/                      # Base UI components (reusable)
+│   │   ├── Button.tsx           # Button component
+│   │   ├── Input.tsx            # Input component
+│   │   ├── Chip.tsx             # Chip/Tag component
+│   │   └── ConfirmationModal.tsx # Modal component
+│   ├── layout/                  # Layout components
+│   │   └── Navbar.tsx           # Navigation bar
+│   ├── auth/                    # Authentication components
+│   │   ├── LoginForm.tsx        # Login form
+│   │   └── RegisterForm.tsx     # Register form
+│   ├── posts/                   # Post-related components
+│   │   ├── PostCard.tsx         # Post list item
+│   │   ├── PostDetails.tsx      # Post detail view
+│   │   ├── PostDropdown.tsx     # Post actions menu
+│   │   ├── Comment.tsx          # Comment component
+│   │   ├── CommentDropdown.tsx  # Comment actions menu
+│   │   └── CommentsSection.tsx  # Comments list
+│   ├── profile/                 # Profile components
+│   │   ├── ProfileCard.tsx      # Profile header
+│   │   ├── ProfileEdit.tsx      # Profile edit form
+│   │   ├── AccountSettings.tsx  # Account settings
+│   │   └── ProfileStats.tsx     # User statistics
+│   ├── home/                    # Home page components
+│   │   └── SortFilter.tsx       # Sort and filter UI
+│   ├── shimmer/                 # Loading skeletons
+│   │   ├── PostCardSkeleton.tsx
+│   │   ├── CommentSkeleton.tsx
+│   │   └── ProfileCardSkeleton.tsx
+│   ├── Empty.tsx                # Empty state component
+│   ├── HeroBanner.tsx           # Hero banner
+│   ├── PageHeader.tsx           # Page header
+│   └── TopPosts.tsx             # Top posts sidebar
 │
-├── lib/                          # Core library code
-│   ├── api/                      # API layer
-│   │   ├── client.ts             # Axios instance with interceptors
-│   │   ├── endpoints.ts          # API endpoint constants
-│   │   └── services/             # API service modules
-│   │       ├── auth.service.ts
-│   │       ├── user.service.ts
-│   │       ├── post.service.ts
-│   │       ├── comment.service.ts
-│   │       ├── reaction.service.ts
-│   │       └── upload.service.ts
-│   │
-│   ├── context/                  # React Context
-│   │   ├── AuthContext.tsx       # Authentication state
-│   │   ├── ThemeContext.tsx      # Theme (dark/light mode)
-│   │   └── NotificationContext.tsx
-│   │
-│   ├── hooks/                    # Custom React hooks
-│   │   ├── useAuth.ts            # Authentication hook
-│   │   ├── useTheme.ts           # Theme hook
-│   │   ├── usePosts.ts           # Posts data hook
-│   │   ├── useComments.ts        # Comments data hook
-│   │   ├── useDebounce.ts        # Utility hooks
-│   │   └── useLocalStorage.ts
-│   │
-│   ├── utils/                    # Utility functions
-│   │   ├── validation.ts         # Input validation
-│   │   ├── formatting.ts         # Date, number formatting
-│   │   ├── storage.ts            # Local/session storage helpers
-│   │   ├── markdown.ts           # Markdown parsing
-│   │   └── constants.ts          # App constants
-│   │
-│   └── types/                    # TypeScript type definitions
-│       ├── api.types.ts          # API request/response types
-│       ├── user.types.ts         # User-related types
-│       ├── post.types.ts         # Post-related types
-│       ├── comment.types.ts      # Comment-related types
-│       └── common.types.ts       # Common shared types
+├── hooks/                        # Custom React Hooks
+│   ├── index.ts                 # Hook exports
+│   ├── useHomeFeed.ts           # Home feed logic
+│   ├── usePostDetail.ts         # Post detail logic
+│   ├── useManagePost.ts         # Post CRUD operations
+│   ├── useManageComment.ts      # Comment CRUD operations
+│   ├── useLogin.ts              # Login logic
+│   ├── useRegister.ts           # Registration logic
+│   ├── useProfile.ts            # Profile logic
+│   └── useMyPosts.ts            # User posts logic
 │
-├── styles/                       # Style configuration
-│   ├── themes/                   # Theme definitions
-│   │   ├── colors.ts             # Color palette
-│   │   ├── light.ts              # Light theme
-│   │   └── dark.ts               # Dark theme
-│   └── tailwind/                 # Tailwind extensions
+├── lib/                          # Core Library
+│   ├── api/                     # API Layer
+│   │   ├── client.ts            # Axios instance with interceptors
+│   │   ├── endpoints.ts         # API endpoint definitions
+│   │   └── services/            # API service modules
+│   │       ├── auth.service.ts  # Authentication API
+│   │       ├── post.service.ts  # Posts API
+│   │       ├── comment.service.ts # Comments API
+│   │       ├── user.service.ts  # Users API
+│   │       └── upload.service.ts # File uploads API
+│   ├── context/                 # React Context Providers
+│   │   ├── AuthContext.tsx      # Authentication state
+│   │   └── ThemeContext.tsx     # Theme state (dark/light)
+│   ├── hooks/                   # Utility Hooks
+│   │   ├── useDebounce.ts       # Debounce hook
+│   │   └── useLocalStorage.ts   # LocalStorage hook
+│   ├── types/                   # TypeScript Type Definitions
+│   │   ├── common.types.ts      # Common types (ApiResponse, Pagination, etc.)
+│   │   ├── post.types.ts        # Post-related types
+│   │   └── user.types.ts        # User-related types
+│   ├── utils/                   # Utility Functions
+│   │   ├── constants.ts         # App constants
+│   │   ├── formatting.ts        # Text formatting utils
+│   │   ├── helpers.ts           # General helper functions
+│   │   ├── schemas.ts           # Zod validation schemas
+│   │   ├── storage.ts           # Storage utilities
+│   │   └── validation.ts        # Validation utilities
+│   └── constants/               # Constants
+│       └── mdEditor.ts          # Markdown editor config
 │
-├── public/                       # Static assets
-│   ├── images/
-│   ├── icons/
-│   └── fonts/
+├── config/                       # Configuration Files
+│   └── env.ts                   # Environment config
 │
 ├── docs/                         # Documentation
-│   ├── ARCHITECTURE.md           # This file
-│   ├── API-INTEGRATION.md        # API integration guide
-│   └── COMPONENT-GUIDE.md        # Component usage guide
+│   ├── ARCHITECTURE.md          # This file
+│   ├── SETUP.md                 # Setup instructions
+│   └── CONTRIBUTING.md          # Contribution guide
 │
-└── config/                       # Configuration files
-    ├── env.ts                    # Environment variables
-    └── app.config.ts             # App configuration
+├── public/                       # Static Assets
+│
+├── next.config.ts               # Next.js configuration
+├── tailwind.config.ts           # Tailwind CSS configuration
+├── tsconfig.json                # TypeScript configuration
+├── eslint.config.mjs            # ESLint configuration
+├── postcss.config.mjs           # PostCSS configuration
+└── package.json                 # Dependencies & scripts
 ```
 
----
+## Architecture Principles
 
-## Architecture Patterns
+### 1. Separation of Concerns
 
-### 1. **Layered Architecture**
+The application strictly separates:
+- **Presentation** (Components): UI rendering only
+- **Business Logic** (Hooks): Data fetching, state management, transformations
+- **Data Layer** (Services): API communication
+- **Utilities** (Utils): Reusable helper functions
 
-```
-┌─────────────────────────────────────┐
-│      Presentation Layer             │
-│   (React Components, Pages)         │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────┴──────────────────────┐
-│      Business Logic Layer           │
-│   (Hooks, Context, State Mgmt)     │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────┴──────────────────────┐
-│      Service Layer                  │
-│   (API Services, Data Fetching)    │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────┴──────────────────────┐
-│      Data Access Layer              │
-│   (Axios Client, API Interceptors) │
-└─────────────────────────────────────┘
-```
+### 2. Component Organization
 
-### 2. **Component Architecture**
+Components are organized by feature and responsibility:
+- **ui/**: Generic, reusable UI components
+- **layout/**: Layout structure components
+- **[feature]/**: Feature-specific components (posts, profile, auth)
+- **shimmer/**: Loading skeleton components
 
-- **Atomic Design**: Components organized from smallest to largest
-  - **Atoms**: Base UI elements (Button, Input, etc.)
-  - **Molecules**: Simple component combinations
-  - **Organisms**: Complex feature components
-  - **Templates**: Page layouts
-  - **Pages**: Actual routes
+### 3. Type Safety
 
-### 3. **State Management Strategy**
+Every data structure is typed:
+- API responses have defined interfaces
+- Props are strictly typed
+- No use of `any` type
+- Zod schemas for runtime validation
 
-- **React Context**: For global state (auth, theme, notifications)
-- **Server State**: React Query/SWR for API data (future consideration)
-- **Local State**: useState/useReducer for component-specific state
-- **URL State**: Search params for filters, pagination
+### 4. Mobile-First Design
 
----
+All components are built with mobile responsiveness:
+- Tailwind breakpoints: `sm:`, `md:`, `lg:`, `xl:`
+- Flexible layouts using flexbox/grid
+- Touch-friendly UI elements
+- Responsive typography
 
-## Key Principles
+## Component Architecture
 
-### 1. **Separation of Concerns**
-- Components only handle UI rendering
-- Business logic lives in hooks and services
-- API calls isolated in service layer
-- Type definitions separate from implementation
+### Component Structure Pattern
 
-### 2. **Single Responsibility**
-- Each file/module has one clear purpose
-- Small, focused functions and components
-- Avoid mixing concerns (UI + logic + data)
+Every component follows this structure:
 
-### 3. **DRY (Don't Repeat Yourself)**
-- Reusable components in `/components`
-- Shared utilities in `/lib/utils`
-- Common types in `/lib/types`
-- Custom hooks for repeated logic
-
-### 4. **Type Safety**
-- Strict TypeScript configuration
-- No `any` types (use `unknown` if needed)
-- Proper interface definitions for all data structures
-- Type guards for runtime validation
-
-### 5. **Performance Optimization**
-- Code splitting by route (automatic with Next.js)
-- Lazy loading for heavy components
-- Memoization (React.memo, useMemo, useCallback)
-- Image optimization (next/image)
-- Bundle size monitoring
-
-### 6. **Error Handling**
-- Centralized API error handling in interceptors
-- Error boundaries for component errors
-- User-friendly error messages
-- Logging for debugging
-
-### 7. **Accessibility**
-- Semantic HTML
-- ARIA labels where needed
-- Keyboard navigation support
-- Screen reader compatibility
-- Focus management
-
----
-
-## Layer Responsibilities
-
-### Presentation Layer (`/app`, `/components`)
-
-**Responsibilities:**
-- Render UI components
-- Handle user interactions
-- Display data from hooks/context
-- Route navigation
-
-**Should NOT:**
-- Make direct API calls
-- Contain business logic
-- Manage complex state transformations
-
-**Example:**
 ```tsx
-// ✅ Good: Component uses hook for data
-function PostList() {
-  const { posts, loading, error } = usePosts();
-  
-  if (loading) return <LoadingSpinner />;
-  if (error) return <ErrorMessage error={error} />;
+/**
+ * Component Name
+ * Brief description of what the component does
+ */
+
+'use client'; // Only for client components
+
+import React from 'react';
+// Other imports...
+
+interface ComponentProps {
+  // Typed props
+}
+
+export default function ComponentName({
+  prop1,
+  prop2,
+}: ComponentProps) {
+  // Component logic (minimal)
   
   return (
-    <div>
-      {posts.map(post => <PostCard key={post.id} post={post} />)}
+    // JSX with mobile-responsive classes
+    <div className="base-classes sm:responsive-classes lg:desktop-classes">
+      {/* Content */}
     </div>
   );
 }
+```
 
-// ❌ Bad: Component makes API call directly
-function PostList() {
-  const [posts, setPosts] = useState([]);
-  
-  useEffect(() => {
-    axios.get('/api/posts').then(res => setPosts(res.data));
-  }, []);
-  
-  // ...
+### Component Types
+
+#### 1. Page Components (`app/*/page.tsx`)
+
+Page components are the entry point for routes. They:
+- Import and use custom hooks for logic
+- Compose UI from smaller components
+- Handle routing and navigation
+- Are **client components** (`'use client'`)
+
+**Example: Home Page**
+
+```tsx
+'use client';
+
+import { useHomeFeed } from '@/hooks';
+import PostCard from '@/components/posts/PostCard';
+import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
+
+export default function HomePage() {
+  // Use custom hook for all logic
+  const { posts, isLoading, handleLoadMore } = useHomeFeed();
+
+  // Pure presentation
+  return (
+    <div className="min-h-screen bg-base-200">
+      {isLoading ? (
+        <PostsListSkeleton />
+      ) : (
+        posts.map((post) => <PostCard key={post.id} {...post} />)
+      )}
+    </div>
+  );
 }
 ```
 
-### Business Logic Layer (`/lib/hooks`, `/lib/context`)
+#### 2. Feature Components (`components/posts/`, etc.)
 
-**Responsibilities:**
-- Manage application state
-- Implement business rules
-- Orchestrate service calls
-- Transform data for UI
+Feature components are specific to a domain. They:
+- Receive data via props (no direct API calls)
+- Handle user interactions via callbacks
+- Are purely presentational
+- Can be client or server components
 
-**Should NOT:**
-- Contain API implementation details
-- Directly manipulate DOM
-- Handle HTTP requests
+**Example: PostCard Component**
 
-**Example:**
 ```tsx
-// ✅ Good: Hook orchestrates service and state
-export function usePosts(filters: PostFilters) {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+'use client';
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      setLoading(true);
-      try {
-        const data = await PostService.getPosts(filters);
-        setPosts(data);
-      } catch (err) {
-        setError(err as Error);
-      } finally {
-        setLoading(false);
-      }
-    };
+interface PostCardProps {
+  id: string;
+  title: string;
+  content: string;
+  // ... other props
+}
 
-    fetchPosts();
-  }, [filters]);
-
-  return { posts, loading, error };
+export default function PostCard({ id, title, content }: PostCardProps) {
+  // Only UI logic
+  const truncatedContent = content.substring(0, 150);
+  
+  return (
+    <div className="card bg-base-100 p-4">
+      <h2>{title}</h2>
+      <p>{truncatedContent}</p>
+    </div>
+  );
 }
 ```
 
-### Service Layer (`/lib/api/services`)
+#### 3. UI Components (`components/ui/`)
 
-**Responsibilities:**
-- Define API interfaces
-- Call API endpoints
-- Transform API responses to application types
-- Handle service-specific logic
+Generic, reusable components. They:
+- Are highly reusable across features
+- Accept flexible props/variants
+- Have no business logic
+- Use class-variance-authority for variants
 
-**Should NOT:**
-- Manage React state
-- Contain UI logic
-- Handle authentication tokens (use interceptors)
+**Example: Button Component**
 
-**Example:**
 ```tsx
-// ✅ Good: Service focuses on API communication
-export const PostService = {
-  async getPosts(filters: PostFilters): Promise<Post[]> {
-    const response = await apiClient.get<ApiResponse<Post[]>>('/posts', {
-      params: filters
-    });
-    return response.data.data;
-  },
+import { cva, type VariantProps } from 'class-variance-authority';
 
-  async createPost(data: CreatePostData): Promise<Post> {
-    const response = await apiClient.post<ApiResponse<Post>>('/posts', data);
-    return response.data.data;
-  }
-};
-```
-
-### Data Access Layer (`/lib/api/client.ts`)
-
-**Responsibilities:**
-- Configure HTTP client (Axios)
-- Add request/response interceptors
-- Handle authentication tokens
-- Implement retry logic
-- Log requests (in development)
-
-**Example:**
-```tsx
-// Request interceptor: Add auth token
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = getAuthToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
+const buttonVariants = cva(
+  'btn rounded-lg font-medium transition-all',
+  {
+    variants: {
+      variant: {
+        primary: 'bg-primary text-white hover:bg-primary/90',
+        secondary: 'bg-secondary text-white hover:bg-secondary/90',
+      },
+      size: {
+        sm: 'px-3 py-1.5 text-sm',
+        md: 'px-4 py-2 text-base',
+      },
+    },
+    defaultVariants: {
+      variant: 'primary',
+      size: 'md',
+    },
   }
 );
 
-// Response interceptor: Handle errors
+export default function Button({ variant, size, ...props }: ButtonProps) {
+  return <button className={buttonVariants({ variant, size })} {...props} />;
+}
+```
+
+#### 4. Shimmer Components (`components/shimmer/`)
+
+Loading skeleton components. They:
+- Mirror the structure of the actual component
+- Use `animate-pulse` for loading effect
+- Use theme colors for consistency
+
+**Example: PostCardSkeleton**
+
+```tsx
+export default function PostCardSkeleton() {
+  return (
+    <div className="card bg-base-100 border border-base-300 p-4 animate-pulse">
+      <div className="h-4 bg-base-300 rounded w-3/4 mb-2"></div>
+      <div className="h-3 bg-base-300 rounded w-full mb-1"></div>
+      <div className="h-3 bg-base-300 rounded w-5/6"></div>
+    </div>
+  );
+}
+```
+
+## Hooks Pattern
+
+Custom hooks encapsulate all business logic, keeping components clean.
+
+### Hook Structure
+
+```tsx
+import { useState, useEffect } from 'react';
+import { ServiceName } from '@/lib/api/services/service.service';
+import type { DataType } from '@/lib/types/types';
+
+export function useFeatureName() {
+  // State
+  const [data, setData] = useState<DataType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Effects
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  // Functions
+  const fetchData = async () => {
+    try {
+      setIsLoading(true);
+      const response = await ServiceName.getData();
+      setData(response);
+    } catch (err) {
+      setError('Failed to fetch data');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Return state and functions
+  return {
+    data,
+    isLoading,
+    error,
+    fetchData,
+  };
+}
+```
+
+### Hook Categories
+
+#### 1. Feature Hooks (`hooks/`)
+
+Handle feature-specific logic:
+- **useHomeFeed**: Home page logic (posts, sorting, pagination)
+- **usePostDetail**: Post detail logic (fetch post, comments)
+- **useManagePost**: Post CRUD operations (create, edit, delete)
+- **useProfile**: User profile logic
+
+**Example: useHomeFeed**
+
+```tsx
+export function useHomeFeed() {
+  const [posts, setPosts] = useState<PostCardData[]>([]);
+  const [sortBy, setSortBy] = useState<PostSortBy>('for-you');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Fetch posts with filters
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const response = await PostService.getPosts({
+        page: currentPage,
+        sort: sortBy,
+      });
+      setPosts(response.items);
+    };
+    fetchPosts();
+  }, [currentPage, sortBy]);
+
+  // Handlers
+  const handleLoadMore = () => setCurrentPage(prev => prev + 1);
+  const handleSortChange = (sort: PostSortBy) => {
+    setSortBy(sort);
+    setCurrentPage(1);
+  };
+
+  return {
+    posts,
+    sortBy,
+    currentPage,
+    handleLoadMore,
+    handleSortChange,
+  };
+}
+```
+
+#### 2. Utility Hooks (`lib/hooks/`)
+
+Generic, reusable hooks:
+- **useDebounce**: Debounce value changes
+- **useLocalStorage**: Sync state with localStorage
+
+## API Integration
+
+### Architecture
+
+The API layer is structured in three tiers:
+
+1. **Client** (`lib/api/client.ts`): Axios instance with interceptors
+2. **Endpoints** (`lib/api/endpoints.ts`): Centralized endpoint definitions
+3. **Services** (`lib/api/services/`): Typed API functions
+
+### API Client
+
+The API client handles:
+- Authentication token injection
+- Request/response interceptors
+- Error handling
+- Token refresh on 401
+- Type-safe responses
+
+```tsx
+// lib/api/client.ts
+const apiClient = axios.create({
+  baseURL: API_CONFIG.BASE_URL,
+  timeout: API_CONFIG.TIMEOUT,
+  withCredentials: true,
+});
+
+// Request interceptor - Add auth token
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('access_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Response interceptor - Handle errors
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      // Handle token refresh or logout
+      clearAuthData();
+      window.location.href = '/login';
     }
     return Promise.reject(error);
   }
 );
 ```
 
----
+### Endpoint Definitions
 
-## Technology Stack
-
-### Core
-- **Next.js 16**: React framework with App Router
-- **React 19**: UI library
-- **TypeScript 5**: Type safety
-- **Tailwind CSS 4**: Utility-first styling
-
-### HTTP & State
-- **Axios**: HTTP client for API calls
-- **React Context**: Global state management
-- **js-cookie**: Cookie management for auth tokens
-
-### Development
-- **ESLint**: Code linting
-- **Prettier**: Code formatting (recommended)
-- **TypeScript Strict Mode**: Enhanced type checking
-
----
-
-## Folder Structure Details
-
-### `/app` - Application Routes
-- Uses Next.js 16 App Router
-- File-based routing
-- Route groups: `(auth)`, `(main)` for logical separation
-- Server Components by default, Client Components marked with 'use client'
-
-### `/components` - React Components
-- **ui/**: Base reusable components (buttons, inputs, cards)
-- **layout/**: App shell components (header, footer, nav)
-- **features/**: Domain-specific components organized by feature
-- **shared/**: Cross-feature utility components
-
-### `/lib` - Application Logic
-- **api/**: All API-related code
-- **context/**: React Context providers
-- **hooks/**: Custom React hooks
-- **utils/**: Pure utility functions
-- **types/**: TypeScript type definitions
-
-### `/styles` - Styling
-- **themes/**: Color palette and theme configurations
-- **tailwind/**: Tailwind CSS extensions and plugins
-
-### `/docs` - Documentation
-- Architecture guides
-- API integration documentation
-- Component usage guides
-- Development guidelines
-
----
-
-## Best Practices
-
-### Component Guidelines
-1. Use functional components with hooks
-2. Keep components small and focused (< 200 lines)
-3. Use TypeScript for all props and state
-4. Export types alongside components
-5. Use meaningful component names (PascalCase)
-
-### File Naming Conventions
-- Components: `PascalCase.tsx` (PostCard.tsx)
-- Hooks: `camelCase.ts` (useAuth.ts)
-- Services: `camelCase.service.ts` (auth.service.ts)
-- Types: `camelCase.types.ts` (user.types.ts)
-- Utils: `camelCase.ts` (validation.ts)
-
-### Import Order
-1. External dependencies (react, next, etc.)
-2. Internal absolute imports (@/lib, @/components)
-3. Relative imports (./Button, ../utils)
-4. Type imports (separate from value imports)
-5. Styles
+All API endpoints are defined in one place:
 
 ```tsx
-// ✅ Good import order
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-
-import { Button } from '@/components/ui/Button';
-import { useAuth } from '@/lib/hooks/useAuth';
-import { AuthService } from '@/lib/api/services/auth.service';
-
-import type { User } from '@/lib/types/user.types';
+// lib/api/endpoints.ts
+export const API_ENDPOINTS = {
+  POSTS: {
+    BASE: '/posts',
+    BY_ID: (id: string) => `/posts/${id}`,
+    MY_POSTS: '/posts/my-posts',
+    TOP_LIKED: '/posts/top-liked',
+  },
+  USERS: {
+    BASE: '/users',
+    BY_ID: (id: string) => `/users/${id}`,
+  },
+  // ...
+};
 ```
 
-### Error Handling
-1. Always handle API errors in services
-2. Use try-catch in async functions
-3. Display user-friendly error messages
-4. Log errors for debugging
-5. Implement error boundaries for React errors
+### Service Layer
 
-### Testing Strategy (Future)
-1. Unit tests for utilities and services
-2. Component tests for UI components
-3. Integration tests for critical flows
-4. E2E tests for user journeys
+Services provide typed API functions:
 
----
-
-## Development Workflow
-
-### Adding a New Feature
-
-1. **Define Types** (`lib/types/`)
-   - Create type definitions for data structures
-   
-2. **Create Service** (`lib/api/services/`)
-   - Implement API calls for the feature
-   
-3. **Create Hook** (`lib/hooks/`)
-   - Implement business logic and state management
-   
-4. **Create Components** (`components/`)
-   - Build UI components using the hook
-   
-5. **Create Page** (`app/`)
-   - Compose components into a page
-
-### Example: Adding "Bookmarks" Feature
-
-```bash
-# 1. Types
-lib/types/bookmark.types.ts
-
-# 2. Service
-lib/api/services/bookmark.service.ts
-
-# 3. Hook
-lib/hooks/useBookmarks.ts
-
-# 4. Components
-components/features/bookmarks/BookmarkButton.tsx
-components/features/bookmarks/BookmarkList.tsx
-
-# 5. Page
-app/(main)/bookmarks/page.tsx
+```tsx
+// lib/api/services/post.service.ts
+export const PostService = {
+  async getPosts(filters?: PostFilters): Promise<PaginatedResponse<PostListItem>> {
+    const params = new URLSearchParams();
+    if (filters?.page) params.append('page', filters.page.toString());
+    if (filters?.sort) params.append('sort', filters.sort);
+    
+    const response = await apiClient.get<ApiResponse<{ posts: PostListItem[] }>>(
+      `${API_ENDPOINTS.POSTS.BASE}?${params.toString()}`
+    );
+    
+    return response.data.data;
+  },
+  
+  async getPostById(id: string): Promise<Post> {
+    const response = await apiClient.get(API_ENDPOINTS.POSTS.BY_ID(id));
+    return response.data.data;
+  },
+};
 ```
 
----
+### Usage in Hooks
 
-## Configuration
+Services are imported and used in custom hooks:
 
-### Environment Variables
-```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api
-NEXT_PUBLIC_APP_NAME=StackCircle
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
+```tsx
+import { PostService } from '@/lib/api/services/post.service';
 
-### Path Aliases (tsconfig.json)
-```json
-{
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./*"]
-    }
-  }
+export function useHomeFeed() {
+  const fetchPosts = async () => {
+    const response = await PostService.getPosts({ page: 1, sort: 'newest' });
+    setPosts(response.items);
+  };
 }
 ```
 
----
+## State Management
 
-## Performance Considerations
+### 1. React Context
 
-### Code Splitting
-- Automatic route-based splitting (Next.js)
-- Dynamic imports for heavy components
-- Lazy load below-the-fold content
+Global state is managed with React Context:
 
-### Bundle Optimization
-- Tree shaking (automatic)
-- Remove unused dependencies
-- Use dynamic imports for large libraries
+- **AuthContext**: User authentication state
+- **ThemeContext**: Dark/light theme state
 
-### Rendering Strategy
-- Server Components for static content
-- Client Components for interactive elements
-- Streaming for improved loading experience
+**Example: AuthContext Usage**
 
-### Caching Strategy
-- API response caching (future: React Query/SWR)
-- Static asset caching (Next.js automatic)
-- Browser storage for user preferences
+```tsx
+import { useAuth } from '@/lib/context/AuthContext';
 
----
+export default function Navbar() {
+  const { user, isAuthenticated, logout } = useAuth();
+  
+  return (
+    <nav>
+      {isAuthenticated ? (
+        <>
+          <span>Welcome, {user?.firstName}</span>
+          <button onClick={logout}>Logout</button>
+        </>
+      ) : (
+        <Link href="/login">Login</Link>
+      )}
+    </nav>
+  );
+}
+```
 
-## Security Considerations
+### 2. Local Component State
 
-1. **Authentication**
-   - Store tokens securely (HttpOnly cookies)
-   - Implement token refresh mechanism
-   - Clear tokens on logout
+Component-specific state uses `useState`:
 
-2. **Input Validation**
-   - Validate all user inputs
-   - Sanitize HTML/Markdown content
-   - Prevent XSS attacks
+```tsx
+const [isOpen, setIsOpen] = useState(false);
+const [formData, setFormData] = useState({ title: '', content: '' });
+```
 
-3. **API Security**
-   - Never expose sensitive data in client code
-   - Use environment variables for configs
-   - Implement CORS properly
+### 3. Server State (API Data)
 
-4. **Content Security**
-   - Implement Content Security Policy (CSP)
-   - Use HTTPS in production
-   - Validate file uploads
+API data is managed in custom hooks:
 
----
+```tsx
+const { posts, isLoading, error } = useHomeFeed();
+```
 
-## Future Enhancements
+## Theming System
 
-1. **State Management**: Consider React Query or SWR for server state
-2. **Testing**: Add Jest and React Testing Library
-3. **Monitoring**: Integrate error tracking (Sentry)
-4. **Analytics**: Add user analytics (GA, Mixpanel)
-5. **PWA**: Progressive Web App capabilities
-6. **Internationalization**: i18n support for multiple languages
-7. **Code Quality**: Husky for pre-commit hooks
-8. **Documentation**: Storybook for component documentation
+### Color Variables
 
----
+All colors are defined as CSS custom properties in `app/globals.css`:
+
+```css
+:root {
+  /* Colors - RGB values for opacity support */
+  --primary: 82 63 158;         /* #523f9e - purple */
+  --secondary: 116 101 177;     /* #7465b1 - light purple */
+  --accent: 151 139 196;        /* #978bc4 - lightest purple */
+  
+  --bg-base: 255 255 255;       /* white */
+  --bg-secondary: 250 249 253;  /* light purple tint */
+  --text-base: 31 25 62;        /* dark purple */
+  
+  --border: 235 232 245;        /* light gray */
+}
+
+:root[data-theme="dark"] {
+  --primary: 151 139 196;
+  --bg-base: 20 15 35;          /* dark purple-gray */
+  --text-base: 245 243 250;     /* light */
+}
+```
+
+### Using Theme Colors
+
+Use utility classes in components:
+
+```tsx
+<div className="bg-base-100 text-base-content border-base-300">
+  <button className="bg-primary text-white hover:bg-primary/90">
+    Click Me
+  </button>
+</div>
+```
+
+### Color Classes
+
+- **Background**: `bg-base-100`, `bg-base-200`, `bg-base-300`
+- **Text**: `text-base-content`, `text-base-content/60`, `text-primary`
+- **Border**: `border-base-300`
+- **Theme Colors**: `bg-primary`, `text-secondary`, `bg-accent`
+- **Opacity**: Use `/` for opacity: `bg-primary/50`, `text-base-content/70`
+
+### Theme Toggle
+
+```tsx
+import { useTheme } from '@/lib/context/ThemeContext';
+
+export default function ThemeToggle() {
+  const { theme, toggleTheme } = useTheme();
+  
+  return (
+    <button onClick={toggleTheme}>
+      {theme === 'dark' ? '🌙' : '☀️'}
+    </button>
+  );
+}
+```
+
+## Mobile Responsiveness
+
+### Tailwind Breakpoints
+
+- **Default** (0px+): Mobile-first base styles
+- **sm** (640px+): Small tablets
+- **md** (768px+): Tablets
+- **lg** (1024px+): Desktops
+- **xl** (1280px+): Large desktops
+
+### Responsive Patterns
+
+#### 1. Responsive Layout
+
+```tsx
+<div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div className="lg:col-span-8">Main Content</div>
+  <div className="lg:col-span-4">Sidebar</div>
+</div>
+```
+
+#### 2. Responsive Spacing
+
+```tsx
+<div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+  Content with responsive padding
+</div>
+```
+
+#### 3. Responsive Typography
+
+```tsx
+<h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold">
+  Responsive Heading
+</h1>
+```
+
+#### 4. Responsive Visibility
+
+```tsx
+<span className="hidden sm:inline">Desktop Text</span>
+<span className="sm:hidden">Mobile Text</span>
+```
+
+#### 5. Responsive Buttons
+
+```tsx
+<Button className="gap-2">
+  <Plus className="w-5 h-5" />
+  <span className="hidden sm:inline">Create Post</span>
+  <span className="sm:hidden">New</span>
+</Button>
+```
+
+### Mobile Best Practices
+
+1. **Touch Targets**: Minimum 44x44px for buttons
+2. **Readable Text**: Minimum 16px font size
+3. **Spacing**: Adequate padding for touch
+4. **Navigation**: Hamburger menu on mobile
+5. **Forms**: Stack fields vertically on mobile
+6. **Images**: Responsive with max-width
+
+## Data Flow
+
+```
+User Action
+    ↓
+Component Event Handler
+    ↓
+Custom Hook Function
+    ↓
+API Service Call
+    ↓
+Axios Client (with interceptors)
+    ↓
+Backend API
+    ↓
+Response
+    ↓
+Hook Updates State
+    ↓
+Component Re-renders
+```
+
+## File Naming Conventions
+
+- **Components**: PascalCase (e.g., `PostCard.tsx`, `Button.tsx`)
+- **Hooks**: camelCase with `use` prefix (e.g., `useHomeFeed.ts`)
+- **Services**: camelCase with `.service` suffix (e.g., `post.service.ts`)
+- **Types**: camelCase with `.types` suffix (e.g., `post.types.ts`)
+- **Utils**: camelCase (e.g., `helpers.ts`, `formatting.ts`)
+- **Config**: camelCase (e.g., `env.ts`)
+
+## Best Practices
+
+### 1. Component Design
+
+- Keep components small and focused
+- Extract reusable logic into hooks
+- Use composition over inheritance
+- Type all props and state
+
+### 2. State Management
+
+- Lift state up when shared
+- Keep state as local as possible
+- Use Context for truly global state
+- Avoid prop drilling
+
+### 3. Performance
+
+- Use React.memo for expensive components
+- Debounce search inputs
+- Lazy load images
+- Paginate large lists
+
+### 4. Code Quality
+
+- Write self-documenting code
+- Add JSDoc comments for complex functions
+- Use descriptive variable names
+- Keep functions pure when possible
+
+### 5. Error Handling
+
+- Always handle API errors
+- Show user-friendly error messages
+- Log errors for debugging
+- Provide fallback UI
 
 ## Conclusion
 
-This architecture provides:
-- ✅ Clear separation of concerns
-- ✅ Scalable and maintainable codebase
-- ✅ Type-safe development experience
-- ✅ Performance-optimized structure
-- ✅ Easy onboarding for new developers
+This architecture promotes:
+- **Maintainability**: Clear structure and separation of concerns
+- **Scalability**: Easy to add new features
+- **Type Safety**: Compile-time error checking
+- **Developer Experience**: Intuitive patterns and conventions
+- **Performance**: Optimized rendering and data fetching
+- **Accessibility**: Mobile-responsive and keyboard-friendly
 
-Follow these patterns consistently for a robust and maintainable application.
+For setup instructions, see [SETUP.md](./SETUP.md).  
+For contribution guidelines, see [CONTRIBUTING.md](./CONTRIBUTING.md).
