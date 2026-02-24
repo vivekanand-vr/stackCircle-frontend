@@ -39,13 +39,13 @@ export default function CommentsSection({
   onEdit,
 }: CommentsSectionProps) {
   return (
-    <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6 rounded-2xl">
-      <h2 className="text-lg sm:text-xl font-bold text-base-content mb-4">
+    <div className="card bg-base-100 shadow-md border border-base-300 p-3 sm:p-4 md:p-6 rounded-xl sm:rounded-2xl">
+      <h2 className="text-base sm:text-lg md:text-xl font-bold text-base-content mb-3 sm:mb-4">
         {commentsCount} {postType === 'QUESTION' ? 'Answers' : 'Comments'}
       </h2>
 
       {/* Sort Options */}
-      <div className="flex items-center gap-2 sm:gap-3 mb-6 pb-4 border-b border-base-300 overflow-x-auto">
+      <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-base-300 overflow-x-auto">
         {(['best', 'newest', 'oldest'] as const).map((sort) => (
           <Button
             key={sort}
@@ -60,15 +60,15 @@ export default function CommentsSection({
       </div>
 
       {/* Add Comment */}
-      <div className="mb-6">
+      <div className="mb-4 sm:mb-6">
         <textarea
           value={newComment}
           onChange={(e) => onNewCommentChange(e.target.value)}
           placeholder={`Write your ${postType === 'QUESTION' ? 'answer' : 'comment'}...`}
           rows={4}
-          className="w-full px-4 py-3 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50"
+          className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-base-200 text-base-content text-sm sm:text-base rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50"
         />
-        <div className="flex justify-end gap-3 mt-3">
+        <div className="flex justify-end gap-2 sm:gap-3 mt-2 sm:mt-3">
           <Button
             onClick={onCommentSubmit}
             disabled={isSubmitting || !newComment.trim()}
@@ -81,7 +81,7 @@ export default function CommentsSection({
       </div>
 
       {/* Comments List */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {comments.map((comment) => (
           <Comment
             key={comment.id}

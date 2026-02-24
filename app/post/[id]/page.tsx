@@ -42,7 +42,7 @@ export default function PostDetailPage() {
     return (
       <div className="min-h-screen bg-base-200">
         <Navbar />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
           <PostDetailsSkeleton />
           <CommentsSectionSkeleton />
         </div>
@@ -57,9 +57,9 @@ export default function PostDetailPage() {
     <div className="min-h-screen bg-base-200">
       <Navbar />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {/* Page Header */}
-        <div className="mb-6">
+        <div className="mb-4 sm:mb-6">
           <PageHeader
             title={post.title}
             subtitle={`Posted by ${post.author?.username || 'Unknown'} • ${timeAgo}`}

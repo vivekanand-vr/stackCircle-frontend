@@ -26,22 +26,22 @@ export default function PostDetails({
   onVote,
 }: PostDetailsProps) {
   return (
-    <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6 mb-6 rounded-2xl">
+    <div className="card bg-base-100 shadow-md border border-base-300 p-3 sm:p-4 md:p-6 mb-4 sm:mb-6 rounded-xl sm:rounded-2xl">
       {/* Post Content */}
       <div className="flex-1 min-w-0">
         {/* Type Badge */}
-        <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-3">
+        <span className="inline-block px-2 sm:px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-2 sm:mb-3">
           {post.type}
         </span>
 
         {/* Title */}
-        <h1 className="text-xl sm:text-2xl font-bold text-base-content mb-4 wrap-break-word">
+        <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-base-content mb-3 sm:mb-4 wrap-break-word">
           {post.title}
         </h1>
 
         {/* Author Info */}
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold border-2 border-img">
+        <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold border-2 border-img shrink-0">
             {getImageUrl(post.author.profileImage) ? (
               <img
                 src={getImageUrl(post.author.profileImage)!}
@@ -52,11 +52,11 @@ export default function PostDetails({
               <span>{post.author.username[0].toUpperCase()}</span>
             )}
           </div>
-          <div>
-            <div className="text-primary hover:text-primary/80 font-medium cursor-pointer">
+          <div className="min-w-0">
+            <div className="text-primary hover:text-primary/80 font-medium cursor-pointer text-sm sm:text-base truncate">
               {post.author.username}
             </div>
-            <div className="text-base-content/60 text-sm">
+            <div className="text-base-content/60 text-xs sm:text-sm truncate">
               {post.author.reputation} reputation • {timeAgo}
             </div>
           </div>
@@ -64,7 +64,7 @@ export default function PostDetails({
 
         {/* Tags */}
         {post.tags && post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4">
             {post.tags.map((tagObj) => (
               <Chip key={tagObj.tagId} variant="primary" size="md">
                 #{tagObj.tag.name}
@@ -75,53 +75,55 @@ export default function PostDetails({
 
         {/* Post Content */}
         <div
-          className="text-base-content/80 mb-4 prose prose-invert prose-purple max-w-full wrap-break-word whitespace-pre-wrap"
+          className="text-base-content/80 mb-3 sm:mb-4 prose prose-invert prose-purple max-w-full wrap-break-word whitespace-pre-wrap text-sm sm:text-base"
           style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
         >
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
         </div>
 
         {/* Actions & Stats */}
-        <div className="flex flex-wrap items-center gap-3 pt-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-base-300">
           {/* Like Button */}
           <button
             onClick={() => onVote('up')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all text-sm font-medium ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
               userVote === 'up'
                 ? 'bg-primary/10 text-primary border border-primary/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
-            <ThumbsUp className="w-4 h-4" />
+            <ThumbsUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>{post.likeCount}</span>
           </button>
 
           {/* Dislike Button */}
           <button
             onClick={() => onVote('down')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all text-sm font-medium ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
               userVote === 'down'
                 ? 'bg-error/10 text-error border border-error/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
-            <ThumbsDown className="w-4 h-4" />
+            <ThumbsDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>{post.dislikeCount}</span>
           </button>
 
           {/* Divider */}
-          <div className="h-6 w-px bg-base-300 hidden sm:block"></div>
+          <div className="h-5 sm:h-6 w-px bg-base-300 hidden md:block"></div>
 
           {/* Views */}
-          <div className="flex items-center gap-2 text-base-content/60 text-sm">
-            <Eye className="w-4 h-4" />
-            <span>{post.viewCount} views</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 text-base-content/60 text-xs sm:text-sm">
+            <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden xs:inline">{post.viewCount} views</span>
+            <span className="xs:hidden">{post.viewCount}</span>
           </div>
 
           {/* Comments */}
-          <div className="flex items-center gap-2 text-base-content/60 text-sm">
-            <MessageSquare className="w-4 h-4" />
-            <span>{commentsCount} comments</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 text-base-content/60 text-xs sm:text-sm">
+            <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden xs:inline">{commentsCount} comments</span>
+            <span className="xs:hidden">{commentsCount}</span>
           </div>
         </div>
       </div>
