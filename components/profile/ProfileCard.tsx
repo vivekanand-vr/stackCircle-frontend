@@ -7,6 +7,7 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import Chip from '@/components/ui/Chip';
 import { type User } from '@/lib/types/user.types';
@@ -21,6 +22,8 @@ import {
   Briefcase,
   Award,
   Code,
+  Users,
+  UserPlus,
 } from 'lucide-react';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import ProfileStatsGrid, { StatCard } from '@/components/profile/ProfileStats';
@@ -35,34 +38,6 @@ export interface ProfileCardProps {
   onEditProfile: () => void;
 }
 
-// Function to generate stats data from API response
-const generateStatsData = (stats: UserStats | null): StatCard[] => [
-  {
-    id: 'posts',
-    label: 'Posts',
-    value: stats?.postCount ?? 0,
-    description: 'Total posts created',
-    icon: FileText,
-    colorClass: 'primary',
-  },
-  {
-    id: 'comments',
-    label: 'Comments',
-    value: stats?.commentCount ?? 0,
-    description: 'Total comments made',
-    icon: MessageSquare,
-    colorClass: 'secondary',
-  },
-  {
-    id: 'likes',
-    label: 'Likes',
-    value: stats?.likesReceived ?? 0,
-    description: 'Total likes received',
-    icon: ThumbsUp,
-    colorClass: 'accent',
-  },
-];
-
 export default function ProfileCard({
   user,
   stats,
@@ -70,6 +45,36 @@ export default function ProfileCard({
   statsError,
   onEditProfile,
 }: ProfileCardProps) {
+  const router = useRouter();
+
+  // Function to generate stats data from API response
+  const generateStatsData = (stats: UserStats | null, userId: string): StatCard[] => [
+    {
+      id: 'posts',
+      label: 'Posts',
+      value: stats?.postCount ?? 0,
+      description: 'Total posts created',
+      icon: FileText,
+      colorClass: 'primary',
+    },
+    {
+      id: 'comments',
+      label: 'Comments',
+      value: stats?.commentCount ?? 0,
+      description: 'Total comments made',
+      icon: MessageSquare,
+      colorClass: 'secondary',
+    },
+    {
+      id: 'likes',
+      label: 'Likes',
+      value: stats?.likesReceived ?? 0,
+      description: 'Total likes received',
+      icon: ThumbsUp,
+      colorClass: 'accent',
+    },
+  ];
+
   return (
     <div className="card bg-base-200 shadow-xl mb-6 sm:mb-8 border border-base-300 rounded-2xl">
       <div className="card-body p-4 sm:p-6">
@@ -114,6 +119,33 @@ export default function ProfileCard({
                       </>
                     )}
                   </div>
+
+                  {/* Followers/Following Stats */}
+                  {!isLoadingStats && stats && (
+                    <div className="flex items-center gap-4 text-sm">
+                      <button
+                        onClick={() =>
+                          router.push(`/users?username=${user.username}&type=followers`)
+                        }
+                        className="flex items-center gap-1.5 text-base-content/70 hover:text-primary transition-colors"
+                      >
+                        <Users className="w-4 h-4" />
+                        <span className="font-semibold">{stats.followerCount}</span>
+                        <span className="hidden sm:inline">Followers</span>
+                      </button>
+                      <span className="text-base-content/30">•</span>
+                      <button
+                        onClick={() =>
+                          router.push(`/users?username=${user.username}&type=following`)
+                        }
+                        className="flex items-center gap-1.5 text-base-content/70 hover:text-secondary transition-colors"
+                      >
+                        <UserPlus className="w-4 h-4" />
+                        <span className="font-semibold">{stats.followingCount}</span>
+                        <span className="hidden sm:inline">Following</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
                 {/* Edit Button - Desktop */}
                 <Button
@@ -188,7 +220,7 @@ export default function ProfileCard({
             <span>{statsError}</span>
           </div>
         ) : (
-          <ProfileStatsGrid stats={generateStatsData(stats)} />
+          <ProfileStatsGrid stats={generateStatsData(stats, user.id)} />
         )}
       </div>
     </div>

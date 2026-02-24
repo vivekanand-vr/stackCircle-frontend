@@ -9,6 +9,7 @@ export interface StatCard {
   description: string;
   icon: LucideIcon;
   colorClass: 'primary' | 'secondary' | 'accent';
+  onClick?: () => void;
 }
 
 export interface ProfileStatsProps {
@@ -45,7 +46,10 @@ function ProfileStatsGrid({ stats }: ProfileStatsProps) {
         return (
           <div
             key={stat.id}
-            className="relative overflow-hidden bg-base-200 rounded-xl shadow-lg border border-base-300 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
+            onClick={stat.onClick}
+            className={`relative overflow-hidden bg-base-200 rounded-xl shadow-lg border border-base-300 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group ${
+              stat.onClick ? 'cursor-pointer' : ''
+            }`}
           >
             <div className="p-4 sm:p-5 lg:p-6">
               {/* Icon and Value Row */}

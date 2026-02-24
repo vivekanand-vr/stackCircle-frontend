@@ -42,12 +42,18 @@ StackCircle frontend is the user interface for a technical discussion platform, 
 - Edit and delete functionality
 - Markdown support in comments
 
-**User Profiles**
+**User Profiles & Social**
 - Customizable profiles with bio, location, social links
-- Profile image upload
-- User statistics and reputation
+- Profile image upload and management
+- User statistics (posts, comments, likes, followers, following)
+- Reputation system with visual indicators
 - Personal post collection
 - Profile edit and account settings
+- View other users' profiles by username
+- Follow/unfollow users
+- Followers and following lists with search
+- User discovery with paginated user lists
+- Real-time follower count updates
 
 **Content Discovery**
 - Home feed with multiple sort options (For You, Newest, Popular, Trending)
@@ -170,6 +176,8 @@ ideas-indpro-ui/
 │   ├── my-posts/                # User's posts
 │   ├── post/[id]/               # Post detail
 │   ├── profile/                 # User profile
+│   ├── user/[username]/         # View other user profiles
+│   ├── users/                   # User lists (all, followers, following)
 │   ├── layout.tsx               # Root layout
 │   ├── page.tsx                 # Home page
 │   └── providers.tsx            # Context providers
@@ -180,6 +188,7 @@ ideas-indpro-ui/
 │   ├── auth/                    # Auth components
 │   ├── posts/                   # Post components
 │   ├── profile/                 # Profile components
+│   ├── users/                   # User components
 │   ├── home/                    # Home components
 │   └── shimmer/                 # Loading skeletons
 │
@@ -187,6 +196,9 @@ ideas-indpro-ui/
 │   ├── useHomeFeed.ts           # Home feed logic
 │   ├── usePostDetail.ts         # Post detail logic
 │   ├── useManagePost.ts         # Post CRUD
+│   ├── useProfile.ts            # User profile logic
+│   ├── useUserProfile.ts        # View other user profiles
+│   ├── useUsersList.ts          # User lists logic
 │   └── ...
 │
 ├── lib/                          # Core library
@@ -289,6 +301,9 @@ Backend features:
 - Post CRUD with markdown support
 - Comment system with nested replies
 - Reactions (like/dislike)
+- User follow/unfollow system
+- Followers and following management
+- User discovery and search
 - File uploads (images, attachments)
 - Tags and categories
 - Search and filtering
@@ -323,11 +338,11 @@ We welcome contributions! Please read our [CONTRIBUTING.md](./docs/CONTRIBUTING.
 
 ## Roadmap
 
+- [x] User following system
 - [ ] Real-time notifications with WebSockets
 - [ ] Advanced search with filters
 - [ ] Bookmarking system
 - [ ] Badge and reputation system
-- [ ] User following system
 - [ ] Post reactions (beyond like/dislike)
 - [ ] Rich text editor improvements
 - [ ] Accessibility improvements (WCAG 2.1 AA)

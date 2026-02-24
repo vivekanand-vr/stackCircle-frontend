@@ -995,7 +995,7 @@ hover:bg-primary/90      /* On hover */
 For gradients, use the defined gradient utilities:
 
 ```tsx
-<div className="bg-gradient-to-r from-primary/50 to-secondary">Gradient background</div>
+<div className="bg-linear-to-r from-primary/50 to-secondary">Gradient background</div>
 ```
 
 ## Mobile Responsiveness

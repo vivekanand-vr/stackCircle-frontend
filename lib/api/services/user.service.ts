@@ -6,7 +6,7 @@
 
 import apiClient from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
-import type { ApiResponse } from '@/lib/types/common.types';
+import type { ApiResponse, PaginatedResponse } from '@/lib/types/common.types';
 import type { User } from '@/lib/types/user.types';
 
 /**
@@ -119,5 +119,148 @@ export const UserService = {
     }
 
     throw new Error(response.data.message || 'Failed to delete profile image');
+  },
+
+  /**
+   * Get user by ID
+   * Endpoint: GET /users/{userId}
+   */
+  async getUserById(userId: string): Promise<User> {
+    const response = await apiClient.get<ApiResponse<User>>(API_ENDPOINTS.USERS.BY_ID(userId));
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch user');
+  },
+
+  /**
+   * Get user by username
+   * Endpoint: GET /users/username/{username}
+   */
+  async getUserByUsername(username: string): Promise<User> {
+    const response = await apiClient.get<ApiResponse<User>>(
+      API_ENDPOINTS.USERS.BY_USERNAME(username)
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch user');
+  },
+
+  /**
+   * Get all users with pagination and search
+   * Endpoint: GET /users?page=1&limit=20&search=query
+   */
+  async getAllUsers(params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  }): Promise<{ users: User[]; total: number; page: number; totalPages: number }> {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append('page', params.page.toString());
+    if (params?.limit) queryParams.append('limit', params.limit.toString());
+    if (params?.search) queryParams.append('search', params.search);
+
+    const response = await apiClient.get<
+      ApiResponse<{ users: User[]; total: number; page: number; totalPages: number }>
+    >(`${API_ENDPOINTS.USERS.BASE}?${queryParams.toString()}`);
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch users');
+  },
+
+  /**
+   * Get user followers
+   * Endpoint: GET /users/{userId}/followers?page=1&limit=20&search=query
+   */
+  async getFollowers(
+    userId: string,
+    params?: { page?: number; limit?: number; search?: string }
+  ): Promise<{ followers: User[]; total: number; page: number; totalPages: number }> {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append('page', params.page.toString());
+    if (params?.limit) queryParams.append('limit', params.limit.toString());
+    if (params?.search) queryParams.append('search', params.search);
+
+    const response = await apiClient.get<
+      ApiResponse<{ followers: User[]; total: number; page: number; totalPages: number }>
+    >(`${API_ENDPOINTS.USERS.FOLLOWERS(userId)}?${queryParams.toString()}`);
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch followers');
+  },
+
+  /**
+   * Get user following
+   * Endpoint: GET /users/{userId}/following?page=1&limit=20&search=query
+   */
+  async getFollowing(
+    userId: string,
+    params?: { page?: number; limit?: number; search?: string }
+  ): Promise<{ following: User[]; total: number; page: number; totalPages: number }> {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append('page', params.page.toString());
+    if (params?.limit) queryParams.append('limit', params.limit.toString());
+    if (params?.search) queryParams.append('search', params.search);
+
+    const response = await apiClient.get<
+      ApiResponse<{ following: User[]; total: number; page: number; totalPages: number }>
+    >(`${API_ENDPOINTS.USERS.FOLLOWING(userId)}?${queryParams.toString()}`);
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch following');
+  },
+
+  /**
+   * Follow a user
+   * Endpoint: POST /users/{userId}/follow
+   */
+  async followUser(userId: string): Promise<void> {
+    const response = await apiClient.post<ApiResponse<void>>(API_ENDPOINTS.USERS.FOLLOW(userId));
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Failed to follow user');
+    }
+  },
+
+  /**
+   * Unfollow a user
+   * Endpoint: DELETE /users/{userId}/follow
+   */
+  async unfollowUser(userId: string): Promise<void> {
+    const response = await apiClient.delete<ApiResponse<void>>(API_ENDPOINTS.USERS.FOLLOW(userId));
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Failed to unfollow user');
+    }
+  },
+
+  /**
+   * Check if currently authenticated user is following another user
+   * Endpoint: GET /users/{userId}/is-following
+   */
+  async checkFollowStatus(userId: string): Promise<boolean> {
+    const response = await apiClient.get<ApiResponse<{ isFollowing: boolean }>>(
+      API_ENDPOINTS.USERS.IS_FOLLOWING(userId)
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data.isFollowing;
+    }
+
+    return false;
   },
 };

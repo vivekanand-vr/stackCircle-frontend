@@ -28,6 +28,7 @@ export const API_ENDPOINTS = {
     BY_USERNAME: (username: string) => `/users/username/${username}`,
     PROFILE_IMAGE: (id: string) => `/users/${id}/profile-image`,
     FOLLOW: (id: string) => `/users/${id}/follow`,
+    IS_FOLLOWING: (id: string) => `/users/${id}/is-following`,
     FOLLOWERS: (id: string) => `/users/${id}/followers`,
     FOLLOWING: (id: string) => `/users/${id}/following`,
     STATS: (id: string) => `/users/${id}/stats`,

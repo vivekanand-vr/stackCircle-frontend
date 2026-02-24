@@ -71,7 +71,7 @@ export default function PostCard({
     <div className="card bg-base-100 shadow-md rounded-xl border border-base-300 p-4 hover:border-primary/50 transition-all duration-300 group">
       <div className="flex items-start gap-3">
         {/* Author Avatar */}
-        <Link href={`/profile/${author.username}`}>
+        <Link href={`/user/${author.username}`}>
           <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-base-content font-semibold shrink-0 cursor-pointer hover:ring-2 hover:ring-primary border border-img transition-all">
             {getImageUrl(author.profileImage) ? (
               <img
@@ -90,7 +90,7 @@ export default function PostCard({
           {/* Author Info */}
           <div className="flex items-center gap-2 mb-2">
             <Link
-              href={`/profile/${author.username}`}
+              href={`/user/${author.username}`}
               className="text-base-content/80 hover:text-primary font-medium text-sm transition-colors"
             >
               {author.username}

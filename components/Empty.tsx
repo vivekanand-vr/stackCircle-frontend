@@ -21,11 +21,13 @@ export default function Empty({
   className = '',
 }: EmptyProps) {
   return (
-    <div className={`card bg-base-100 shadow-md border border-base-300 p-12 ${className}`}>
+    <div
+      className={`card bg-base-100 shadow-md border border-base-300 p-8 sm:p-12 rounded-2xl flex-1 flex items-center justify-center min-h-100 ${className}`}
+    >
       <div className="flex flex-col items-center justify-center text-center">
-        <Icon className="w-16 h-16 text-base-content/30 mb-4" strokeWidth={1.5} />
-        <p className="text-base-content text-lg font-semibold mb-2">{title}</p>
-        {subtitle && <p className="text-base-content/60 text-sm">{subtitle}</p>}
+        <Icon className="w-12 h-12 sm:w-16 sm:h-16 text-base-content/30 mb-4" strokeWidth={1.5} />
+        <p className="text-base-content text-base sm:text-lg font-semibold mb-2">{title}</p>
+        {subtitle && <p className="text-base-content/60 text-xs sm:text-sm">{subtitle}</p>}
       </div>
     </div>
   );
