@@ -3,9 +3,10 @@
  */
 
 export { useProfile } from './useProfile';
-export { useCreatePost } from './useCreatePost';
+export { useManagePost } from './useManagePost';
 export { usePostDetail } from './usePostDetail';
 export { useLogin } from './useLogin';
 export { useRegister } from './useRegister';
 export { useHomeFeed } from './useHomeFeed';
 export { useMyPosts } from './useMyPosts';
+export { useManageComment } from './useManageComment';

@@ -19,6 +19,8 @@ interface CommentsSectionProps {
   onCommentSubmit: () => void;
   onReply: (commentId: string, content: string) => void;
   onVote: (commentId: string, type: 'up' | 'down') => void;
+  onDelete: (commentId: string) => void;
+  onEdit: (commentId: string, content: string) => void;
 }
 
 export default function CommentsSection({
@@ -33,6 +35,8 @@ export default function CommentsSection({
   onCommentSubmit,
   onReply,
   onVote,
+  onDelete,
+  onEdit,
 }: CommentsSectionProps) {
   return (
     <div className="card bg-base-100 shadow-md border border-base-300 p-4 sm:p-6 rounded-2xl">
@@ -91,6 +95,8 @@ export default function CommentsSection({
             replies={comment.replies}
             onReply={onReply}
             onVote={onVote}
+            onDelete={onDelete}
+            onEdit={onEdit}
           />
         ))}
       </div>

@@ -14,9 +14,9 @@ import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
-import { useCreatePost } from '@/hooks/useCreatePost';
+import { useManagePost } from '@/hooks/useManagePost';
 import type { PostType } from '@/lib/types/post.types';
-import * as commands from '@uiw/react-md-editor/commands';
+import { customCommands } from '@/lib/constants/mdEditor';
 import { Send } from 'lucide-react';
 
 // Dynamic import to avoid SSR issues
@@ -41,23 +41,7 @@ export default function CreatePostPage() {
     handlePaste,
     handleImageSelect,
     handleSubmit,
-  } = useCreatePost();
-
-  // Filter out unwanted commands from the toolbar
-  const customCommands = [
-    commands.bold,
-    commands.italic,
-    commands.hr,
-    commands.divider,
-    commands.link,
-    commands.quote,
-    commands.code,
-    commands.image,
-    commands.divider,
-    commands.unorderedListCommand,
-    commands.orderedListCommand,
-    commands.checkedListCommand,
-  ];
+  } = useManagePost();
 
   // Redirect if not authenticated (but only after auth is initialized)
   useEffect(() => {

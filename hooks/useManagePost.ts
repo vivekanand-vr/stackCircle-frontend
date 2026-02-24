@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { useAuth } from '@/lib/context/AuthContext';
@@ -8,7 +8,7 @@ import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { getImageUrl, createImageMarkdown } from '@/lib/utils/helpers';
 import type { PostType } from '@/lib/types/post.types';
 
-interface CreatePostFormData {
+interface ManagePostFormData {
   title: string;
   content: string;
   type: PostType;
@@ -30,11 +30,16 @@ const postSchema = z.object({
   tags: z.array(z.string()).max(5, 'Maximum 5 tags allowed'),
 });
 
-export const useCreatePost = () => {
+interface UseManagePostOptions {
+  postId?: string; // If provided, we're in edit mode
+}
+
+export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
   const router = useRouter();
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const isEditMode = Boolean(postId);
 
-  const [formData, setFormData] = useState<CreatePostFormData>({
+  const [formData, setFormData] = useState<ManagePostFormData>({
     title: '',
     content: '',
     type: 'QUESTION' as PostType,
@@ -44,6 +49,43 @@ export const useCreatePost = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isLoading, setIsLoading] = useState(isEditMode);
+
+  // Load post data for edit mode
+  useEffect(() => {
+    const loadPost = async () => {
+      if (!postId) return;
+
+      try {
+        setIsLoading(true);
+        const post = await PostService.getPostById(postId);
+
+        // Check if user is the author
+        if (user && post.authorId !== user.id) {
+          alert('You are not authorized to edit this post');
+          router.push('/');
+          return;
+        }
+
+        setFormData({
+          title: post.title,
+          content: post.content,
+          type: post.type,
+          tags: post.tags?.map((pt) => pt.tag.name) || [],
+        });
+      } catch (error: any) {
+        console.error('Failed to load post:', error);
+        alert(error.message || 'Failed to load post');
+        router.push('/');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (postId && user) {
+      loadPost();
+    }
+  }, [postId, router, user]);
 
   // Tag management
   const handleAddTag = useCallback(() => {
@@ -140,7 +182,7 @@ export const useCreatePost = () => {
 
       // Check if user is authenticated
       if (!user) {
-        alert('You must be logged in to create a post');
+        alert('You must be logged in to create or edit a post');
         router.push('/login');
         return;
       }
@@ -150,19 +192,32 @@ export const useCreatePost = () => {
         postSchema.parse(formData);
         setIsSubmitting(true);
 
-        // Create post via API
-        const createdPost = await PostService.createPost({
-          title: formData.title,
-          content: formData.content,
-          type: formData.type,
-          authorId: user.id,
-          tags: formData.tags.length > 0 ? formData.tags : undefined,
-        });
+        if (isEditMode && postId) {
+          // Update existing post
+          await PostService.updatePost(postId, {
+            title: formData.title,
+            content: formData.content,
+            type: formData.type,
+            tags: formData.tags.length > 0 ? formData.tags : undefined,
+          });
 
-        // Redirect to the created post or home page
-        router.push('/');
+          // Redirect to the post detail page
+          router.push(`/post/${postId}`);
+        } else {
+          // Create new post
+          await PostService.createPost({
+            title: formData.title,
+            content: formData.content,
+            type: formData.type,
+            authorId: user.id,
+            tags: formData.tags.length > 0 ? formData.tags : undefined,
+          });
+
+          // Redirect to the home page
+          router.push('/');
+        }
       } catch (error: any) {
-        console.error('Error creating post:', error);
+        console.error('Error saving post:', error);
 
         if (error instanceof z.ZodError) {
           const fieldErrors: Record<string, string> = {};
@@ -173,30 +228,36 @@ export const useCreatePost = () => {
           });
           setErrors(fieldErrors);
         } else {
-          alert(error.message || 'Failed to create post. Please try again.');
+          alert(
+            error.message || `Failed to ${isEditMode ? 'update' : 'create'} post. Please try again.`
+          );
         }
       } finally {
         setIsSubmitting(false);
       }
     },
-    [user, formData, router]
+    [user, formData, router, isEditMode, postId]
   );
 
   // Update form field
   const updateFormField = useCallback(
-    <K extends keyof CreatePostFormData>(field: K, value: CreatePostFormData[K]) => {
+    <K extends keyof ManagePostFormData>(field: K, value: ManagePostFormData[K]) => {
       setFormData((prev) => ({ ...prev, [field]: value }));
     },
     []
   );
 
   return {
+    // Mode
+    isEditMode,
+
     // State
     formData,
     tagInput,
     errors,
     isSubmitting,
     isUploading,
+    isLoading,
     isAuthLoading,
     isAuthenticated,
 

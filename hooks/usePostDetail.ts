@@ -221,6 +221,50 @@ export const usePostDetail = (postId: string) => {
     [isAuthenticated, user, post, router]
   );
 
+  // Handle comment delete
+  const handleCommentDelete = useCallback(
+    async (commentId: string) => {
+      if (!isAuthenticated || !user || !post) {
+        return;
+      }
+
+      try {
+        // Comment is already deleted by the Comment component
+        // Just refresh the comments list
+        const updatedComments = await CommentService.getCommentsByPost(post.id);
+        setComments(updatedComments);
+
+        // Update comment count
+        setPost({
+          ...post,
+          commentCount: Math.max(0, post.commentCount - 1),
+        });
+      } catch (error: any) {
+        console.error('Failed to refresh comments:', error);
+      }
+    },
+    [isAuthenticated, user, post]
+  );
+
+  // Handle comment edit
+  const handleCommentEdit = useCallback(
+    async (commentId: string, content: string) => {
+      if (!isAuthenticated || !user || !post) {
+        return;
+      }
+
+      try {
+        // Comment is already updated by the Comment component
+        // Just refresh the comments list to show the changes
+        const updatedComments = await CommentService.getCommentsByPost(post.id);
+        setComments(updatedComments);
+      } catch (error: any) {
+        console.error('Failed to refresh comments:', error);
+      }
+    },
+    [isAuthenticated, user, post]
+  );
+
   // Get transformed comments for display
   const transformedComments = comments
     .map(transformComment)
@@ -245,5 +289,7 @@ export const usePostDetail = (postId: string) => {
     handleCommentSubmit,
     handleReply,
     handleCommentVote,
+    handleCommentDelete,
+    handleCommentEdit,
   };
-};
+};;

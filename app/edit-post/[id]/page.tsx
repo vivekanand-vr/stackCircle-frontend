@@ -5,22 +5,17 @@
 
 'use client';
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { z } from 'zod';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
-import { useAuth } from '@/lib/context/AuthContext';
-import { PostService } from '@/lib/api/services/post.service';
-import apiClient from '@/lib/api/client';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
-import { API_CONFIG } from '@/config/env';
+import { useManagePost } from '@/hooks/useManagePost';
 import type { PostType } from '@/lib/types/post.types';
-import * as commands from '@uiw/react-md-editor/commands';
+import { customCommands } from '@/lib/constants/mdEditor';
 import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 
 // Dynamic import to avoid SSR issues
@@ -28,61 +23,28 @@ const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.
   ssr: false,
 });
 
-interface EditPostFormData {
-  title: string;
-  content: string;
-  type: PostType;
-  tags: string[];
-}
-
-const postSchema = z.object({
-  title: z.string().min(10, 'Title must be at least 10 characters').max(200),
-  content: z.string().min(20, 'Content must be at least 20 characters'),
-  type: z.enum([
-    'QUESTION',
-    'PROBLEM',
-    'IDEA',
-    'TUTORIAL',
-    'DISCUSSION',
-    'SHOWCASE',
-    'ANNOUNCEMENT',
-  ]),
-  tags: z.array(z.string()).max(5, 'Maximum 5 tags allowed'),
-});
-
 export default function EditPostPage() {
   const params = useParams();
   const router = useRouter();
-  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const postId = params.id as string;
 
-  const [formData, setFormData] = useState<EditPostFormData>({
-    title: '',
-    content: '',
-    type: 'QUESTION' as PostType,
-    tags: [],
-  });
-  const [tagInput, setTagInput] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Filter out unwanted commands from the toolbar
-  const customCommands = [
-    commands.bold,
-    commands.italic,
-    commands.hr,
-    commands.divider,
-    commands.link,
-    commands.quote,
-    commands.code,
-    commands.image,
-    commands.divider,
-    commands.unorderedListCommand,
-    commands.orderedListCommand,
-    commands.checkedListCommand,
-  ];
+  const {
+    formData,
+    tagInput,
+    errors,
+    isSubmitting,
+    isUploading,
+    isLoading,
+    isAuthLoading,
+    isAuthenticated,
+    setTagInput,
+    updateFormField,
+    handleAddTag,
+    handleRemoveTag,
+    handlePaste,
+    handleImageSelect,
+    handleSubmit,
+  } = useManagePost({ postId });
 
   // Redirect if not authenticated (but only after auth is initialized)
   useEffect(() => {
@@ -90,166 +52,6 @@ export default function EditPostPage() {
       router.push('/login');
     }
   }, [isAuthLoading, isAuthenticated, router]);
-
-  // Load post data
-  useEffect(() => {
-    const loadPost = async () => {
-      try {
-        setIsLoading(true);
-        const post = await PostService.getPostById(postId);
-
-        // Check if user is the author
-        if (user && post.authorId !== user.id) {
-          alert('You are not authorized to edit this post');
-          router.push('/');
-          return;
-        }
-
-        setFormData({
-          title: post.title,
-          content: post.content,
-          type: post.type,
-          tags: post.tags?.map((pt) => pt.tag.name) || [],
-        });
-      } catch (error: any) {
-        console.error('Failed to load post:', error);
-        alert(error.message || 'Failed to load post');
-        router.push('/');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (postId) {
-      loadPost();
-    }
-  }, [postId, router, user]);
-
-  const handleAddTag = () => {
-    if (tagInput.trim() && formData.tags.length < 5 && !formData.tags.includes(tagInput.trim())) {
-      setFormData({ ...formData, tags: [...formData.tags, tagInput.trim()] });
-      setTagInput('');
-    }
-  };
-
-  const handleRemoveTag = (tag: string) => {
-    setFormData({ ...formData, tags: formData.tags.filter((t) => t !== tag) });
-  };
-
-  // Image upload handler
-  const handleImageUpload = useCallback(async (file: File): Promise<string> => {
-    setIsUploading(true);
-    try {
-      const formDataUpload = new FormData();
-      formDataUpload.append('file', file);
-
-      const response = await apiClient.post(API_ENDPOINTS.UPLOADS.ATTACHMENT, formDataUpload, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-
-      if (response.data.success && response.data.data?.url) {
-        // Construct full URL from relative path
-        const baseUrl = API_CONFIG.BASE_URL.replace('/api', '');
-        const fullUrl = `${baseUrl}${response.data.data.url}`;
-        return fullUrl;
-      }
-
-      throw new Error('Upload failed');
-    } catch (error: any) {
-      console.error('Image upload failed:', error);
-      alert('Failed to upload image. Please try again.');
-      throw error;
-    } finally {
-      setIsUploading(false);
-    }
-  }, []);
-
-  // Handle paste event for image uploads
-  const handlePaste = useCallback(
-    async (event: React.ClipboardEvent) => {
-      const items = event.clipboardData?.items;
-      if (!items) return;
-
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (item.type.indexOf('image') !== -1) {
-          event.preventDefault();
-          const file = item.getAsFile();
-          if (file) {
-            const url = await handleImageUpload(file);
-            const imageMarkdown = `\n![Image](${url})\n`;
-            setFormData({
-              ...formData,
-              content: formData.content + imageMarkdown,
-            });
-          }
-        }
-      }
-    },
-    [formData.content, handleImageUpload]
-  );
-
-  // Handle file input for image uploads
-  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && file.type.startsWith('image/')) {
-      const url = await handleImageUpload(file);
-      const imageMarkdown = `\n![Image](${url})\n`;
-      setFormData({
-        ...formData,
-        content: formData.content + imageMarkdown,
-      });
-      // Reset the input
-      event.target.value = '';
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-
-    // Check if user is authenticated
-    if (!user) {
-      alert('You must be logged in to edit a post');
-      router.push('/login');
-      return;
-    }
-
-    try {
-      // Validate form data
-      postSchema.parse(formData);
-      setIsSubmitting(true);
-
-      // Update post via API
-      const updatedPost = await PostService.updatePost(postId, {
-        title: formData.title,
-        content: formData.content,
-        type: formData.type,
-        tags: formData.tags.length > 0 ? formData.tags : undefined,
-      });
-
-      // Redirect to the post detail page
-      router.push(`/post/${postId}`);
-    } catch (error: any) {
-      console.error('Error updating post:', error);
-
-      if (error instanceof z.ZodError) {
-        const fieldErrors: Record<string, string> = {};
-        error.issues.forEach((err: z.ZodIssue) => {
-          if (err.path[0]) {
-            fieldErrors[err.path[0].toString()] = err.message;
-          }
-        });
-        setErrors(fieldErrors);
-      } else {
-        alert(error.message || 'Failed to update post. Please try again.');
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   if (isLoading) {
     return (
@@ -304,7 +106,7 @@ export default function EditPostPage() {
               <input
                 type="text"
                 value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                onChange={(e) => updateFormField('title', e.target.value)}
                 placeholder="Enter a descriptive title"
                 className="w-full text-2xl bg-transparent text-base-content outline-none placeholder:text-base-content/30"
               />
@@ -317,7 +119,7 @@ export default function EditPostPage() {
               <div className="relative">
                 <select
                   value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value as PostType })}
+                  onChange={(e) => updateFormField('type', e.target.value as PostType)}
                   className="appearance-none px-4 py-2 pr-10 bg-base-200/50 text-base-content text-sm rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all cursor-pointer"
                 >
                   <option value="QUESTION">Question</option>
@@ -427,7 +229,7 @@ export default function EditPostPage() {
                 <div className="prose-editor" data-color-mode="dark" onPaste={handlePaste}>
                   <MDEditor
                     value={formData.content}
-                    onChange={(val) => setFormData({ ...formData, content: val || '' })}
+                    onChange={(val) => updateFormField('content', val || '')}
                     preview="edit"
                     height="calc(100vh - 350px)"
                     visibleDragbar={false}

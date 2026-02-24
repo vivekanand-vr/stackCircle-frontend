@@ -34,6 +34,8 @@ export default function PostDetailPage() {
     handleCommentSubmit,
     handleReply,
     handleCommentVote,
+    handleCommentDelete,
+    handleCommentEdit,
   } = usePostDetail(postId);
 
   if (isLoading || !post) {
@@ -88,6 +90,8 @@ export default function PostDetailPage() {
           onCommentSubmit={handleCommentSubmit}
           onReply={handleReply}
           onVote={handleCommentVote}
+          onDelete={handleCommentDelete}
+          onEdit={handleCommentEdit}
         />
       </div>
     </div>
