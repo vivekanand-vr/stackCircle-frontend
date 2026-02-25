@@ -2,6 +2,7 @@
 
 import { LucideIcon, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { toast } from 'sonner';
 
 export interface SettingOption {
   id: string;
@@ -29,7 +30,7 @@ function AccountSettings({ settings, onSettingClick }: AccountSettingsProps) {
             return (
               <Button
                 key={setting.id}
-                onClick={() => onSettingClick?.(setting.id)}
+                onClick={() => toast.message('This feature is not implemented yet.')}
                 variant="ghost"
                 className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
               >

@@ -86,16 +86,18 @@
 .bg-secondary\/10 { background-color: rgb(var(--secondary) / 0.1); }
 .bg-accent\/10 { background-color: rgb(var(--accent) / 0.1); }
 
-.border-success\/20 { border-color: rgb(var(--success) / 0.2); }
-.border-error\/20 { border-color: rgb(var(--error) / 0.2); }
-.border-warning\/20 { border-color: rgb(var(--warning) / 0.2); }
-.border-primary\/20 { border-color: rgb(var(--primary) / 0.2); }
+.border-success\/50 { border-color: rgb(var(--success) / 0.5); }
+.border-error\/50 { border-color: rgb(var(--error) / 0.5); }
+.border-warning\/50 { border-color: rgb(var(--warning) / 0.5); }
+.border-primary\/50 { border-color: rgb(var(--primary) / 0.5); }
 
-.border-l-success { border-left-color: rgb(var(--success)); }
-.border-l-error { border-left-color: rgb(var(--error)); }
-.border-l-warning { border-left-color: rgb(var(--warning)); }
-.border-l-primary { border-left-color: rgb(var(--primary)); }
-.border-l-base-content\/20 { border-left-color: rgb(var(--text-base) / 0.2); }
+/* Border-left color utilities for Toaster */
+.border-l-success { border-left-color: rgb(var(--success)) !important; }
+.border-l-error { border-left-color: rgb(var(--error)) !important; }
+.border-l-warning { border-left-color: rgb(var(--warning)) !important; }
+.border-l-primary { border-left-color: rgb(var(--primary)) !important; }
+.border-l-base-content\/20 { border-left-color: rgb(var(--text-base) / 0.2) !important; }
+.border-l-base-content\/50 { border-left-color: rgb(var(--text-base) / 0.5) !important; }
 
 .from-primary\/50 { --tw-gradient-from: rgb(var(--primary) / 0.5); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(var(--primary) / 0)); }
 .from-secondary\/50 { --tw-gradient-from: rgb(var(--secondary) / 0.5); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(var(--secondary) / 0)); }

@@ -37,12 +37,12 @@ export function Toaster() {
           cancelButton: 'px-3 py-1.5 rounded-md text-sm font-medium bg-base-200 text-base-content',
           closeButton:
             'absolute right-2 top-2 p-1.5 rounded-md transition-colors text-base-content/50 hover:text-base-content hover:bg-base-200',
-          success: 'border border-success/20',
-          error: 'border-l-error border-error/20',
-          warning: 'border-l-warning border-warning/20',
-          info: 'border-l-primary border-primary/20',
-          default: 'border-l-base-content/20 border-base-300',
-          loading: 'border-l-primary border-primary/20',
+          success: '!border-l-success border-success/50',
+          error: '!border-l-error border-error/50',
+          warning: '!border-l-warning border-warning/50',
+          info: '!border-l-primary border-primary/50',
+          default: '!border-l-base-content/50 border-base-300',
+          loading: '!border-l-primary border-primary/50',
         },
       }}
     />

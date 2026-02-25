@@ -7,24 +7,8 @@ import { useState, useEffect } from 'react';
 import { PostService } from '@/lib/api/services/post.service';
 import { PAGINATION } from '@/config/env';
 import { toast } from '@/lib/utils/toast';
+import { transformPostListItems, type PostCardData } from '@/lib/utils/transformers';
 import type { PostListItem } from '@/lib/types/post.types';
-
-interface PostCardData {
-  id: string;
-  title: string;
-  content: string;
-  author: {
-    id: string;
-    username: string;
-    profileImage?: string;
-  };
-  type: string;
-  upvotes: number;
-  views: number;
-  commentCount: number;
-  createdAt: string;
-  tags?: string[];
-}
 
 export function useMyPosts() {
   const [posts, setPosts] = useState<PostCardData[]>([]);
@@ -46,18 +30,7 @@ export function useMyPosts() {
         );
 
         // Transform API response to match PostCard props
-        const transformedPosts: PostCardData[] = response.items.map((post: PostListItem) => ({
-          id: post.id,
-          title: post.title,
-          content: post.content,
-          author: post.author,
-          type: post.type,
-          upvotes: post.likeCount - post.dislikeCount,
-          views: post.viewCount,
-          commentCount: post.commentCount,
-          createdAt: post.createdAt,
-          tags: post.tags?.map((pt) => pt.tag.name),
-        }));
+        const transformedPosts = transformPostListItems(response.items);
 
         if (currentPage === 1) {
           setPosts(transformedPosts);
