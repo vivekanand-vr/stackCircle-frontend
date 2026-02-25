@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { useRegister } from '@/hooks';
 import { RegisterForm } from '@/components/auth/RegisterForm';
 import HeroBanner from '@/components/HeroBanner';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -37,14 +38,7 @@ export default function RegisterPage() {
 
   // Don't render register form if already authenticated
   if (isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-base-200">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-base-content/60">Redirecting...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner message="Redirecting..." />;
   }
 
   return (

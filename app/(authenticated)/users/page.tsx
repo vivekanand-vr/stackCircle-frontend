@@ -10,7 +10,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/layout/PageHeader';
 import UserCard from '@/components/users/UserCard';
 import { UserCardsListSkeleton } from '@/components/shimmer/UserCardSkeleton';
 import Empty from '@/components/Empty';

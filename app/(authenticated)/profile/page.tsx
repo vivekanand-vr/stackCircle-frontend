@@ -8,7 +8,7 @@
 
 import React from 'react';
 import Navbar from '@/components/layout/Navbar';
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/layout/PageHeader';
 import { KeyRound, Lock, Bell } from 'lucide-react';
 import AccountSettings, { SettingOption } from '@/components/profile/AccountSettings';
 import ProfileCard from '@/components/profile/ProfileCard';

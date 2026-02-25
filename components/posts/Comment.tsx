@@ -11,7 +11,7 @@ import { ThumbsUp, ThumbsDown, MoreVertical, Trash2, Flag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { CommentDropdown } from '@/components/posts/CommentDropdown';
-import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
+import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { useManageComment } from '@/hooks';
 import { useAuth } from '@/lib/context/AuthContext';
 

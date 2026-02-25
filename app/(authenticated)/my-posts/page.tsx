@@ -13,12 +13,12 @@ import { Button } from '@/components/ui/Button';
 import { ChevronDown, Plus, FileText, Trash2 } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import PostCard from '@/components/posts/PostCard';
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/layout/PageHeader';
 import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
 import Empty from '@/components/Empty';
 import { useMyPosts } from '@/hooks';
 import { PostDropdown } from '@/components/posts/PostDropdown';
-import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
+import { ConfirmationModal } from '@/components/ConfirmationModal';
 
 export default function MyPostsPage() {
   const router = useRouter();

@@ -10,6 +10,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -24,14 +25,7 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
 
   // Show loading state while checking authentication
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-base-200">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-base-content/60">Loading...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner message="Authenticating..." />;
   }
 
   // Don't render protected content if not authenticated

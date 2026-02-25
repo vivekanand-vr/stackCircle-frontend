@@ -9,7 +9,7 @@
 import React from 'react';
 import { useParams } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/layout/PageHeader';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import { Button } from '@/components/ui/Button';
 import { UserPlus, UserMinus, Mail, Award } from 'lucide-react';

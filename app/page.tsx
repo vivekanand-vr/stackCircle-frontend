@@ -10,6 +10,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function LandingPage() {
   const router = useRouter();
@@ -25,13 +26,5 @@ export default function LandingPage() {
     }
   }, [isAuthenticated, isLoading, router]);
 
-  // Loading state
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-base-200">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-        <p className="text-base-content/60">Loading...</p>
-      </div>
-    </div>
-  );
+  return <LoadingSpinner />;
 }

@@ -12,7 +12,7 @@ import { ChevronDown, Plus, FileText } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/layout/PageHeader';
 import SortFilter from '@/components/home/SortFilter';
 import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
 import Empty from '@/components/Empty';

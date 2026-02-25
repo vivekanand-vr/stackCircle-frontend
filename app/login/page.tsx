@@ -12,6 +12,7 @@ import HeroBanner from '@/components/HeroBanner';
 import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks';
 import { LoginForm } from '@/components/auth/LoginForm';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -35,14 +36,7 @@ export default function LoginPage() {
 
   // Don't render login form if already authenticated
   if (isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-base-200">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-base-content/60">Redirecting...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner message="Redirecting..." />;
   }
 
   return (

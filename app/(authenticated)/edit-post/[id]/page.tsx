@@ -12,7 +12,7 @@ import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Navbar from '@/components/layout/Navbar';
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { useManagePost } from '@/hooks/useManagePost';
 import { getImageAcceptTypes } from '@/lib/utils/helpers';

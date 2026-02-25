@@ -8,7 +8,7 @@
 import { useParams } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import Navbar from '@/components/layout/Navbar';
-import PageHeader from '@/components/PageHeader';
+import PageHeader from '@/components/layout/PageHeader';
 import PostDetails from '@/components/posts/PostDetails';
 import CommentsSection from '@/components/posts/CommentsSection';
 import PostDetailsSkeleton from '@/components/shimmer/PostDetailsSkeleton';
