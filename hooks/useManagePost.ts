@@ -6,6 +6,7 @@ import { PostService } from '@/lib/api/services/post.service';
 import apiClient from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { getImageUrl, createImageMarkdown } from '@/lib/utils/helpers';
+import { toast } from '@/lib/utils/toast';
 import type { PostType } from '@/lib/types/post.types';
 
 interface ManagePostFormData {
@@ -62,7 +63,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
 
         // Check if user is the author
         if (user && post.authorId !== user.id) {
-          alert('You are not authorized to edit this post');
+          toast.error('Unauthorized', 'You are not authorized to edit this post');
           router.push('/');
           return;
         }
@@ -75,7 +76,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
         });
       } catch (error: any) {
         console.error('Failed to load post:', error);
-        alert(error.message || 'Failed to load post');
+        toast.error('Failed to load post', error.message || 'Unable to load post data');
         router.push('/');
       } finally {
         setIsLoading(false);
@@ -124,7 +125,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
       throw new Error('Upload failed');
     } catch (error: any) {
       console.error('Image upload failed:', error);
-      alert('Failed to upload image. Please try again.');
+      toast.error('Upload failed', 'Failed to upload image. Please try again.');
       throw error;
     } finally {
       setIsUploading(false);
@@ -182,7 +183,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
 
       // Check if user is authenticated
       if (!user) {
-        alert('You must be logged in to create or edit a post');
+        toast.error('Authentication required', 'You must be logged in to create or edit a post');
         router.push('/login');
         return;
       }
@@ -201,6 +202,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
             tags: formData.tags.length > 0 ? formData.tags : undefined,
           });
 
+          toast.success('Post updated', 'Your post has been updated successfully');
           // Redirect to the post detail page
           router.push(`/post/${postId}`);
         } else {
@@ -213,6 +215,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
             tags: formData.tags.length > 0 ? formData.tags : undefined,
           });
 
+          toast.success('Post created', 'Your post has been created successfully');
           // Redirect to the home page
           router.push('/');
         }
@@ -228,8 +231,9 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
           });
           setErrors(fieldErrors);
         } else {
-          alert(
-            error.message || `Failed to ${isEditMode ? 'update' : 'create'} post. Please try again.`
+          toast.error(
+            `Failed to ${isEditMode ? 'update' : 'create'} post`,
+            error.message || 'Please try again.'
           );
         }
       } finally {

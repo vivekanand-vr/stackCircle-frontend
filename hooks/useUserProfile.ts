@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { UserService, type UserStats } from '@/lib/api/services/user.service';
+import { toast } from '@/lib/utils/toast';
 import type { User } from '@/lib/types/user.types';
 
 interface UseUserProfileReturn {
@@ -146,6 +147,7 @@ export function useUserProfile(username: string): UseUserProfileReturn {
       if (isFollowing) {
         await UserService.unfollowUser(user.id);
         setIsFollowing(false);
+        toast.success('Unfollowed', `You have unfollowed ${user.username}`);
         // Update follower count
         if (stats) {
           setStats({
@@ -156,6 +158,7 @@ export function useUserProfile(username: string): UseUserProfileReturn {
       } else {
         await UserService.followUser(user.id);
         setIsFollowing(true);
+        toast.success('Following', `You are now following ${user.username}`);
         // Update follower count
         if (stats) {
           setStats({
@@ -166,7 +169,9 @@ export function useUserProfile(username: string): UseUserProfileReturn {
       }
     } catch (err) {
       console.error('Failed to toggle follow:', err);
-      setFollowError(err instanceof Error ? err.message : 'Failed to update follow status');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to update follow status';
+      setFollowError(errorMessage);
+      toast.error('Follow action failed', errorMessage);
     } finally {
       setIsFollowLoading(false);
     }

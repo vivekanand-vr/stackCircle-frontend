@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { UserService, type UserStats, type UpdateUserData } from '@/lib/api/services/user.service';
+import { toast } from '@/lib/utils/toast';
 
 export function useProfile() {
   const { user, isAuthenticated, isLoading: isAuthLoading, updateUser } = useAuth();
@@ -166,9 +167,11 @@ export function useProfile() {
       if (updateUser) {
         updateUser(updatedUser);
       }
+
+      toast.success('Image uploaded', 'Your profile image has been updated successfully');
     } catch (error) {
       console.error('Failed to upload profile image:', error);
-      alert('Failed to upload image. Please try again.');
+      toast.error('Upload failed', 'Failed to upload image. Please try again.');
     } finally {
       setIsUploadingImage(false);
     }
@@ -190,9 +193,11 @@ export function useProfile() {
       if (updateUser) {
         updateUser(updatedUser);
       }
+
+      toast.success('Image deleted', 'Your profile image has been removed successfully');
     } catch (error) {
       console.error('Failed to delete profile image:', error);
-      alert('Failed to delete image. Please try again.');
+      toast.error('Delete failed', 'Failed to delete image. Please try again.');
     } finally {
       setIsUploadingImage(false);
     }
@@ -236,11 +241,12 @@ export function useProfile() {
         updateUser(updatedUser);
       }
 
+      toast.success('Profile updated', 'Your profile has been updated successfully');
       // Close modal
       setIsEditModalOpen(false);
     } catch (error) {
       console.error('Failed to update profile:', error);
-      alert('Failed to update profile. Please try again.');
+      toast.error('Update failed', 'Failed to update profile. Please try again.');
     } finally {
       setIsSaving(false);
     }

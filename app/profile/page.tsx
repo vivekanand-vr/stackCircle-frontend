@@ -15,6 +15,7 @@ import ProfileEditModal from '@/components/profile/ProfileEdit';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import AccountSettingsSkeleton from '@/components/shimmer/AccountSettingsSkeleton';
 import { useProfile } from '@/hooks/useProfile';
+import { toast } from '@/lib/utils/toast';
 
 const accountSettingsData: SettingOption[] = [
   {

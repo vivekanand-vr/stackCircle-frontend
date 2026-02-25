@@ -52,6 +52,7 @@ export const RATE_LIMIT = {
 export const PAGINATION = {
   DEFAULT_PAGE: 1,
   DEFAULT_LIMIT: 20,
+  LIMIT_OPTIONS: [10, 20, 50, 100],
   MAX_LIMIT: 100,
 } as const;
 

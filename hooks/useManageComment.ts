@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { CommentService } from '@/lib/api/services/comment.service';
 import { useAuth } from '@/lib/context/AuthContext';
+import { toast } from '@/lib/utils/toast';
 
 export function useManageComment(commentId: string) {
   const { user } = useAuth();
@@ -33,6 +34,7 @@ export function useManageComment(commentId: string) {
       }
     } catch (error) {
       console.error('Failed to vote on comment:', error);
+      toast.error('Vote failed', 'Unable to register your vote. Please try again.');
     }
   };
 
@@ -43,9 +45,11 @@ export function useManageComment(commentId: string) {
     setIsDeleting(true);
     try {
       await CommentService.deleteComment(commentId);
+      toast.success('Comment deleted', 'Your comment has been removed');
       return true;
     } catch (error) {
       console.error('Failed to delete comment:', error);
+      toast.error('Delete failed', 'Failed to delete comment. Please try again.');
       throw error;
     } finally {
       setIsDeleting(false);
@@ -65,9 +69,11 @@ export function useManageComment(commentId: string) {
         authorId: user.id,
       });
       setEditContent('');
+      toast.success('Comment updated', 'Your comment has been updated');
       return true;
     } catch (error) {
       console.error('Failed to edit comment:', error);
+      toast.error('Update failed', 'Failed to update comment. Please try again.');
       throw error;
     } finally {
       setIsEditing(false);
@@ -81,9 +87,11 @@ export function useManageComment(commentId: string) {
     try {
       // TODO: Implement report API when available
       console.log('Report comment:', commentId, reason);
+      toast.info('Report submitted', 'Thank you for reporting. We will review this comment.');
       return true;
     } catch (error) {
       console.error('Failed to report comment:', error);
+      toast.error('Report failed', 'Failed to submit report. Please try again.');
       throw error;
     }
   };

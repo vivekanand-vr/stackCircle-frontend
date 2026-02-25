@@ -2,6 +2,7 @@ import { useState, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { registerSchema } from '@/lib/utils/schemas';
 import { useAuth } from '@/lib/context/AuthContext';
+import { toast } from '@/lib/utils/toast';
 
 interface RegisterFormData {
   fullName: string;
@@ -93,11 +94,14 @@ export function useRegister() {
         firstName,
         lastName,
       });
+      toast.success('Account created!', 'Welcome to StackCircle');
       // Redirect will be handled by the page component based on isAuthenticated
     } catch (error: any) {
+      const errorMessage = error.message || 'Registration failed. Please try again.';
       setErrors({
-        general: error.message || 'Registration failed. Please try again.',
+        general: errorMessage,
       });
+      toast.error('Registration failed', errorMessage);
     }
   };
 

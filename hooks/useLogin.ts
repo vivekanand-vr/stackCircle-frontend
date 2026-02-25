@@ -2,6 +2,7 @@ import { useState, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginSchema } from '@/lib/utils/schemas';
 import { useAuth } from '@/lib/context/AuthContext';
+import { toast } from '@/lib/utils/toast';
 
 interface LoginFormData {
   identifier: string;
@@ -71,11 +72,14 @@ export function useLogin() {
         password: formData.password,
         rememberMe: formData.rememberMe,
       });
+      toast.success('Welcome back!', 'You have successfully logged in');
       // Redirect will be handled by the page component based on isAuthenticated
     } catch (error: any) {
+      const errorMessage = error.message || 'Failed to sign in. Please check your credentials.';
       setErrors({
-        general: error.message || 'Failed to sign in. Please check your credentials.',
+        general: errorMessage,
       });
+      toast.error('Login failed', errorMessage);
     }
   };
 

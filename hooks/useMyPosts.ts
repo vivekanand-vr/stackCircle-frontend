@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import { PostService } from '@/lib/api/services/post.service';
 import { PAGINATION } from '@/config/env';
+import { toast } from '@/lib/utils/toast';
 import type { PostListItem } from '@/lib/types/post.types';
 
 interface PostCardData {
@@ -95,8 +96,10 @@ export function useMyPosts() {
       // Remove the post from the list
       setPosts((prev) => prev.filter((post) => post.id !== postId));
       setTotal((prev) => prev - 1);
+      toast.success('Post deleted', 'Your post has been deleted successfully');
     } catch (error: any) {
       console.error('Failed to delete post:', error);
+      toast.error('Delete failed', error.message || 'Failed to delete post. Please try again.');
       throw error;
     }
   };
