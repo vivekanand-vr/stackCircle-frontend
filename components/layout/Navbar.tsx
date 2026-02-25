@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Users } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
 
@@ -75,6 +75,14 @@ export default function Navbar() {
 
           {/* Right Side Actions */}
           <div className="flex items-center gap-3">
+            <Button
+              onClick={() => router.push('/users')}
+              variant="ghost"
+              size="icon"
+              aria-label="All Users"
+            >
+              <Users className="h-5 w-5" />
+            </Button>
             {/* Theme Toggle */}
             <Button
               onClick={() => setTheme(currentTheme === 'dark' ? 'light' : 'dark')}

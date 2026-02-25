@@ -67,9 +67,9 @@ apiClient.interceptors.response.use(
       });
     }
 
-    // Handle 401 Unauthorized - Token expired or invalid
-    if (error.response?.status === 401 || error.response?.status === 403) {
-      console.warn('⚠️ Unauthorized or Forbidden - clearing auth data');
+    // Handle 403 Forbidden - Clear auth and redirect to login
+    if (error.response?.status === 403) {
+      console.warn('⚠️ Forbidden - clearing auth data');
       clearAuthData();
 
       // Redirect to login page
@@ -92,11 +92,15 @@ apiClient.interceptors.response.use(
       case 400:
         console.warn('Bad Request:', errorMessage);
         break;
-      case 403:
-        console.warn('Forbidden:', errorMessage);
+      case 401:
+        console.warn('Unauthorized:', errorMessage);
         break;
       case 404:
         console.warn('Not Found:', errorMessage);
+        break;
+      case 429:
+        console.warn('Rate Limited:', errorMessage);
+        errorData.message = 'Too many requests. Please try again later.';
         break;
       case 500:
         console.error('Server Error:', errorMessage);
