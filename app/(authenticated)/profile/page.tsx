@@ -1,6 +1,7 @@
 /**
  * My Profile Page
  * Shows current user details and theme selector
+ * Protected route - requires authentication
  */
 
 'use client';
@@ -42,8 +43,6 @@ export default function ProfilePage() {
   const {
     // Auth state
     user,
-    isAuthenticated,
-    isAuthLoading,
 
     // Stats state
     stats,
@@ -73,8 +72,8 @@ export default function ProfilePage() {
     handleSaveProfile,
   } = useProfile();
 
-  // Show loading state while auth is initializing
-  if (isAuthLoading) {
+  // Show loading state while profile data is loading
+  if (!user) {
     return (
       <div className="min-h-screen bg-base-200">
         <Navbar />
@@ -94,11 +93,6 @@ export default function ProfilePage() {
         </div>
       </div>
     );
-  }
-
-  // Don't render if not authenticated (will redirect)
-  if (!isAuthenticated || !user) {
-    return null;
   }
 
   return (

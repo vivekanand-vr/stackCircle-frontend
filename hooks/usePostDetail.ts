@@ -71,7 +71,7 @@ export const usePostDetail = (postId: string) => {
     } catch (error: any) {
       console.error('Failed to fetch post:', error);
       alert(error.message || 'Failed to load post');
-      router.push('/');
+      router.push('/feed');
     } finally {
       setIsLoading(false);
     }

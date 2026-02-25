@@ -85,7 +85,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
         // Check if user is the author
         if (user && post.authorId !== user.id) {
           toast.error('Unauthorized', 'You are not authorized to edit this post');
-          router.push('/');
+          router.push('/feed');
           return;
         }
 
@@ -98,7 +98,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
       } catch (error: any) {
         console.error('Failed to load post:', error);
         toast.error('Failed to load post', error.message || 'Unable to load post data');
-        router.push('/');
+        router.push('/feed');
       } finally {
         setIsLoading(false);
       }
@@ -270,8 +270,8 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
           });
 
           toast.success('Post created', 'Your post has been created successfully');
-          // Redirect to the home page
-          router.push('/');
+          // Redirect to the feed page
+          router.push('/feed');
         }
       } catch (error: any) {
         console.error('Error saving post:', error);

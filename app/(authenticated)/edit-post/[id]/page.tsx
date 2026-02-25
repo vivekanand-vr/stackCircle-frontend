@@ -1,40 +1,42 @@
 /**
- * Create Post Page
- * Full-featured markdown editor with live preview and image upload
+ * Edit Post Page
+ * Full-featured markdown editor with live preview for editing existing posts
+ * Protected route - requires authentication
  */
 
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
-import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 import { useManagePost } from '@/hooks/useManagePost';
 import { getImageAcceptTypes } from '@/lib/utils/helpers';
 import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
-import { Send } from 'lucide-react';
+import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
   ssr: false,
 });
 
-export default function CreatePostPage() {
+export default function EditPostPage() {
+  const params = useParams();
   const router = useRouter();
+  const postId = params.id as string;
+
   const {
     formData,
     tagInput,
     errors,
     isSubmitting,
     isUploading,
-    isAuthLoading,
-    isAuthenticated,
+    isLoading,
     setTagInput,
     updateFormField,
     handleAddTag,
@@ -42,17 +44,9 @@ export default function CreatePostPage() {
     handlePaste,
     handleImageSelect,
     handleSubmit,
-  } = useManagePost();
+  } = useManagePost({ postId });
 
-  // Redirect if not authenticated (but only after auth is initialized)
-  useEffect(() => {
-    if (!isAuthLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthLoading, isAuthenticated, router]);
-
-  // Show skeleton while auth is loading
-  if (isAuthLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-base-200">
         <Navbar />
@@ -70,9 +64,9 @@ export default function CreatePostPage() {
         {/* Header - Title and Actions */}
         <div className="mb-6">
           <PageHeader
-            title="Create Post"
-            subtitle="Share your ideas, questions, or discussions with the community"
-            backTitle="Back to feed"
+            title="Edit Post"
+            subtitle="Update your post content and settings"
+            backTitle="Back to post"
           >
             <Button type="button" variant="ghost" onClick={() => router.back()}>
               Cancel
@@ -84,8 +78,15 @@ export default function CreatePostPage() {
               loading={isSubmitting}
               className="gap-2"
             >
-              <Send className="w-4 h-4" />
-              Post
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+              Update
             </Button>
           </PageHeader>
         </div>

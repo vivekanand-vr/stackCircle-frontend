@@ -1,6 +1,7 @@
 /**
  * My Posts Page - Shows all posts created by the logged in user
  * Displays posts with pagination and post management options
+ * Protected route - requires authentication
  */
 
 'use client';
@@ -21,7 +22,7 @@ import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 
 export default function MyPostsPage() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuth();
+  const { user } = useAuth();
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [deletePostId, setDeletePostId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -37,12 +38,6 @@ export default function MyPostsPage() {
     handleDeletePost,
     refreshPosts,
   } = useMyPosts();
-
-  // Redirect if not authenticated
-  if (!isAuthenticated) {
-    router.push('/login');
-    return null;
-  }
 
   const handleEditPost = (postId: string) => {
     router.push(`/edit-post/${postId}`);

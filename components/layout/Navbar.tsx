@@ -58,7 +58,7 @@ export default function Navbar() {
           {/* Logo/Brand */}
           <div className="flex items-center gap-4">
             <button
-              onClick={() => router.push('/')}
+              onClick={() => router.push(isAuthenticated ? '/feed' : '/')}
               className="text-2xl font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-2"
             >
               <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">

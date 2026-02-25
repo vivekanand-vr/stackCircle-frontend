@@ -1,122 +1,36 @@
 /**
- * Home Page - Main Discussion Feed
- * Displays posts with filtering and sorting options
+ * Landing Page
+ * Redirects users to appropriate page based on authentication status
+ * - Authenticated users -> /feed
+ * - Unauthenticated users -> /login
  */
 
 'use client';
 
-import { useAuth } from '@/lib/context/AuthContext';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/Button';
-import { ChevronDown, Plus, FileText } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
-import TopPosts from '@/components/TopPosts';
-import PostCard from '@/components/posts/PostCard';
-import PageHeader from '@/components/PageHeader';
-import SortFilter from '@/components/home/SortFilter';
-import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
-import Empty from '@/components/Empty';
-import { useHomeFeed } from '@/hooks';
+import { useAuth } from '@/lib/context/AuthContext';
 
-export default function HomePage() {
+export default function LandingPage() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
-  const {
-    posts,
-    isLoading,
-    sortBy,
-    currentPage,
-    totalPages,
-    hasMore,
-    topLikedPosts,
-    isLoadingTopPosts,
-    searchTerm,
-    handleLoadMore,
-    handleSortChange,
-    handleSearchChange,
-  } = useHomeFeed();
+  const { isAuthenticated, isLoading } = useAuth();
 
+  useEffect(() => {
+    if (!isLoading) {
+      if (isAuthenticated) {
+        router.replace('/feed');
+      } else {
+        router.replace('/login');
+      }
+    }
+  }, [isAuthenticated, isLoading, router]);
+
+  // Loading state
   return (
-    <div className="min-h-screen bg-base-200">
-      {/* Navbar */}
-      <Navbar />
-
-      {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Content - Posts Feed */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Header with Create Button */}
-            <PageHeader title="Discussion Feed" subtitle="Explore ideas and join conversations">
-              {isAuthenticated && (
-                <Button
-                  onClick={() => router.push('/create-post')}
-                  variant="primary"
-                  className="gap-2"
-                >
-                  <Plus className="w-5 h-5" />
-                  <span className="hidden sm:inline">Create Post</span>
-                  <span className="sm:hidden">New</span>
-                </Button>
-              )}
-            </PageHeader>
-
-            {/* Filter Card */}
-            <SortFilter
-              currentSort={sortBy}
-              searchTerm={searchTerm}
-              onSortChange={handleSortChange}
-              onSearchChange={handleSearchChange}
-            />
-
-            {/* Posts List */}
-            {isLoading && posts.length === 0 ? (
-              <PostsListSkeleton />
-            ) : posts.length === 0 ? (
-              <Empty
-                icon={FileText}
-                title="No posts found"
-                subtitle="Be the first to create a post!"
-              />
-            ) : (
-              <>
-                {/* Posts List */}
-                <div className="space-y-4">
-                  {posts.map((post) => (
-                    <PostCard key={post.id} {...post} />
-                  ))}
-                </div>
-
-                {/* Pagination Info & Load More */}
-                <div className="flex flex-col items-center gap-4 pt-4">
-                  {totalPages > 0 && (
-                    <p className="text-base-content/60 text-sm">
-                      Page {currentPage} of {totalPages}
-                    </p>
-                  )}
-
-                  {hasMore && (
-                    <Button
-                      onClick={handleLoadMore}
-                      disabled={isLoading}
-                      variant="outline"
-                      className="w-full sm:w-auto gap-2"
-                      loading={isLoading}
-                    >
-                      <ChevronDown className="w-5 h-5" />
-                      Load More Posts
-                    </Button>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Right Sidebar - Explore (Hidden on mobile) */}
-          <div className="hidden lg:block lg:col-span-4">
-            <TopPosts posts={topLikedPosts} isLoading={isLoadingTopPosts} />
-          </div>
-        </div>
+    <div className="min-h-screen flex items-center justify-center bg-base-200">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+        <p className="text-base-content/60">Loading...</p>
       </div>
     </div>
   );

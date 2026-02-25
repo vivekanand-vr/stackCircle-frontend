@@ -28,10 +28,10 @@ export default function RegisterPage() {
     handleSubmit,
   } = useRegister();
 
-  // Redirect to home if already authenticated
+  // Redirect to feed if already authenticated
   React.useEffect(() => {
     if (isAuthenticated) {
-      router.push('/');
+      router.push('/feed');
     }
   }, [isAuthenticated, router]);
 
