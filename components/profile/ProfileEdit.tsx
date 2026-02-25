@@ -22,7 +22,7 @@ import {
   Loader2,
   Edit,
 } from 'lucide-react';
-import { getImageUrl, getInitials } from '@/lib/utils/helpers';
+import { getImageUrl, getInitials, getImageAcceptTypes } from '@/lib/utils/helpers';
 import { type UpdateUserData } from '@/lib/api/services/user.service';
 
 interface ProfileEditProps {
@@ -81,16 +81,16 @@ export default function ProfileEditModal({
         </div>
 
         {/* Modal Body */}
-        <form onSubmit={onSave} className="px-6 ">
+        <form onSubmit={onSave} className="px-4 pb-4">
           {/* Unified Card Container */}
-          <div className="card bg-base-100 border border-base-300 p-6 space-y-6 rounded-2xl">
+          <div className="card bg-base-100 border border-base-300 px-4 py-5 space-y-6 rounded-2xl">
             {/* Profile Image Section */}
             <div>
               <h3 className="text-lg font-semibold text-base-content mb-4 flex items-center gap-2">
                 <Camera className="w-5 h-5 text-primary" />
                 Profile Image
               </h3>
-              <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="flex flex-col items-center gap-4">
                 <div className="avatar">
                   <div className="w-24 h-24 rounded-full border-3 border-img">
                     {getImageUrl(imagePreview) ? (
@@ -106,24 +106,25 @@ export default function ProfileEditModal({
                     )}
                   </div>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <label className="inline-flex">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      iconLeft={<Upload className="w-4 h-4" />}
-                      disabled={isUploadingImage}
-                    >
-                      Upload New Image
-                    </Button>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={onImageUpload}
-                      className="hidden"
-                      disabled={isUploadingImage}
-                    />
-                  </label>
+                <div className="flex flex-row flex-wrap justify-center gap-2">
+                  <input
+                    type="file"
+                    id="profileImageUpload"
+                    accept={getImageAcceptTypes()}
+                    onChange={onImageUpload}
+                    className="hidden"
+                    disabled={isUploadingImage}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    iconLeft={<Upload className="w-4 h-4" />}
+                    disabled={isUploadingImage}
+                    onClick={() => document.getElementById('profileImageUpload')?.click()}
+                  >
+                    Upload New
+                  </Button>
                   {imagePreview && (
                     <Button
                       type="button"
@@ -131,6 +132,7 @@ export default function ProfileEditModal({
                       disabled={isUploadingImage}
                       variant="danger"
                       size="sm"
+                      className="border border-error"
                       iconLeft={<Trash2 className="w-4 h-4" />}
                     >
                       Delete Image
@@ -323,23 +325,21 @@ export default function ProfileEditModal({
                 />
               </div>
             </div>
-          </div>
-
-          {/* Form Actions */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-6">
-            <Button
-              type="submit"
-              disabled={isSaving}
-              variant="primary"
-              fullWidth
-              loading={isSaving}
-              iconLeft={!isSaving ? <Save className="w-5 h-5" /> : undefined}
-            >
-              {isSaving ? 'Saving...' : 'Save Changes'}
-            </Button>
-            <Button type="button" onClick={onClose} disabled={isSaving} variant="outline" fullWidth>
-              Cancel
-            </Button>
+            {/* Form Actions */}
+            <div className="flex flex-col sm:flex-row gap-3 justify-end">
+              <Button
+                type="submit"
+                disabled={isSaving}
+                variant="primary"
+                loading={isSaving}
+                iconLeft={!isSaving ? <Save className="w-5 h-5" /> : undefined}
+              >
+                {isSaving ? 'Saving...' : 'Save Changes'}
+              </Button>
+              <Button type="button" onClick={onClose} disabled={isSaving} variant="outline">
+                Cancel
+              </Button>
+            </div>
           </div>
         </form>
       </div>

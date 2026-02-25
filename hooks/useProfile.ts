@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { UserService, type UserStats, type UpdateUserData } from '@/lib/api/services/user.service';
 import { toast } from '@/lib/utils/toast';
+import { UPLOAD_CONFIG } from '@/config/env';
 
 export function useProfile() {
   const { user, isAuthenticated, isLoading: isAuthLoading, updateUser } = useAuth();
@@ -157,6 +158,28 @@ export function useProfile() {
     if (!file || !user?.id) return;
 
     try {
+      // Validate file type
+      if (!(UPLOAD_CONFIG.ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+        const allowedTypes = UPLOAD_CONFIG.ALLOWED_IMAGE_TYPES.map(
+          (type) => type.split('/')[1]
+        ).join(', ');
+
+        toast.error(
+          'Invalid file type',
+          `Please upload one of the following formats: ${allowedTypes}`
+        );
+        return;
+      }
+
+      // Validate file size
+      if (file.size > UPLOAD_CONFIG.MAX_IMAGE_SIZE) {
+        const maxSizeMB = UPLOAD_CONFIG.MAX_IMAGE_SIZE / (1024 * 1024);
+        const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        const message = `Maximum file size is ${maxSizeMB}MB. Your file is ${fileSizeMB}MB`;
+        toast.error('File too large', message);
+        return;
+      }
+
       setIsUploadingImage(true);
 
       // Upload file directly to profile-image endpoint
@@ -174,6 +197,8 @@ export function useProfile() {
       toast.error('Upload failed', 'Failed to upload image. Please try again.');
     } finally {
       setIsUploadingImage(false);
+      // Reset input
+      e.target.value = '';
     }
   };
 

@@ -7,6 +7,7 @@ import apiClient from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { getImageUrl, createImageMarkdown } from '@/lib/utils/helpers';
 import { toast } from '@/lib/utils/toast';
+import { VALIDATION, UPLOAD_CONFIG } from '@/config/env';
 import type { PostType } from '@/lib/types/post.types';
 
 interface ManagePostFormData {
@@ -17,8 +18,26 @@ interface ManagePostFormData {
 }
 
 const postSchema = z.object({
-  title: z.string().min(10, 'Title must be at least 10 characters').max(200),
-  content: z.string().min(20, 'Content must be at least 20 characters'),
+  title: z
+    .string()
+    .min(
+      VALIDATION.POST.TITLE.MIN_LENGTH,
+      `Title must be at least ${VALIDATION.POST.TITLE.MIN_LENGTH} characters`
+    )
+    .max(
+      VALIDATION.POST.TITLE.MAX_LENGTH,
+      `Title must be at most ${VALIDATION.POST.TITLE.MAX_LENGTH} characters`
+    ),
+  content: z
+    .string()
+    .min(
+      VALIDATION.POST.CONTENT.MIN_LENGTH,
+      `Content must be at least ${VALIDATION.POST.CONTENT.MIN_LENGTH} characters`
+    )
+    .max(
+      VALIDATION.POST.CONTENT.MAX_LENGTH,
+      `Content must be at most ${VALIDATION.POST.CONTENT.MAX_LENGTH} characters`
+    ),
   type: z.enum([
     'QUESTION',
     'PROBLEM',
@@ -28,7 +47,9 @@ const postSchema = z.object({
     'SHOWCASE',
     'ANNOUNCEMENT',
   ]),
-  tags: z.array(z.string()).max(5, 'Maximum 5 tags allowed'),
+  tags: z
+    .array(z.string())
+    .max(VALIDATION.POST.TAGS.MAX_COUNT, `Maximum ${VALIDATION.POST.TAGS.MAX_COUNT} tags allowed`),
 });
 
 interface UseManagePostOptions {
@@ -90,7 +111,11 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
 
   // Tag management
   const handleAddTag = useCallback(() => {
-    if (tagInput.trim() && formData.tags.length < 5 && !formData.tags.includes(tagInput.trim())) {
+    if (
+      tagInput.trim() &&
+      formData.tags.length < VALIDATION.POST.TAGS.MAX_COUNT &&
+      !formData.tags.includes(tagInput.trim())
+    ) {
       setFormData((prev) => ({ ...prev, tags: [...prev.tags, tagInput.trim()] }));
       setTagInput('');
     }
@@ -101,7 +126,29 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
   }, []);
 
   // Image upload handler
-  const handleImageUpload = useCallback(async (file: File): Promise<string> => {
+  const handleImageUpload = useCallback(async (file: File): Promise<string | null> => {
+    // Validate file type
+    if (!(UPLOAD_CONFIG.ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+      const allowedTypes = UPLOAD_CONFIG.ALLOWED_IMAGE_TYPES.map((type) => type.split('/')[1]).join(
+        ', '
+      );
+      toast.error(
+        'Invalid file type',
+        `Please upload one of the following formats: ${allowedTypes}`
+      );
+      return null;
+    }
+
+    // Validate file size
+    if (file.size > UPLOAD_CONFIG.MAX_IMAGE_SIZE) {
+      const maxSizeMB = UPLOAD_CONFIG.MAX_IMAGE_SIZE / (1024 * 1024);
+      const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+      const message = `Maximum file size is ${maxSizeMB}MB. Your file is ${fileSizeMB}MB`;
+      toast.error('File too large', message);
+      return null;
+    }
+
     setIsUploading(true);
     try {
       const formDataUpload = new FormData();
@@ -117,16 +164,18 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
         // Use the helper to construct full URL from relative path
         const fullUrl = getImageUrl(response.data.data.url);
         if (!fullUrl) {
-          throw new Error('Failed to generate image URL');
+          toast.error('Upload failed', 'Failed to generate image URL');
+          return null;
         }
+        toast.success('Image uploaded', 'Your image has been uploaded successfully');
         return fullUrl;
       }
-
-      throw new Error('Upload failed');
+      toast.error('Upload failed', 'Unable to upload image. Please try again.');
+      return null;
     } catch (error: any) {
       console.error('Image upload failed:', error);
-      toast.error('Upload failed', 'Failed to upload image. Please try again.');
-      throw error;
+      toast.error('Upload failed', error.message || 'Failed to upload image. Please try again.');
+      return null;
     } finally {
       setIsUploading(false);
     }
@@ -145,11 +194,13 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
           const file = item.getAsFile();
           if (file) {
             const url = await handleImageUpload(file);
-            const imageMarkdown = createImageMarkdown(url);
-            setFormData((prev) => ({
-              ...prev,
-              content: prev.content + imageMarkdown,
-            }));
+            if (url) {
+              const imageMarkdown = createImageMarkdown(url);
+              setFormData((prev) => ({
+                ...prev,
+                content: prev.content + imageMarkdown,
+              }));
+            }
           }
         }
       }
@@ -161,16 +212,19 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
   const handleImageSelect = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
-      if (file && file.type.startsWith('image/')) {
-        const url = await handleImageUpload(file);
+      if (!file) return;
+
+      const url = await handleImageUpload(file);
+      if (url) {
         const imageMarkdown = createImageMarkdown(url);
         setFormData((prev) => ({
           ...prev,
           content: prev.content + imageMarkdown,
         }));
-        // Reset the input
-        event.target.value = '';
       }
+
+      // Reset the input
+      event.target.value = '';
     },
     [handleImageUpload]
   );

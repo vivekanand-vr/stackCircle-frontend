@@ -1,4 +1,4 @@
-import { API_CONFIG } from '@/config/env';
+import { API_CONFIG, UPLOAD_CONFIG } from '@/config/env';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -74,4 +74,33 @@ const calculateScore = (likeCount: number, dislikeCount: number): number => {
   return likeCount - dislikeCount;
 };
 
-export { getImageUrl, getInitials, createImageMarkdown, createFullUrl, calculateScore };
+/**
+ * Get the accept attribute string for image file inputs based on allowed types.
+ * @returns Comma-separated string of allowed image MIME types.
+ */
+const getImageAcceptTypes = (): string => {
+  return UPLOAD_CONFIG.ALLOWED_IMAGE_TYPES.join(',');
+};
+
+/**
+ * Format file size in bytes to human-readable format.
+ * @param bytes File size in bytes
+ * @returns Formatted file size string (e.g., "5 MB")
+ */
+const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+};
+
+export {
+  getImageUrl,
+  getInitials,
+  createImageMarkdown,
+  createFullUrl,
+  calculateScore,
+  getImageAcceptTypes,
+  formatFileSize,
+};

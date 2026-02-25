@@ -6,6 +6,7 @@
  */
 
 import { z } from 'zod';
+import { VALIDATION } from '@/config/env';
 
 /**
  * Email validation schema
@@ -19,16 +20,22 @@ export const emailSchema = z
 
 /**
  * Username validation schema
- * - Must be 3-20 characters
+ * - Must be 3-30 characters
  * - Only alphanumeric characters, underscores, and hyphens
  * - Cannot start or end with underscore or hyphen
  */
 export const usernameSchema = z
   .string()
-  .min(3, 'Username must be at least 3 characters')
-  .max(20, 'Username must be at most 20 characters')
+  .min(
+    VALIDATION.USERNAME.MIN_LENGTH,
+    `Username must be at least ${VALIDATION.USERNAME.MIN_LENGTH} characters`
+  )
+  .max(
+    VALIDATION.USERNAME.MAX_LENGTH,
+    `Username must be at most ${VALIDATION.USERNAME.MAX_LENGTH} characters`
+  )
   .regex(
-    /^[a-zA-Z0-9]([a-zA-Z0-9_-]{1,18}[a-zA-Z0-9])?$/,
+    VALIDATION.USERNAME.PATTERN_STRICT,
     'Username must contain only letters, numbers, underscores, or hyphens, and cannot start or end with special characters'
   )
   .toLowerCase()
@@ -44,25 +51,34 @@ export const usernameSchema = z
  */
 export const passwordSchema = z
   .string()
-  .min(8, 'Password must be at least 8 characters')
-  .max(100, 'Password must be at most 100 characters')
+  .min(
+    VALIDATION.PASSWORD.MIN_LENGTH,
+    `Password must be at least ${VALIDATION.PASSWORD.MIN_LENGTH} characters`
+  )
+  .max(
+    VALIDATION.PASSWORD.MAX_LENGTH,
+    `Password must be at most ${VALIDATION.PASSWORD.MAX_LENGTH} characters`
+  )
   .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
   .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
   .regex(/[0-9]/, 'Password must contain at least one number')
-  .regex(
-    /[^A-Za-z0-9]/,
-    'Password must contain at least one special character'
-  );
+  .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character');
 
 /**
  * Full name validation schema
  */
 export const fullNameSchema = z
   .string()
-  .min(2, 'Full name must be at least 2 characters')
-  .max(50, 'Full name must be at most 50 characters')
+  .min(
+    VALIDATION.FULL_NAME.MIN_LENGTH,
+    `Full name must be at least ${VALIDATION.FULL_NAME.MIN_LENGTH} characters`
+  )
+  .max(
+    VALIDATION.FULL_NAME.MAX_LENGTH,
+    `Full name must be at most ${VALIDATION.FULL_NAME.MAX_LENGTH} characters`
+  )
   .regex(
-    /^[a-zA-Z\s'-]+$/,
+    VALIDATION.FULL_NAME.PATTERN,
     'Full name can only contain letters, spaces, hyphens, and apostrophes'
   )
   .trim();

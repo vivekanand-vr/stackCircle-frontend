@@ -5,11 +5,12 @@
  * Provides consistent toast notifications across the application
  */
 
+import { DURATIONS_CONFIG } from '@/config/env';
 import { toast as sonnerToast, type ExternalToast } from 'sonner';
 
 // Custom toast configuration
 const toastConfig: ExternalToast = {
-  duration: 4000,
+  duration: DURATIONS_CONFIG.TOAST,
   closeButton: true,
 };
 

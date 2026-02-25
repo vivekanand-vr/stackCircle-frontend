@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Search, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useUsersList, type UserListType } from '@/hooks/useUsersList';
-import { useDebounce } from '@/lib/hooks/useDebounce';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export default function UsersListPage() {
   const searchParams = useSearchParams();

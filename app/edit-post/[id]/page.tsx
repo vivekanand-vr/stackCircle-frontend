@@ -14,6 +14,7 @@ import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { useManagePost } from '@/hooks/useManagePost';
+import { getImageAcceptTypes } from '@/lib/utils/helpers';
 import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
 import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
@@ -174,7 +175,7 @@ export default function EditPostPage() {
               <input
                 type="file"
                 id="imageUpload"
-                accept="image/*"
+                accept={getImageAcceptTypes()}
                 onChange={handleImageSelect}
                 className="hidden"
               />

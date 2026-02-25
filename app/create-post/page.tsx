@@ -15,6 +15,7 @@ import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 import { useManagePost } from '@/hooks/useManagePost';
+import { getImageAcceptTypes } from '@/lib/utils/helpers';
 import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
 import { Send } from 'lucide-react';
@@ -165,7 +166,7 @@ export default function CreatePostPage() {
               <input
                 type="file"
                 id="imageUpload"
-                accept="image/*"
+                accept={getImageAcceptTypes()}
                 onChange={handleImageSelect}
                 className="hidden"
               />

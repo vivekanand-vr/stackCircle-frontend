@@ -6,7 +6,7 @@
 
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api',
+  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api',
   TIMEOUT: 30000, // 30 seconds
   VERSION: 'v1',
 } as const;
@@ -72,6 +72,7 @@ export const VALIDATION = {
     MIN_LENGTH: 3,
     MAX_LENGTH: 30,
     PATTERN: /^[a-zA-Z0-9_-]+$/,
+    PATTERN_STRICT: /^[a-zA-Z0-9]([a-zA-Z0-9_-]{1,28}[a-zA-Z0-9])?$/,
   },
   PASSWORD: {
     MIN_LENGTH: 8,
@@ -80,6 +81,11 @@ export const VALIDATION = {
   },
   EMAIL: {
     PATTERN: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  },
+  FULL_NAME: {
+    MIN_LENGTH: 2,
+    MAX_LENGTH: 50,
+    PATTERN: /^[a-zA-Z\s'\-]+$/,
   },
   POST: {
     TITLE: {
@@ -90,11 +96,22 @@ export const VALIDATION = {
       MIN_LENGTH: 50,
       MAX_LENGTH: 50000,
     },
+    TAGS: {
+      MAX_COUNT: 5,
+      MIN_LENGTH: 1,
+      MAX_LENGTH: 30,
+    },
   },
   COMMENT: {
     MIN_LENGTH: 1,
     MAX_LENGTH: 10000,
   },
+} as const;
+
+//
+export const DURATIONS_CONFIG = {
+  DEBOUNCE: 500, // 500ms
+  TOAST: 4000, // 4 seconds
 } as const;
 
 // Feature Flags
