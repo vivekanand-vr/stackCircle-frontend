@@ -94,7 +94,13 @@ export function useRegister() {
         firstName,
         lastName,
       });
-      toast.success('Account created!', 'Welcome to StackCircle');
+
+      // Show success message with user's name
+      const displayName = firstName || formData.username;
+      toast.success(
+        'Welcome to StackCircle! 🎉',
+        `Great to have you here, ${displayName}! Let's explore the community.`
+      );
       // Redirect will be handled by the page component based on isAuthenticated
     } catch (error: any) {
       const errorMessage = error.message || 'Registration failed. Please try again.';

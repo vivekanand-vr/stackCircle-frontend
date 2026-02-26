@@ -1,3 +1,4 @@
+import { TourStep } from '@/components/feed/GuidedTour';
 import { API_CONFIG, UPLOAD_CONFIG } from '@/config/env';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -94,6 +95,24 @@ const formatFileSize = (bytes: number): string => {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 };
+
+/**
+ * Filter tour steps based on screen size
+ * Removes steps for elements hidden on mobile
+ * @param steps Array of tour steps
+ * @param isMobile Boolean indicating if the device is mobile
+ * @returns Filtered array of tour steps
+ */
+export function getFilteredTourSteps(steps: TourStep[], isMobile: boolean): TourStep[] {
+  if (!isMobile) return steps;
+
+  // Filter out steps that target elements hidden on mobile
+  return steps.filter((step) => {
+    // Skip trending sidebar on mobile as it's hidden (lg:block)
+    if (step.target === 'trending-sidebar') return false;
+    return true;
+  });
+}
 
 export {
   getImageUrl,

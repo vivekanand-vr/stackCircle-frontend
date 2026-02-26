@@ -13,7 +13,6 @@ import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks';
 import { LoginForm } from '@/components/auth/LoginForm';
 import LoadingSpinner from '@/components/LoadingSpinner';
-
 export default function LoginPage() {
   const router = useRouter();
   const {

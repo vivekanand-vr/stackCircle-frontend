@@ -5,7 +5,7 @@
 import { User } from '@/lib/types/user.types';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { LogOut, Settings, User as UserIcon, FileText } from 'lucide-react';
+import { LogOut, Settings, User as UserIcon, FileText, HelpCircle } from 'lucide-react';
 
 interface ProfileDropdownProps {
   isOpen: boolean;
@@ -13,6 +13,7 @@ interface ProfileDropdownProps {
   onClose: () => void;
   onNavigate: (path: string) => void;
   onLogout: () => void | Promise<void>;
+  onRestartTour?: () => void;
 }
 
 export function ProfileDropdown({
@@ -21,6 +22,7 @@ export function ProfileDropdown({
   onClose,
   onNavigate,
   onLogout,
+  onRestartTour,
 }: ProfileDropdownProps) {
   if (!isOpen) return null;
 
@@ -91,6 +93,20 @@ export function ProfileDropdown({
         >
           Settings
         </Button>
+        {onRestartTour && (
+          <Button
+            variant="ghost"
+            size="md"
+            className="w-full justify-start px-4 py-2.5 text-sm text-primary hover:bg-primary/10"
+            iconLeft={<HelpCircle className="h-5 w-5" />}
+            onClick={() => {
+              onRestartTour();
+              onClose();
+            }}
+          >
+            Guide Tour
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="md"

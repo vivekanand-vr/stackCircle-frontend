@@ -15,7 +15,11 @@ import { Sun, Moon, Users } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
 
-export default function Navbar() {
+interface NavbarProps {
+  onRestartTour?: () => void;
+}
+
+export default function Navbar({ onRestartTour }: NavbarProps = {}) {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
   const { currentTheme, setTheme } = useTheme();
@@ -52,7 +56,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-base-100 border-b border-base-300 shadow-sm">
+    <nav className="sticky top-0 z-50 bg-base-100 border-b border-base-300 shadow-sm backdrop-blur-sm bg-opacity-95">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo/Brand */}
@@ -60,6 +64,7 @@ export default function Navbar() {
             <button
               onClick={() => router.push(isAuthenticated ? '/feed' : '/')}
               className="text-2xl font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-2"
+              aria-label="StackCircle Home"
             >
               <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -74,15 +79,20 @@ export default function Navbar() {
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex items-center gap-3">
-            <Button
-              onClick={() => router.push('/users')}
-              variant="ghost"
-              size="icon"
-              aria-label="All Users"
-            >
-              <Users className="h-5 w-5" />
-            </Button>
+          <div className="flex items-center gap-2">
+            {/* Users List Button - Only show when authenticated */}
+            {isAuthenticated && (
+              <Button
+                onClick={() => router.push('/users')}
+                variant="ghost"
+                size="icon"
+                aria-label="Browse all users"
+                title="All Users"
+                data-tour="users-button"
+              >
+                <Users className="h-5 w-5" />
+              </Button>
+            )}
             {/* Theme Toggle */}
             <Button
               onClick={() => setTheme(currentTheme === 'dark' ? 'light' : 'dark')}
@@ -90,18 +100,20 @@ export default function Navbar() {
               size="icon"
               aria-label="Toggle theme"
               title={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
+              data-tour="theme-toggle"
             >
               {currentTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
 
             {/* Profile Dropdown */}
             {isAuthenticated && user ? (
-              <div className="relative" ref={dropdownRef}>
+              <div className="relative" ref={dropdownRef} data-tour="profile-dropdown">
                 <button
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors border border-img"
                   aria-haspopup="menu"
                   aria-expanded={isDropdownOpen}
+                  aria-label="User profile menu"
                 >
                   {getImageUrl(user.profileImage) ? (
                     <img
@@ -122,6 +134,7 @@ export default function Navbar() {
                   onClose={() => setIsDropdownOpen(false)}
                   onNavigate={handleNavigate}
                   onLogout={handleLogout}
+                  onRestartTour={onRestartTour}
                 />
               </div>
             ) : (

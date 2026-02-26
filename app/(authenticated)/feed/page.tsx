@@ -7,16 +7,20 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ChevronDown, Plus, FileText } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
 import PageHeader from '@/components/layout/PageHeader';
-import SortFilter from '@/components/home/SortFilter';
+import SortFilter from '@/components/feed/SortFilter';
 import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
 import Empty from '@/components/Empty';
-import { useHomeFeed } from '@/hooks';
+import { GuidedTour } from '@/components/feed/GuidedTour';
+import { useHomeFeed, useTour } from '@/hooks';
+import { getFilteredTourSteps } from '@/lib/utils/helpers';
+import { feedTourSteps } from '@/lib/constants/tour';
 
 export default function FeedPage() {
   const router = useRouter();
@@ -35,10 +39,27 @@ export default function FeedPage() {
     handleSearchChange,
   } = useHomeFeed();
 
+  const { isTourActive, hasCompletedTour, startTour, completeTour, skipTour, resetTour, isMobile } =
+    useTour();
+
+  // Filter tour steps based on screen size
+  const activeTourSteps = getFilteredTourSteps(feedTourSteps, isMobile);
+
+  // Auto-start tour for new users after page loads
+  useEffect(() => {
+    if (!hasCompletedTour && !isLoading && posts.length > 0) {
+      // Small delay to ensure all elements are rendered
+      const timer = setTimeout(() => {
+        startTour();
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [hasCompletedTour, isLoading, posts.length, startTour]);
+
   return (
     <div className="min-h-screen bg-base-200">
       {/* Navbar */}
-      <Navbar />
+      <Navbar onRestartTour={resetTour} />
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -46,25 +67,31 @@ export default function FeedPage() {
           {/* Left Content - Posts Feed */}
           <div className="lg:col-span-8 space-y-6">
             {/* Header with Create Button */}
-            <PageHeader title="Discussion Feed" subtitle="Explore ideas and join conversations">
-              <Button
-                onClick={() => router.push('/create-post')}
-                variant="primary"
-                className="gap-2"
-              >
-                <Plus className="w-5 h-5" />
-                <span className="hidden sm:inline">Create Post</span>
-                <span className="sm:hidden">New</span>
-              </Button>
-            </PageHeader>
+            <div data-tour="page-header" className={isTourActive ? 'p-2' : 'p-0'}>
+              <PageHeader title="Discussion Feed" subtitle="Explore ideas and join conversations">
+                <Button
+                  onClick={() => router.push('/create-post')}
+                  variant="primary"
+                  className="gap-2 shadow-lg hover:shadow-xl transition-shadow"
+                  aria-label="Create new post"
+                  data-tour="create-post-button"
+                >
+                  <Plus className="w-5 h-5" />
+                  <span className="hidden sm:inline">Create Post</span>
+                  <span className="sm:hidden">New</span>
+                </Button>
+              </PageHeader>
+            </div>
 
             {/* Filter Card */}
-            <SortFilter
-              currentSort={sortBy}
-              searchTerm={searchTerm}
-              onSortChange={handleSortChange}
-              onSearchChange={handleSearchChange}
-            />
+            <div data-tour="search-filter">
+              <SortFilter
+                currentSort={sortBy}
+                searchTerm={searchTerm}
+                onSortChange={handleSortChange}
+                onSearchChange={handleSearchChange}
+              />
+            </div>
 
             {/* Posts List */}
             {isLoading && posts.length === 0 ? (
@@ -72,13 +99,20 @@ export default function FeedPage() {
             ) : posts.length === 0 ? (
               <Empty
                 icon={FileText}
-                title="No posts found"
-                subtitle="Be the first to create a post!"
+                title={searchTerm ? 'No posts match your search' : 'No posts found'}
+                subtitle={
+                  searchTerm ? 'Try adjusting your search terms' : 'Be the first to create a post!'
+                }
               />
             ) : (
               <>
                 {/* Posts List */}
-                <div className="space-y-4">
+                <div
+                  className="space-y-4"
+                  data-tour="posts-feed"
+                  role="feed"
+                  aria-label="Discussion feed"
+                >
                   {posts.map((post) => (
                     <PostCard key={post.id} {...post} />
                   ))}
@@ -88,7 +122,7 @@ export default function FeedPage() {
                 <div className="flex flex-col items-center gap-4 pt-4">
                   {totalPages > 0 && (
                     <p className="text-base-content/60 text-sm">
-                      Page {currentPage} of {totalPages}
+                      Showing page {currentPage} of {totalPages}
                     </p>
                   )}
 
@@ -100,9 +134,13 @@ export default function FeedPage() {
                       className="w-full sm:w-auto gap-2"
                       loading={isLoading}
                     >
-                      <ChevronDown className="w-5 h-5" />
-                      Load More Posts
+                      {!isLoading && <ChevronDown className="w-5 h-5" />}
+                      {isLoading ? 'Loading...' : 'Load More Posts'}
                     </Button>
+                  )}
+
+                  {!hasMore && posts.length > 0 && (
+                    <p className="text-base-content/50 text-sm py-4">You've reached the end</p>
                   )}
                 </div>
               </>
@@ -110,11 +148,19 @@ export default function FeedPage() {
           </div>
 
           {/* Right Sidebar - Explore (Hidden on mobile) */}
-          <div className="hidden lg:block lg:col-span-4">
+          <div className="hidden lg:block lg:col-span-4" data-tour="trending-sidebar">
             <TopPosts posts={topLikedPosts} isLoading={isLoadingTopPosts} />
           </div>
         </div>
       </div>
+
+      {/* Guided Tour */}
+      <GuidedTour
+        steps={activeTourSteps}
+        isActive={isTourActive}
+        onComplete={completeTour}
+        onSkip={skipTour}
+      />
     </div>
   );
 }

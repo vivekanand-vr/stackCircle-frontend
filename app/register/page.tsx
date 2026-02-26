@@ -38,7 +38,11 @@ export default function RegisterPage() {
 
   // Don't render register form if already authenticated
   if (isAuthenticated) {
-    return <LoadingSpinner message="Redirecting..." />;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-base-200">
+        <LoadingSpinner message="Taking you to your feed..." />
+      </div>
+    );
   }
 
   return (
