@@ -111,14 +111,25 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
 
   // Tag management
   const handleAddTag = useCallback(() => {
-    if (
-      tagInput.trim() &&
-      formData.tags.length < VALIDATION.POST.TAGS.MAX_COUNT &&
-      !formData.tags.includes(tagInput.trim())
-    ) {
-      setFormData((prev) => ({ ...prev, tags: [...prev.tags, tagInput.trim()] }));
-      setTagInput('');
+    if (!tagInput.trim()) return;
+
+    // Check if max tags reached
+    if (formData.tags.length >= VALIDATION.POST.TAGS.MAX_COUNT) {
+      toast.error(
+        'Maximum tags reached',
+        `You can only add up to ${VALIDATION.POST.TAGS.MAX_COUNT} tags`
+      );
+      return;
     }
+
+    // Check if tag already exists
+    if (formData.tags.includes(tagInput.trim())) {
+      toast.warning('Duplicate tag', 'This tag has already been added');
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, tags: [...prev.tags, tagInput.trim()] }));
+    setTagInput('');
   }, [tagInput, formData.tags]);
 
   const handleRemoveTag = useCallback((tag: string) => {
@@ -318,6 +329,7 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
     isLoading,
     isAuthLoading,
     isAuthenticated,
+    isMaxTagsReached: formData.tags.length >= VALIDATION.POST.TAGS.MAX_COUNT,
 
     // Setters
     setTagInput,

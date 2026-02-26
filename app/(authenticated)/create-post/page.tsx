@@ -13,11 +13,14 @@ import remarkGfm from 'remark-gfm';
 import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { useManagePost } from '@/hooks/useManagePost';
 import { getImageAcceptTypes } from '@/lib/utils/helpers';
 import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
-import { Send } from 'lucide-react';
+import { ImageIcon, Send } from 'lucide-react';
+import { POST_TYPE_OPTIONS } from '@/lib/constants';
+import Chip from '@/components/ui/Chip';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -32,6 +35,7 @@ export default function CreatePostPage() {
     errors,
     isSubmitting,
     isUploading,
+    isMaxTagsReached,
     setTagInput,
     updateFormField,
     handleAddTag,
@@ -87,35 +91,13 @@ export default function CreatePostPage() {
 
             {/* Toolbar Section - Type, Tags, Upload in one row */}
             <div className="px-6 py-3 border-b border-base-300 flex items-center gap-3">
-              {/* Type Dropdown with Custom Chevron */}
-              <div className="relative">
-                <select
-                  value={formData.type}
-                  onChange={(e) => updateFormField('type', e.target.value as PostType)}
-                  className="appearance-none px-4 py-2 pr-10 bg-base-200/50 text-base-content text-sm rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all cursor-pointer"
-                >
-                  <option value="QUESTION">Question</option>
-                  <option value="PROBLEM">Problem</option>
-                  <option value="IDEA">Idea</option>
-                  <option value="TUTORIAL">Tutorial</option>
-                  <option value="DISCUSSION">Discussion</option>
-                  <option value="SHOWCASE">Showcase</option>
-                  <option value="ANNOUNCEMENT">Announcement</option>
-                </select>
-                <svg
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </div>
+              {/* Type Dropdown */}
+              <Dropdown
+                value={formData.type}
+                onChange={(value) => updateFormField('type', value as PostType)}
+                options={POST_TYPE_OPTIONS}
+                className="w-44"
+              />
 
               <div className="h-6 w-px bg-base-300"></div>
 
@@ -126,17 +108,21 @@ export default function CreatePostPage() {
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-                  placeholder="Add tags..."
-                  className="flex-1 px-3 py-2 text-sm bg-transparent text-base-content outline-none placeholder:text-base-content/30"
+                  placeholder={isMaxTagsReached ? 'Max tags reached' : 'Add tags...'}
+                  disabled={isMaxTagsReached}
+                  className="flex-1 px-3 py-2 text-sm bg-transparent text-base-content outline-none placeholder:text-base-content/30 disabled:opacity-50 disabled:cursor-not-allowed"
                 />
                 {tagInput && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={handleAddTag}
+                    disabled={isMaxTagsReached}
                     className="text-sm text-primary hover:text-primary/80 font-medium"
                   >
                     Add
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -150,41 +136,24 @@ export default function CreatePostPage() {
                 onChange={handleImageSelect}
                 className="hidden"
               />
-              <button
+              <Button
                 type="button"
                 onClick={() => document.getElementById('imageUpload')?.click()}
                 disabled={isUploading}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-base-content/70 hover:text-base-content transition-colors"
+                variant="outline"
+                iconLeft={<ImageIcon className="w-4 h-4" />}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
                 {isUploading ? 'Uploading...' : 'Image'}
-              </button>
+              </Button>
             </div>
 
             {/* Tags Display */}
             {formData.tags.length > 0 && (
               <div className="px-6 py-3 border-b border-base-300 flex flex-wrap gap-2">
                 {formData.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 bg-primary/10 text-primary rounded-md flex items-center gap-2 text-sm"
-                  >
+                  <Chip key={tag} variant="secondary" onRemove={() => handleRemoveTag(tag)}>
                     #{tag}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(tag)}
-                      className="hover:text-primary/80 text-base leading-none"
-                    >
-                      ×
-                    </button>
-                  </span>
+                  </Chip>
                 ))}
               </div>
             )}
