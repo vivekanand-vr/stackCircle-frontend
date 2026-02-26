@@ -11,6 +11,17 @@ export const API_CONFIG = {
   VERSION: 'v1',
 } as const;
 
+// WebSocket Configuration
+export const SOCKET_CONFIG = {
+  URL: process.env.NEXT_PUBLIC_SOCKET_URL || 
+       (process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/api', '') || 'http://localhost:8000'),
+  RECONNECTION: true,
+  RECONNECTION_DELAY: 1000,
+  RECONNECTION_DELAY_MAX: 5000,
+  RECONNECTION_ATTEMPTS: 5,
+  TRANSPORTS: ['websocket', 'polling'] as const,
+} as const;
+
 // App Configuration
 export const APP_CONFIG = {
   NAME: process.env.NEXT_PUBLIC_APP_NAME || 'StackCircle',

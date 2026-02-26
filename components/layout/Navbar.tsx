@@ -9,11 +9,13 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
+import { useNotifications } from '@/hooks';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { Sun, Moon, Users } from 'lucide-react';
+import { Sun, Moon, Users, Bell } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
+import { NotificationDropdown } from '@/components/layout/NotificationDropdown';
 
 interface NavbarProps {
   onRestartTour?: () => void;
@@ -24,7 +26,22 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
   const { user, logout, isAuthenticated } = useAuth();
   const { currentTheme, setTheme } = useTheme();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const notificationRef = useRef<HTMLDivElement>(null);
+
+  // Notification hook
+  const {
+    notifications,
+    unreadCount,
+    isLoading,
+    hasMore,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    deleteAllRead,
+    loadMore,
+  } = useNotifications();
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -93,6 +110,43 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                 <Users className="h-5 w-5" />
               </Button>
             )}
+
+            {/* Notifications Button - Only show when authenticated */}
+            {isAuthenticated && (
+              <div className="relative" ref={notificationRef}>
+                <Button
+                  onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Notifications"
+                  title="Notifications"
+                  data-tour="notifications-button"
+                  className="relative"
+                >
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-error text-[10px] font-bold text-white">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </Button>
+
+                <NotificationDropdown
+                  isOpen={isNotificationOpen}
+                  notifications={notifications}
+                  unreadCount={unreadCount}
+                  isLoading={isLoading}
+                  hasMore={hasMore}
+                  onClose={() => setIsNotificationOpen(false)}
+                  onMarkAsRead={markAsRead}
+                  onMarkAllAsRead={markAllAsRead}
+                  onDelete={deleteNotification}
+                  onDeleteAllRead={deleteAllRead}
+                  onLoadMore={loadMore}
+                />
+              </div>
+            )}
+
             {/* Theme Toggle */}
             <Button
               onClick={() => setTheme(currentTheme === 'dark' ? 'light' : 'dark')}

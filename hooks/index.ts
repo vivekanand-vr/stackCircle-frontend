@@ -13,3 +13,4 @@ export { useManageComment } from './useManageComment';
 export { useUsersList } from './useUsersList';
 export { useUserProfile } from './useUserProfile';
 export { useTour } from './useTour';
+export { useNotifications } from './useNotifications';
