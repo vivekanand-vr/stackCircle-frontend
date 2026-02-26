@@ -60,19 +60,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
             setUser(userData);
           } else {
             // Token exists but no user data - clear everything
-            console.warn('⚠️ Token exists but no user data found - clearing auth');
+            console.warn('Token exists but no user data found - clearing auth');
             clearAuthData();
           }
         } else {
           // No token - clear any stale user data
           const storedUser = localStorage.getItem(STORAGE_KEYS.USER_DATA);
           if (storedUser) {
-            console.warn('⚠️ No token found - clearing stale user data');
+            console.warn('No token found - clearing stale user data');
             clearAuthData();
           }
         }
       } catch (err) {
-        console.error('❌ Error initializing auth:', err);
+        console.error('Error initializing auth:', err);
         // Clear invalid data
         clearAuthData();
       } finally {

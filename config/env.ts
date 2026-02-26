@@ -2,6 +2,11 @@
  * Environment Configuration
  * 
  * Centralized configuration for environment variables and app settings
+ * 
+ * WebSocket Configuration:
+ * - To disable WebSocket: Set NEXT_PUBLIC_SOCKET_ENABLED=false in .env.local
+ * - To change socket URL: Set NEXT_PUBLIC_SOCKET_URL in .env.local
+ * - Default behavior: WebSocket is ENABLED and attempts 3 reconnections before stopping
  */
 
 // API Configuration
@@ -13,12 +18,14 @@ export const API_CONFIG = {
 
 // WebSocket Configuration
 export const SOCKET_CONFIG = {
+  ENABLED: process.env.NEXT_PUBLIC_SOCKET_ENABLED !== 'false', // Set to 'false' to disable
   URL: process.env.NEXT_PUBLIC_SOCKET_URL || 
        (process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/api', '') || 'http://localhost:8000'),
   RECONNECTION: true,
-  RECONNECTION_DELAY: 1000,
-  RECONNECTION_DELAY_MAX: 5000,
-  RECONNECTION_ATTEMPTS: 5,
+  RECONNECTION_DELAY: 2000, // 2 seconds
+  RECONNECTION_DELAY_MAX: 10000, // 10 seconds max
+  RECONNECTION_ATTEMPTS: 3, // Only 3 attempts to avoid excessive requests
+  TIMEOUT: 10000, // 10 seconds connection timeout
   TRANSPORTS: ['websocket', 'polling'] as const,
 } as const;
 
@@ -131,4 +138,5 @@ export const FEATURES = {
   TWO_FACTOR_AUTH: false,
   EMAIL_VERIFICATION: true,
   PUSH_NOTIFICATIONS: false,
+  WEBSOCKET_NOTIFICATIONS: SOCKET_CONFIG.ENABLED, // Real-time notifications via WebSocket
 } as const;

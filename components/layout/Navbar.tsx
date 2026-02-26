@@ -32,7 +32,7 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
   const notificationRef = useRef<HTMLDivElement>(null);
 
   // Socket connection status
-  const { isConnected: isSocketConnected } = useNotificationSocket();
+  const { isConnected: isSocketConnected, isEnabled: isSocketEnabled, connectionError } = useNotificationSocket();
 
   // Notification hook
   const {
@@ -123,7 +123,15 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                   variant="ghost"
                   size="icon"
                   aria-label="Notifications"
-                  title={`Notifications ${isSocketConnected ? '(Live)' : '(Disconnected)'}`}
+                  title={
+                    !isSocketEnabled 
+                      ? 'Notifications (WebSocket disabled)' 
+                      : isSocketConnected 
+                      ? 'Notifications (Live)' 
+                      : connectionError
+                      ? `Notifications (Offline: ${connectionError})`
+                      : 'Notifications (Connecting...)'
+                  }
                   data-tour="notifications-button"
                   className="relative"
                 >
@@ -133,8 +141,8 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                   )}
-                  {/* Socket connection indicator */}
-                  {isSocketConnected && (
+                  {/* Socket connection indicator - only show if enabled */}
+                  {isSocketEnabled && isSocketConnected && (
                     <span 
                       className="absolute bottom-0 right-0 w-2 h-2 bg-success rounded-full border border-base-100"
                       title="Live notifications enabled"
