@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { useNotifications } from '@/hooks';
+import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
 import { Sun, Moon, Users, Bell } from 'lucide-react';
@@ -29,6 +30,9 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
+
+  // Socket connection status
+  const { isConnected: isSocketConnected } = useNotificationSocket();
 
   // Notification hook
   const {
@@ -119,7 +123,7 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                   variant="ghost"
                   size="icon"
                   aria-label="Notifications"
-                  title="Notifications"
+                  title={`Notifications ${isSocketConnected ? '(Live)' : '(Disconnected)'}`}
                   data-tour="notifications-button"
                   className="relative"
                 >
@@ -128,6 +132,13 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                     <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-error text-[10px] font-bold text-white">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
+                  )}
+                  {/* Socket connection indicator */}
+                  {isSocketConnected && (
+                    <span 
+                      className="absolute bottom-0 right-0 w-2 h-2 bg-success rounded-full border border-base-100"
+                      title="Live notifications enabled"
+                    />
                   )}
                 </Button>
 
