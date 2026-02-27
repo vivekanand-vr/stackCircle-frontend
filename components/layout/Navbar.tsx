@@ -9,7 +9,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
-import { useNotifications } from '@/hooks';
+import { useNotifications, useTour } from '@/hooks';
 import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
@@ -18,14 +18,11 @@ import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 
-interface NavbarProps {
-  onRestartTour?: () => void;
-}
-
-export default function Navbar({ onRestartTour }: NavbarProps = {}) {
+export default function Navbar() {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
   const { currentTheme, setTheme } = useTheme();
+  const { resetTour } = useTour();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -50,6 +47,12 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
     deleteAllRead,
     loadMore,
   } = useNotifications();
+
+  // Handle tour restart - navigate to feed and reset tour
+  const handleRestartTour = () => {
+    resetTour();
+    router.push('/feed');
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -211,7 +214,7 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                   onClose={() => setIsDropdownOpen(false)}
                   onNavigate={handleNavigate}
                   onLogout={handleLogout}
-                  onRestartTour={onRestartTour}
+                  onRestartTour={handleRestartTour}
                 />
               </div>
             ) : (

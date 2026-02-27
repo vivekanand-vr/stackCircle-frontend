@@ -10,7 +10,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ChevronDown, Plus, FileText } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
 import TopPosts from '@/components/TopPosts';
 import PostCard from '@/components/posts/PostCard';
 import PageHeader from '@/components/layout/PageHeader';
@@ -57,10 +56,7 @@ export default function FeedPage() {
   }, [hasCompletedTour, isLoading, posts.length, startTour]);
 
   return (
-    <div className="min-h-screen bg-base-200">
-      {/* Navbar */}
-      <Navbar onRestartTour={resetTour} />
-
+    <>
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -157,6 +153,6 @@ export default function FeedPage() {
         onComplete={completeTour}
         onSkip={skipTour}
       />
-    </div>
+    </>
   );
 }

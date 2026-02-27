@@ -9,6 +9,7 @@
 import { AuthProvider } from '@/lib/context/AuthContext';
 import { ThemeProvider } from '@/lib/context/ThemeContext';
 import { NotificationProvider } from '@/lib/context/NotificationContext';
+import { TourProvider } from '@/lib/context/TourContext';
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -18,7 +19,9 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <ThemeProvider defaultTheme="dark">
       <AuthProvider>
-        <NotificationProvider>{children}</NotificationProvider>
+        <NotificationProvider>
+          <TourProvider>{children}</TourProvider>
+        </NotificationProvider>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -7,7 +7,6 @@
 
 import { useParams } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
-import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/layout/PageHeader';
 import PostDetails from '@/components/posts/PostDetails';
 import CommentsSection from '@/components/posts/CommentsSection';
@@ -40,12 +39,9 @@ export default function PostDetailPage() {
 
   if (isLoading || !post) {
     return (
-      <div className="min-h-screen bg-base-200">
-        <Navbar />
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
-          <PostDetailsSkeleton />
-          <CommentsSectionSkeleton />
-        </div>
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
+        <PostDetailsSkeleton />
+        <CommentsSectionSkeleton />
       </div>
     );
   }
@@ -54,9 +50,7 @@ export default function PostDetailPage() {
   const score = calculateScore(post.likeCount, post.dislikeCount);
 
   return (
-    <div className="min-h-screen bg-base-200">
-      <Navbar />
-
+    <>
       <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         {/* Page Header */}
         <div className="mb-4 sm:mb-6">
@@ -94,6 +88,6 @@ export default function PostDetailPage() {
           onEdit={handleCommentEdit}
         />
       </div>
-    </div>
+    </>
   );
 }

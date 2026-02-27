@@ -10,7 +10,6 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -46,9 +45,7 @@ export default function CreatePostPage() {
   } = useManagePost();
 
   return (
-    <div className="min-h-screen bg-base-200">
-      <Navbar />
-
+    <>
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Header - Title and Actions */}
@@ -210,6 +207,6 @@ export default function CreatePostPage() {
           </div>
         </form>
       </div>
-    </div>
+    </>
   );
 }
