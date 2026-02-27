@@ -41,6 +41,8 @@ export default function Navbar() {
     unreadCount,
     isLoading,
     hasMore,
+    hasFetched,
+    fetchNotifications,
     markAsRead,
     markAllAsRead,
     deleteNotification,
@@ -52,6 +54,17 @@ export default function Navbar() {
   const handleRestartTour = () => {
     resetTour();
     router.push('/feed');
+  };
+
+  // Handle notification dropdown open - fetch notifications if not already fetched
+  const handleNotificationToggle = () => {
+    const newState = !isNotificationOpen;
+    setIsNotificationOpen(newState);
+
+    // Fetch notifications when opening dropdown for the first time
+    if (newState && !hasFetched) {
+      fetchNotifications();
+    }
   };
 
   // Close dropdown when clicking outside
@@ -126,7 +139,7 @@ export default function Navbar() {
             {isAuthenticated && (
               <div className="relative" ref={notificationRef}>
                 <Button
-                  onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+                  onClick={handleNotificationToggle}
                   variant="ghost"
                   size="icon"
                   aria-label="Notifications"

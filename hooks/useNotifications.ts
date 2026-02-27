@@ -19,6 +19,7 @@ export interface UseNotificationsReturn {
   hasMore: boolean;
   currentPage: number;
   totalPages: number;
+  hasFetched: boolean;
   fetchNotifications: () => Promise<void>;
   loadMore: () => Promise<void>;
   markAsRead: (notificationId: string) => Promise<void>;
@@ -39,6 +40,7 @@ export function useNotifications(): UseNotificationsReturn {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   /**
    * Fetch notifications
@@ -66,6 +68,7 @@ export function useNotifications(): UseNotificationsReturn {
       setCurrentPage(response.pagination.page);
       setTotalPages(response.pagination.totalPages);
       setHasMore(response.pagination.hasNext);
+      setHasFetched(true); // Mark as fetched
     } catch (err: any) {
       console.error('Failed to fetch notifications:', err);
       setError(err.message || 'Failed to load notifications');
@@ -215,12 +218,12 @@ export function useNotifications(): UseNotificationsReturn {
   }, [onNotificationReceived, offNotificationReceived]);
 
   /**
-   * Initial fetch
+   * Initial fetch - only fetch unread count, not notifications
+   * Notifications will be fetched when dropdown is opened
    */
   useEffect(() => {
-    fetchNotifications();
     refreshUnreadCount();
-  }, []);
+  }, [refreshUnreadCount]);
 
   return {
     notifications,
@@ -231,6 +234,7 @@ export function useNotifications(): UseNotificationsReturn {
     hasMore,
     currentPage,
     totalPages,
+    hasFetched,
     fetchNotifications: () => fetchNotifications(1),
     loadMore,
     markAsRead,
