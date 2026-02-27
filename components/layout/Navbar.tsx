@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Sun, Moon, Users, Bell } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
-import { NotificationDropdown } from '@/components/layout/NotificationDropdown';
+import { NotificationDropdown } from '@/components/NotificationDropdown';
 
 interface NavbarProps {
   onRestartTour?: () => void;
@@ -32,7 +32,11 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
   const notificationRef = useRef<HTMLDivElement>(null);
 
   // Socket connection status
-  const { isConnected: isSocketConnected, isEnabled: isSocketEnabled, connectionError } = useNotificationSocket();
+  const {
+    isConnected: isSocketConnected,
+    isEnabled: isSocketEnabled,
+    connectionError,
+  } = useNotificationSocket();
 
   // Notification hook
   const {
@@ -124,13 +128,13 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                   size="icon"
                   aria-label="Notifications"
                   title={
-                    !isSocketEnabled 
-                      ? 'Notifications (WebSocket disabled)' 
-                      : isSocketConnected 
-                      ? 'Notifications (Live)' 
-                      : connectionError
-                      ? `Notifications (Offline: ${connectionError})`
-                      : 'Notifications (Connecting...)'
+                    !isSocketEnabled
+                      ? 'Notifications (WebSocket disabled)'
+                      : isSocketConnected
+                        ? 'Notifications (Live)'
+                        : connectionError
+                          ? `Notifications (Offline: ${connectionError})`
+                          : 'Notifications (Connecting...)'
                   }
                   data-tour="notifications-button"
                   className="relative"
@@ -143,7 +147,7 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                   )}
                   {/* Socket connection indicator - only show if enabled */}
                   {isSocketEnabled && isSocketConnected && (
-                    <span 
+                    <span
                       className="absolute bottom-0 right-0 w-2 h-2 bg-success rounded-full border border-base-100"
                       title="Live notifications enabled"
                     />

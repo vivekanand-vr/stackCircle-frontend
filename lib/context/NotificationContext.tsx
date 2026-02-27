@@ -44,7 +44,6 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     // Check if WebSocket is enabled
     if (!FEATURES.WEBSOCKET_NOTIFICATIONS) {
       if (!hasLoggedDisabledRef.current) {
-        console.log('ℹ️ WebSocket notifications are disabled in configuration');
         hasLoggedDisabledRef.current = true;
       }
       return;
@@ -53,7 +52,6 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     if (!isAuthenticated || !user) {
       // Disconnect socket if user logs out
       if (socket) {
-        console.log('🔌 Disconnecting socket (user logged out)');
         socket.disconnect();
         setSocket(null);
         setIsConnected(false);
@@ -68,14 +66,9 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) : null;
 
     if (!token) {
-      console.warn('⚠️ No token available for socket connection');
       setConnectionError('No authentication token available');
       return;
     }
-
-    console.log('🔌 Initializing WebSocket connection...');
-    console.log('📍 URL:', SOCKET_CONFIG.URL);
-    console.log('🔄 Max reconnection attempts:', SOCKET_CONFIG.RECONNECTION_ATTEMPTS);
 
     // Create socket connection
     const newSocket = io(SOCKET_CONFIG.URL, {
@@ -92,25 +85,22 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 
     // Connection event handlers
     newSocket.on('connect', () => {
-      console.log('✅ WebSocket connected successfully!');
-      console.log('🆔 Socket ID:', newSocket.id);
       setIsConnected(true);
       setConnectionError(null);
       reconnectAttemptsRef.current = 0; // Reset counter on successful connection
     });
 
     newSocket.on('connected', (data) => {
-      console.log('✅ WebSocket authenticated:', data);
+      console.log('WebSocket authenticated:', data);
     });
 
     newSocket.on('disconnect', (reason) => {
-      console.log('❌ WebSocket disconnected:', reason);
+      console.log('WebSocket disconnected:', reason);
       setIsConnected(false);
 
       if (reason === 'io server disconnect') {
         // Server disconnected, won't auto-reconnect
         setConnectionError('Disconnected by server');
-        console.warn('⚠️ Server disconnected the socket. Please refresh or re-login.');
       } else if (reason === 'io client disconnect') {
         // Client disconnected manually
         setConnectionError(null);
@@ -131,22 +121,18 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 
       // If max attempts reached, stop trying
       if (reconnectAttemptsRef.current >= SOCKET_CONFIG.RECONNECTION_ATTEMPTS) {
-        console.error('🛑 Max reconnection attempts reached. Stopping reconnection.');
-        console.log('💡 Please check if the backend server is running and refresh the page.');
         newSocket.disconnect();
         setConnectionError('Failed to connect after multiple attempts');
       }
     });
 
     newSocket.on('error', (error) => {
-      console.error('❌ WebSocket error:', error);
+      console.error('WebSocket error:', error);
       setConnectionError('Socket error occurred');
     });
 
     // Notification event handler
     newSocket.on('notification', (notification: Notification) => {
-      console.log('🔔 New notification received:', notification);
-
       // Increment unread count
       setUnreadCount((prev) => prev + 1);
 
@@ -160,7 +146,6 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 
     // Cleanup on unmount
     return () => {
-      console.log('🧹 Cleaning up WebSocket connection');
       newSocket.disconnect();
       reconnectAttemptsRef.current = 0;
       if (typeof window !== 'undefined') {

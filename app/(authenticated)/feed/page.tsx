@@ -138,10 +138,6 @@ export default function FeedPage() {
                       {isLoading ? 'Loading...' : 'Load More Posts'}
                     </Button>
                   )}
-
-                  {!hasMore && posts.length > 0 && (
-                    <p className="text-base-content/50 text-sm py-4">You've reached the end</p>
-                  )}
                 </div>
               </>
             )}
