@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/Button';
 import Comment from '@/components/posts/Comment';
-import MentionDropdown from '@/components/posts/MentionDropdown';
-import { useMentionInput } from '@/hooks/useMentionInput';
+import CommentInput from '@/components/posts/CommentInput';
 import type { CommentData } from '@/hooks/usePostDetail';
 import type { SortOption } from '@/hooks/usePostDetail';
 import type { PostType } from '@/lib/types/post.types';
@@ -40,27 +39,6 @@ export default function CommentsSection({
   onDelete,
   onEdit,
 }: CommentsSectionProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    showDropdown,
-    suggestions,
-    isLoading,
-    selectedIndex,
-    dropdownPosition,
-    handleChange,
-    handleKeyPress,
-    handleMentionSelect,
-  } = useMentionInput({
-    textareaRef,
-    value: newComment,
-    onChange: onNewCommentChange,
-    minChars: 2,
-    maxSuggestions: 5,
-    debounceDelay: 300,
-    dropdownWidth: 256,
-    verticalOffset: 0,
-  });
-
   return (
     <div className="card bg-base-100 shadow-md border border-base-300 p-3 sm:p-4 md:p-6 rounded-xl sm:rounded-2xl">
       <h2 className="text-base sm:text-lg md:text-xl font-bold text-base-content mb-3 sm:mb-4">
@@ -83,40 +61,19 @@ export default function CommentsSection({
       </div>
 
       {/* Add Comment */}
-      <div className="mb-4 sm:mb-6 relative">
-        <textarea
-          ref={textareaRef}
-          value={newComment}
-          onChange={handleChange}
-          onKeyDown={handleKeyPress}
-          placeholder={`Write your ${postType === 'QUESTION' ? 'answer' : 'comment'}... (Type @ to mention users)`}
-          rows={4}
-          className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-base-200 text-base-content text-sm sm:text-base rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50"
-        />
-
-        {/* Mention Dropdown */}
-        {showDropdown && (
-          <MentionDropdown
-            users={suggestions}
-            isLoading={isLoading}
-            selectedIndex={selectedIndex}
-            position={dropdownPosition}
-            onSelect={handleMentionSelect}
-            query=""
-          />
-        )}
-
-        <div className="flex justify-end gap-2 sm:gap-3 mt-2 sm:mt-3">
-          <Button
-            onClick={onCommentSubmit}
-            disabled={isSubmitting || !newComment.trim()}
-            variant="primary"
-            loading={isSubmitting}
-          >
-            {isSubmitting ? 'Posting...' : `Post ${postType === 'QUESTION' ? 'Answer' : 'Comment'}`}
-          </Button>
-        </div>
-      </div>
+      <CommentInput
+        value={newComment}
+        onChange={onNewCommentChange}
+        onSubmit={onCommentSubmit}
+        placeholder={`Write your ${postType === 'QUESTION' ? 'answer' : 'comment'}... (Type @ to mention users)`}
+        rows={4}
+        submitText={
+          isSubmitting ? 'Posting...' : `Post ${postType === 'QUESTION' ? 'Answer' : 'Comment'}`
+        }
+        submitDisabled={isSubmitting || !newComment.trim()}
+        submitLoading={isSubmitting}
+        wrapperClassName="mb-4 sm:mb-6"
+      />
 
       {/* Comments List */}
       <div className="space-y-4 sm:space-y-6">

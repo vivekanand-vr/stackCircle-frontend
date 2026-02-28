@@ -143,6 +143,15 @@ export const VALIDATION = {
   },
 } as const;
 
+// Mention Input Configuration
+export const MENTION_INPUT_CONFIG = {
+  MIN_CHARS: 2, // Minimum characters to trigger mention dropdown
+  MAX_SUGGESTIONS: 5, // Maximum number of user suggestions to display
+  DEBOUNCE_DELAY: 300, // Debounce delay in milliseconds
+  DROPDOWN_WIDTH: 256, // Width of the mention dropdown in pixels
+  VERTICAL_OFFSET: 0, // Vertical offset for dropdown positioning
+} as const;
+
 //
 export const DURATIONS_CONFIG = {
   DEBOUNCE: 500, // 500ms

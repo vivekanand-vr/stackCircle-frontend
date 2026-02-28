@@ -5,14 +5,13 @@
 
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import { ThumbsUp, ThumbsDown, MoreVertical, Trash2, Flag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { CommentDropdown } from '@/components/posts/CommentDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
-import MentionDropdown from '@/components/posts/MentionDropdown';
-import { useMentionInput } from '@/hooks/useMentionInput';
+import CommentInput from '@/components/posts/CommentInput';
 import { useComment } from '@/hooks';
 
 interface CommentProps {
@@ -95,51 +94,6 @@ export default function Comment({
     onEdit,
   });
 
-  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
-  const replyTextareaRef = useRef<HTMLTextAreaElement>(null);
-
-  const {
-    showDropdown,
-    suggestions,
-    isLoading,
-    selectedIndex,
-    dropdownPosition,
-    handleChange,
-    handleKeyPress,
-    handleMentionSelect,
-    updateDropdownPosition,
-  } = useMentionInput({
-    textareaRef: editTextareaRef,
-    value: editedContent,
-    onChange: setEditedContent,
-    minChars: 2,
-    maxSuggestions: 5,
-    debounceDelay: 300,
-    dropdownWidth: 256,
-    verticalOffset: 0,
-  });
-
-  const {
-    showDropdown: showReplyDropdown,
-    suggestions: replySuggestions,
-    isLoading: isReplyLoading,
-    selectedIndex: replySelectedIndex,
-    dropdownPosition: replyDropdownPosition,
-    handleChange: handleReplyChange,
-    handleKeyPress: handleReplyKeyPress,
-    handleMentionSelect: handleReplyMentionSelect,
-    updateDropdownPosition: updateReplyDropdownPosition,
-  } = useMentionInput({
-    textareaRef: replyTextareaRef,
-    value: replyContent,
-    onChange: setReplyContent,
-    minChars: 2,
-    maxSuggestions: 5,
-    debounceDelay: 300,
-    dropdownWidth: 256,
-    verticalOffset: 0,
-  });
-
   return (
     <div className="group relative">
       <div className="bg-base-100 rounded-lg border border-base-300 p-3 sm:p-4 hover:border-primary/30 transition-all">
@@ -202,38 +156,20 @@ export default function Comment({
             {renderWithMentions(content)}
           </div>
         ) : (
-          <div className="mb-2 sm:mb-3 relative">
-            <textarea
-              ref={editTextareaRef}
-              value={editedContent}
-              onChange={handleChange}
-              onKeyDown={handleKeyPress}
-              onClick={updateDropdownPosition}
-              onKeyUp={updateDropdownPosition}
-              rows={3}
-              className="w-full px-2 sm:px-3 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none text-xs sm:text-sm"
-            />
-
-            {showDropdown && (
-              <MentionDropdown
-                users={suggestions}
-                isLoading={isLoading}
-                selectedIndex={selectedIndex}
-                position={dropdownPosition}
-                onSelect={handleMentionSelect}
-                query=""
-              />
-            )}
-
-            <div className="flex gap-2 mt-2 justify-end">
-              <Button onClick={handleSaveEdit} variant="primary" size="sm" disabled={isEditing}>
-                {isEditing ? 'Saving...' : 'Save'}
-              </Button>
-              <Button onClick={handleCancelEdit} variant="ghost" size="sm" disabled={isEditing}>
-                Cancel
-              </Button>
-            </div>
-          </div>
+          <CommentInput
+            value={editedContent}
+            onChange={setEditedContent}
+            onSubmit={handleSaveEdit}
+            onCancel={handleCancelEdit}
+            placeholder="Edit your comment..."
+            rows={3}
+            submitText={isEditing ? 'Saving...' : 'Save'}
+            submitDisabled={isEditing}
+            submitLoading={isEditing}
+            showCancel={true}
+            wrapperClassName="mb-2 sm:mb-3"
+            className="w-full px-2 sm:px-3 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none text-xs sm:text-sm"
+          />
         )}
 
         {/* Actions & Reactions */}
@@ -277,38 +213,19 @@ export default function Comment({
 
         {/* Reply Box */}
         {showReplyBox && (
-          <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-base-200/50 rounded-lg border border-base-300 relative">
-            <textarea
-              ref={replyTextareaRef}
+          <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-base-200/50 rounded-lg border border-base-300">
+            <CommentInput
               value={replyContent}
-              onChange={handleReplyChange}
-              onKeyDown={handleReplyKeyPress}
-              onClick={updateReplyDropdownPosition}
-              onKeyUp={updateReplyDropdownPosition}
+              onChange={setReplyContent}
+              onSubmit={handleReplySubmit}
+              onCancel={closeReplyBox}
               placeholder="Write your reply..."
               rows={3}
+              submitText="Post Reply"
+              submitDisabled={!replyContent.trim()}
+              showCancel={true}
               className="w-full px-2 sm:px-3 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50 text-xs sm:text-sm"
             />
-
-            {showReplyDropdown && (
-              <MentionDropdown
-                users={replySuggestions}
-                isLoading={isReplyLoading}
-                selectedIndex={replySelectedIndex}
-                position={replyDropdownPosition}
-                onSelect={handleReplyMentionSelect}
-                query=""
-              />
-            )}
-
-            <div className="flex gap-2 mt-2 justify-end">
-              <Button onClick={handleReplySubmit} variant="primary" size="sm">
-                Post Reply
-              </Button>
-              <Button onClick={closeReplyBox} variant="ghost" size="sm">
-                Cancel
-              </Button>
-            </div>
           </div>
         )}
       </div>
