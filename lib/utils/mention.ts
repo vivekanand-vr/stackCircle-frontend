@@ -19,6 +19,57 @@ export interface MentionTrigger {
 }
 
 /**
+ * Compute caret-aligned dropdown position for a textarea.
+ * Returns left/top relative to the textarea's offset parent. Clamp horizontally
+ * to a given dropdown width to avoid overflow.
+ */
+export function computeCaretDropdownPosition(
+  textarea: HTMLTextAreaElement,
+  dropdownWidth = 256,
+  verticalOffset = 0
+): { left: number; top: number } {
+  const selectionEnd = textarea.selectionEnd || 0;
+  const computed = window.getComputedStyle(textarea);
+
+  const mirror = document.createElement('div');
+  mirror.style.position = 'absolute';
+  mirror.style.visibility = 'hidden';
+  mirror.style.pointerEvents = 'none';
+  mirror.style.whiteSpace = 'pre-wrap';
+  mirror.style.wordBreak = 'break-word';
+  mirror.style.fontFamily = computed.fontFamily;
+  mirror.style.fontSize = computed.fontSize;
+  mirror.style.fontWeight = computed.fontWeight;
+  mirror.style.lineHeight = computed.lineHeight;
+  mirror.style.letterSpacing = computed.letterSpacing;
+  mirror.style.padding = computed.padding;
+  mirror.style.border = computed.border;
+  mirror.style.boxSizing = computed.boxSizing;
+  mirror.style.width = `${textarea.clientWidth}px`;
+
+  const textNode = document.createTextNode(textarea.value.substring(0, selectionEnd));
+  const caretSpan = document.createElement('span');
+  caretSpan.textContent = '\u200b';
+
+  mirror.appendChild(textNode);
+  mirror.appendChild(caretSpan);
+
+  document.body.appendChild(mirror);
+  const caretRect = caretSpan.getBoundingClientRect();
+  const textareaRect = textarea.getBoundingClientRect();
+  document.body.removeChild(mirror);
+
+  const relativeLeft = caretRect.left - textareaRect.left;
+  const maxLeft = Math.max(0, textarea.clientWidth - dropdownWidth);
+  const clampedLeft = Math.max(0, Math.min(relativeLeft, maxLeft));
+
+  return {
+    left: clampedLeft,
+    top: textarea.offsetTop + verticalOffset,
+  };
+}
+
+/**
  * Detects if user is currently typing a mention and returns position + query
  *
  * @param text - The full text content

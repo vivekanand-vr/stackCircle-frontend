@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import Comment from '@/components/posts/Comment';
 import MentionDropdown from '@/components/posts/MentionDropdown';
 import { useMentions } from '@/hooks';
+import { computeCaretDropdownPosition } from '@/lib/utils/mention';
 import type { CommentData } from '@/hooks/usePostDetail';
 import type { SortOption } from '@/hooks/usePostDetail';
 import type { PostType } from '@/lib/types/post.types';
@@ -41,6 +42,7 @@ export default function CommentsSection({
   onEdit,
 }: CommentsSectionProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: -12, left: 0 });
 
   // Initialize mentions hook
   const {
@@ -67,6 +69,20 @@ export default function CommentsSection({
     onNewCommentChange(value);
     handleTextChange(value, cursorPos);
   };
+
+  // Compute caret position to align dropdown horizontally with the current @ mention
+  const updateDropdownPosition = () => {
+    if (!textareaRef.current) return;
+
+    const pos = computeCaretDropdownPosition(textareaRef.current, 256, 0);
+    setDropdownPosition(pos);
+  };
+
+  useEffect(() => {
+    if (showDropdown) {
+      updateDropdownPosition();
+    }
+  }, [showDropdown, newComment]);
 
   /**
    * Handle keyboard events for mention navigation
@@ -147,6 +163,7 @@ export default function CommentsSection({
             users={suggestions}
             isLoading={isLoading}
             selectedIndex={selectedIndex}
+            position={dropdownPosition}
             onSelect={handleMentionSelect}
             query=""
           />

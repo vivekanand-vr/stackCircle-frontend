@@ -38,7 +38,7 @@ export default function MentionDropdown({
   const hasCustomPosition = Boolean(position);
   const placementClass = hasCustomPosition ? '' : 'bottom-full left-0 mb-2';
   const placementStyle = hasCustomPosition
-    ? { top: position!.top, left: position!.left }
+    ? { top: position!.top, left: position!.left, transform: 'translateY(-100%) translateY(-8px)' }
     : undefined;
 
   // Scroll selected item into view
