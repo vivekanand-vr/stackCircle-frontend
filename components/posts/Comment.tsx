@@ -137,6 +137,25 @@ export default function Comment({
     }
   };
 
+  // Highlight @mentions in rendered content
+  const renderWithMentions = (text: string) => {
+    const parts = text.split(/(@[a-zA-Z0-9_-]+)/g);
+    return parts.map((part, idx) => {
+      const isMention = /^@[a-zA-Z0-9_-]+$/.test(part);
+      if (isMention) {
+        return (
+          <span
+            key={`mention-${idx}`}
+            className="text-primary font-semibold bg-primary/10 px-1 rounded"
+          >
+            {part}
+          </span>
+        );
+      }
+      return <span key={`text-${idx}`}>{part}</span>;
+    });
+  };
+
   return (
     <div className="group relative">
       <div className="bg-base-100 rounded-lg border border-base-300 p-3 sm:p-4 hover:border-primary/30 transition-all">
@@ -201,7 +220,7 @@ export default function Comment({
         {/* Comment Content */}
         {!isEditMode ? (
           <div className="text-base-content/80 text-xs sm:text-sm mb-2 sm:mb-3 leading-relaxed wrap-break-word whitespace-pre-wrap">
-            {content}
+            {renderWithMentions(content)}
           </div>
         ) : (
           <div className="mb-2 sm:mb-3">

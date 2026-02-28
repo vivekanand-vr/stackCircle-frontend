@@ -263,4 +263,24 @@ export const UserService = {
 
     return false;
   },
+
+  /**
+   * Search users for mentioning
+   * Endpoint: GET /users/search/mention?q=query&limit=10
+   */
+  async searchUsersForMention(params: { q: string; limit?: number }): Promise<User[]> {
+    const queryParams = new URLSearchParams();
+    queryParams.append('q', params.q);
+    if (params.limit) queryParams.append('limit', params.limit.toString());
+
+    const response = await apiClient.get<ApiResponse<User[]>>(
+      `${API_ENDPOINTS.USERS.MENTION_SEARCH}?${queryParams.toString()}`
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to search users for mention');
+  },
 };

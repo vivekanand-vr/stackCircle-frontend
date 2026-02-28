@@ -33,6 +33,7 @@ export const API_ENDPOINTS = {
     FOLLOWING: (id: string) => `/users/${id}/following`,
     STATS: (id: string) => `/users/${id}/stats`,
     BOOKMARKS: '/users/me/bookmarks',
+    MENTION_SEARCH: '/users/search/mention',
   },
 
   // Posts

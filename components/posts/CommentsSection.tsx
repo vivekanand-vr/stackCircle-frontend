@@ -1,8 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import Comment from '@/components/posts/Comment';
+import MentionDropdown from '@/components/posts/MentionDropdown';
+import { useMentions } from '@/hooks';
 import type { CommentData } from '@/hooks/usePostDetail';
 import type { SortOption } from '@/hooks/usePostDetail';
 import type { PostType } from '@/lib/types/post.types';
@@ -38,6 +40,74 @@ export default function CommentsSection({
   onDelete,
   onEdit,
 }: CommentsSectionProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Initialize mentions hook
+  const {
+    showDropdown,
+    suggestions,
+    isLoading,
+    selectedIndex,
+    handleTextChange,
+    handleUserSelect,
+    handleKeyDown,
+  } = useMentions({
+    minChars: 2,
+    maxSuggestions: 5,
+    debounceDelay: 300,
+  });
+
+  /**
+   * Handle text change with mention detection
+   */
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    const cursorPos = e.target.selectionStart;
+
+    onNewCommentChange(value);
+    handleTextChange(value, cursorPos);
+  };
+
+  /**
+   * Handle keyboard events for mention navigation
+   */
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    const result = handleKeyDown(e, newComment);
+
+    if (result.shouldPrevent) {
+      if (result.newText !== undefined && result.newCursorPos !== undefined) {
+        // User selected a mention
+        onNewCommentChange(result.newText);
+
+        // Set cursor position after state update
+        setTimeout(() => {
+          if (textareaRef.current) {
+            textareaRef.current.selectionStart = result.newCursorPos!;
+            textareaRef.current.selectionEnd = result.newCursorPos!;
+            textareaRef.current.focus();
+          }
+        }, 0);
+      }
+    }
+  };
+
+  /**
+   * Handle user selection from dropdown
+   */
+  const handleMentionSelect = (user: any) => {
+    const result = handleUserSelect(user, newComment);
+    onNewCommentChange(result.newText);
+
+    // Set cursor position after state update
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.selectionStart = result.newCursorPos;
+        textareaRef.current.selectionEnd = result.newCursorPos;
+        textareaRef.current.focus();
+      }
+    }, 0);
+  };
+
   return (
     <div className="card bg-base-100 shadow-md border border-base-300 p-3 sm:p-4 md:p-6 rounded-xl sm:rounded-2xl">
       <h2 className="text-base sm:text-lg md:text-xl font-bold text-base-content mb-3 sm:mb-4">
@@ -60,14 +130,28 @@ export default function CommentsSection({
       </div>
 
       {/* Add Comment */}
-      <div className="mb-4 sm:mb-6">
+      <div className="mb-4 sm:mb-6 relative">
         <textarea
+          ref={textareaRef}
           value={newComment}
-          onChange={(e) => onNewCommentChange(e.target.value)}
-          placeholder={`Write your ${postType === 'QUESTION' ? 'answer' : 'comment'}...`}
+          onChange={handleChange}
+          onKeyDown={handleKeyPress}
+          placeholder={`Write your ${postType === 'QUESTION' ? 'answer' : 'comment'}... (Type @ to mention users)`}
           rows={4}
           className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-base-200 text-base-content text-sm sm:text-base rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50"
         />
+
+        {/* Mention Dropdown */}
+        {showDropdown && (
+          <MentionDropdown
+            users={suggestions}
+            isLoading={isLoading}
+            selectedIndex={selectedIndex}
+            onSelect={handleMentionSelect}
+            query=""
+          />
+        )}
+
         <div className="flex justify-end gap-2 sm:gap-3 mt-2 sm:mt-3">
           <Button
             onClick={onCommentSubmit}

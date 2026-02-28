@@ -96,6 +96,10 @@
 .bg-secondary\/10 { background-color: rgb(var(--secondary) / 0.1); }
 .bg-accent\/10 { background-color: rgb(var(--accent) / 0.1); }
 
+.bg-primary\/50 { background-color: rgb(var(--primary) / 0.5); }
+.bg-secondary\/50 { background-color: rgb(var(--secondary) / 0.5); }
+.bg-accent\/50 { background-color: rgb(var(--accent) / 0.5); }
+
 .border-success\/50 { border-color: rgb(var(--success) / 0.5); }
 .border-error\/50 { border-color: rgb(var(--error) / 0.5); }
 .border-warning\/50 { border-color: rgb(var(--warning) / 0.5); }
