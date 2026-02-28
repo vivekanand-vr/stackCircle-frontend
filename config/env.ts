@@ -2,6 +2,20 @@
  * Environment Configuration
  * 
  * Centralized configuration for environment variables and app settings
+ * 
+ * Notification System:
+ * - Primary: WebSocket for real-time updates (configurable via SOCKET_CONFIG)
+ * - Fallback: Smart polling when WebSocket is disabled/disconnected (NOTIFICATION_POLLING_CONFIG)
+ * - Smart polling features:
+ *   • Only active when WebSocket is unavailable
+ *   • Pauses when browser tab is hidden (saves resources)
+ *   • Resumes and refetches when tab becomes visible
+ *   • Default interval: 3 minutes (configurable)
+ * 
+ * WebSocket Configuration:
+ * - To disable WebSocket: Set NEXT_PUBLIC_SOCKET_ENABLED=false in .env.local
+ * - To change socket URL: Set NEXT_PUBLIC_SOCKET_URL in .env.local
+ * - Default behavior: WebSocket is ENABLED and attempts 3 reconnections before stopping
  */
 
 // API Configuration
@@ -9,6 +23,27 @@ export const API_CONFIG = {
   BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api',
   TIMEOUT: 30000, // 30 seconds
   VERSION: 'v1',
+} as const;
+
+// WebSocket Configuration
+export const SOCKET_CONFIG = {
+  ENABLED: process.env.NEXT_PUBLIC_SOCKET_ENABLED !== 'false', // Set to 'false' to disable
+  URL: process.env.NEXT_PUBLIC_SOCKET_URL || 
+       (process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/api', '') || 'http://localhost:8000'),
+  RECONNECTION: true,
+  RECONNECTION_DELAY: 2000, // 2 seconds
+  RECONNECTION_DELAY_MAX: 10000, // 10 seconds max
+  RECONNECTION_ATTEMPTS: 3, // Only 3 attempts to avoid excessive requests
+  TIMEOUT: 10000, // 10 seconds connection timeout
+  TRANSPORTS: ['websocket', 'polling'] as const,
+} as const;
+
+// Notification Polling Configuration (Fallback when WebSocket is disabled/disconnected)
+export const NOTIFICATION_POLLING_CONFIG = {
+  ENABLED: true, // Smart polling - only active when WebSocket is off
+  INTERVAL: 3 * 60 * 1000, // 3 minutes (in milliseconds)
+  PAUSE_WHEN_HIDDEN: true, // Pause polling when tab is hidden (Page Visibility API)
+  REFETCH_ON_VISIBLE: true, // Refetch immediately when tab becomes visible
 } as const;
 
 // App Configuration
@@ -120,4 +155,5 @@ export const FEATURES = {
   TWO_FACTOR_AUTH: false,
   EMAIL_VERIFICATION: true,
   PUSH_NOTIFICATIONS: false,
+  WEBSOCKET_NOTIFICATIONS: SOCKET_CONFIG.ENABLED, // Real-time notifications via WebSocket
 } as const;

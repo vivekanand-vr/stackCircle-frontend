@@ -9,22 +9,63 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
+import { useNotifications, useTour } from '@/hooks';
+import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { Sun, Moon, Users } from 'lucide-react';
+import { Sun, Moon, Users, Bell } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
+import { NotificationDropdown } from '@/components/NotificationDropdown';
 
-interface NavbarProps {
-  onRestartTour?: () => void;
-}
-
-export default function Navbar({ onRestartTour }: NavbarProps = {}) {
+export default function Navbar() {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
   const { currentTheme, setTheme } = useTheme();
+  const { resetTour } = useTour();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const notificationRef = useRef<HTMLDivElement>(null);
+
+  // Socket connection status
+  const {
+    isConnected: isSocketConnected,
+    isEnabled: isSocketEnabled,
+    connectionError,
+  } = useNotificationSocket();
+
+  // Notification hook
+  const {
+    notifications,
+    unreadCount,
+    isLoading,
+    hasMore,
+    hasFetched,
+    fetchNotifications,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    deleteAllRead,
+    loadMore,
+  } = useNotifications();
+
+  // Handle tour restart - navigate to feed and reset tour
+  const handleRestartTour = () => {
+    resetTour();
+    router.push('/feed');
+  };
+
+  // Handle notification dropdown open - fetch notifications if not already fetched
+  const handleNotificationToggle = () => {
+    const newState = !isNotificationOpen;
+    setIsNotificationOpen(newState);
+
+    // Fetch notifications when opening dropdown for the first time
+    if (newState && !hasFetched) {
+      fetchNotifications();
+    }
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -93,6 +134,58 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                 <Users className="h-5 w-5" />
               </Button>
             )}
+
+            {/* Notifications Button - Only show when authenticated */}
+            {isAuthenticated && (
+              <div className="relative" ref={notificationRef}>
+                <Button
+                  onClick={handleNotificationToggle}
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Notifications"
+                  title={
+                    !isSocketEnabled
+                      ? 'Notifications (WebSocket disabled)'
+                      : isSocketConnected
+                        ? 'Notifications (Live)'
+                        : connectionError
+                          ? `Notifications (Offline: ${connectionError})`
+                          : 'Notifications (Connecting...)'
+                  }
+                  data-tour="notifications-button"
+                  className="relative"
+                >
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-error text-[10px] font-bold text-white">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                  {/* Socket connection indicator - only show if enabled */}
+                  {isSocketEnabled && isSocketConnected && (
+                    <span
+                      className="absolute bottom-0 right-0 w-2 h-2 bg-success rounded-full border border-base-100"
+                      title="Live notifications enabled"
+                    />
+                  )}
+                </Button>
+
+                <NotificationDropdown
+                  isOpen={isNotificationOpen}
+                  notifications={notifications}
+                  unreadCount={unreadCount}
+                  isLoading={isLoading}
+                  hasMore={hasMore}
+                  onClose={() => setIsNotificationOpen(false)}
+                  onMarkAsRead={markAsRead}
+                  onMarkAllAsRead={markAllAsRead}
+                  onDelete={deleteNotification}
+                  onDeleteAllRead={deleteAllRead}
+                  onLoadMore={loadMore}
+                />
+              </div>
+            )}
+
             {/* Theme Toggle */}
             <Button
               onClick={() => setTheme(currentTheme === 'dark' ? 'light' : 'dark')}
@@ -134,7 +227,7 @@ export default function Navbar({ onRestartTour }: NavbarProps = {}) {
                   onClose={() => setIsDropdownOpen(false)}
                   onNavigate={handleNavigate}
                   onLogout={handleLogout}
-                  onRestartTour={onRestartTour}
+                  onRestartTour={handleRestartTour}
                 />
               </div>
             ) : (

@@ -12,4 +12,7 @@ export { useMyPosts } from './useMyPosts';
 export { useManageComment } from './useManageComment';
 export { useUsersList } from './useUsersList';
 export { useUserProfile } from './useUserProfile';
-export { useTour } from './useTour';
+export { useTour } from '@/lib/context/TourContext';
+export { useNotifications } from './useNotifications';
+export { useMentions } from './useMentions';
+export { useComment } from './useComment';

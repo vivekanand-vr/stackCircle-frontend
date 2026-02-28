@@ -69,6 +69,8 @@
 .border-base-300 { border-color: rgb(var(--border)); }
 .border-img { border-color: rgb(var(--img-border)); }
 
+.divide-base-300 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--border)); }
+
 /* Color utilities */
 .text-primary { color: rgb(var(--primary)); }
 .text-secondary { color: rgb(var(--secondary)); }
@@ -78,13 +80,25 @@
 .text-error { color: rgb(var(--error)); }
 .text-info { color: rgb(var(--info)); }
 
+.text-primary-content { color: white; }
+.text-secondary-content { color: white; }
+.text-accent-content { color: white; }
+
 .bg-primary { background-color: rgb(var(--primary)); }
 .bg-secondary { background-color: rgb(var(--secondary)); }
 .bg-accent { background-color: rgb(var(--accent)); }
+.bg-success { background-color: rgb(var(--success)); }
+.bg-warning { background-color: rgb(var(--warning)); }
+.bg-error { background-color: rgb(var(--error)); }
+.bg-info { background-color: rgb(var(--info)); }
 
 .bg-primary\/10 { background-color: rgb(var(--primary) / 0.1); }
 .bg-secondary\/10 { background-color: rgb(var(--secondary) / 0.1); }
 .bg-accent\/10 { background-color: rgb(var(--accent) / 0.1); }
+
+.bg-primary\/50 { background-color: rgb(var(--primary) / 0.5); }
+.bg-secondary\/50 { background-color: rgb(var(--secondary) / 0.5); }
+.bg-accent\/50 { background-color: rgb(var(--accent) / 0.5); }
 
 .border-success\/50 { border-color: rgb(var(--success) / 0.5); }
 .border-error\/50 { border-color: rgb(var(--error) / 0.5); }

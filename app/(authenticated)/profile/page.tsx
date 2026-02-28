@@ -7,7 +7,6 @@
 'use client';
 
 import React from 'react';
-import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/layout/PageHeader';
 import { KeyRound, Lock, Bell } from 'lucide-react';
 import AccountSettings, { SettingOption } from '@/components/profile/AccountSettings';
@@ -75,29 +74,25 @@ export default function ProfilePage() {
   // Show loading state while profile data is loading
   if (!user) {
     return (
-      <div className="min-h-screen bg-base-200">
-        <Navbar />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          {/* Page Header */}
-          <div className="mb-6 sm:mb-8">
-            <PageHeader
-              title="My Profile"
-              subtitle="Manage your profile and preferences"
-              backTitle="Back to feed"
-            />
-          </div>
-
-          {/* Loading Skeleton */}
-          <ProfileCardSkeleton />
-          <AccountSettingsSkeleton />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Page Header */}
+        <div className="mb-6 sm:mb-8">
+          <PageHeader
+            title="My Profile"
+            subtitle="Manage your profile and preferences"
+            backTitle="Back to feed"
+          />
         </div>
+
+        {/* Loading Skeleton */}
+        <ProfileCardSkeleton />
+        <AccountSettingsSkeleton />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-base-200">
-      <Navbar />
+    <>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
         <div className="mb-6 sm:mb-8">
@@ -139,6 +134,6 @@ export default function ProfilePage() {
         onImageUpload={handleImageUpload}
         onImageDelete={handleImageDelete}
       />
-    </div>
+    </>
   );
 }

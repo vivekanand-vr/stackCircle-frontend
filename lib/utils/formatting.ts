@@ -46,6 +46,11 @@ export function formatRelativeTime(date: string | Date): string {
 }
 
 /**
+ * Alias for formatRelativeTime (for compatibility)
+ */
+export const formatDistanceToNow = formatRelativeTime;
+
+/**
  * Format date to readable string
  */
 export function formatDate(date: string | Date, options?: Intl.DateTimeFormatOptions): string {

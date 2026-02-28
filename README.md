@@ -55,6 +55,16 @@ StackCircle frontend is the user interface for a technical discussion platform, 
 - User discovery with paginated user lists
 - Real-time follower count updates
 
+**Notifications**
+- Real-time notifications via WebSocket (Socket.IO)
+- Smart polling fallback when WebSocket is disabled/disconnected
+- Unread count badge with live updates
+- Notification dropdown with mark as read/unread
+- Delete individual or bulk notifications
+- Notification types: Follow, Post Like, Post Comment, Comment Reply, Comment Like
+- Page Visibility API integration (pauses polling when tab hidden)
+- Configurable polling interval (default: 3 minutes)
+
 **Content Discovery**
 - Home feed with multiple sort options (For You, Newest, Popular, Trending)
 - Search functionality with debounced input
@@ -112,6 +122,7 @@ StackCircle frontend is the user interface for a technical discussion platform, 
 
 ### Key Dependencies
 - **axios** (1.13.5) - HTTP client
+- **socket.io-client** (4.x) - WebSocket client for real-time notifications
 - **date-fns** (4.1.0) - Date utilities
 - **lucide-react** (0.575.0) - Icon library
 - **@uiw/react-md-editor** (4.0.11) - Markdown editor
@@ -339,7 +350,7 @@ We welcome contributions! Please read our [CONTRIBUTING.md](./docs/CONTRIBUTING.
 ## Roadmap
 
 - [x] User following system
-- [ ] Real-time notifications with WebSockets
+- [x] Real-time notifications with WebSockets
 - [ ] Advanced search with filters
 - [ ] Bookmarking system
 - [ ] Badge and reputation system

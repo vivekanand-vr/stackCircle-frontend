@@ -8,7 +8,6 @@
 
 import React from 'react';
 import { useParams } from 'next/navigation';
-import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/layout/PageHeader';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import { Button } from '@/components/ui/Button';
@@ -38,14 +37,11 @@ export default function UserProfileViewPage() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-base-200">
-        <Navbar />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="mb-6 sm:mb-8">
-            <PageHeader title="User Profile" subtitle="Loading..." backTitle="Back" />
-          </div>
-          <ProfileCardSkeleton />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="mb-6 sm:mb-8">
+          <PageHeader title="User Profile" subtitle="Loading..." backTitle="Back" />
         </div>
+        <ProfileCardSkeleton />
       </div>
     );
   }
@@ -53,8 +49,7 @@ export default function UserProfileViewPage() {
   // Error state
   if (error || !user) {
     return (
-      <div className="min-h-screen bg-base-200">
-        <Navbar />
+      <>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="mb-6 sm:mb-8">
             <PageHeader title="User Profile" subtitle="Error loading profile" backTitle="Back" />
@@ -63,7 +58,7 @@ export default function UserProfileViewPage() {
             <span>{error || 'User not found'}</span>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -71,8 +66,7 @@ export default function UserProfileViewPage() {
     user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.username;
 
   return (
-    <div className="min-h-screen bg-base-200">
-      <Navbar />
+    <>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
         <div className="mb-6 sm:mb-8">
@@ -234,6 +228,6 @@ export default function UserProfileViewPage() {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

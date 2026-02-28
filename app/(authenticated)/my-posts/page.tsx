@@ -11,7 +11,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { ChevronDown, Plus, FileText, Trash2 } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
 import PostCard from '@/components/posts/PostCard';
 import PageHeader from '@/components/layout/PageHeader';
 import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
@@ -67,10 +66,7 @@ export default function MyPostsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-base-200">
-      {/* Navbar */}
-      <Navbar />
-
+    <>
       {/* Main Content */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="space-y-6">
@@ -160,6 +156,6 @@ export default function MyPostsPage() {
         icon={<Trash2 className="w-4 h-4" />}
         isLoading={isDeleting}
       />
-    </div>
+    </>
   );
 }

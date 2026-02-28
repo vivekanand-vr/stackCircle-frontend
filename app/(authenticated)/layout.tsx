@@ -3,6 +3,7 @@
  *
  * Centralized authentication guard for all protected routes
  * Redirects to /login if user is not authenticated
+ * Includes persistent Navbar across all authenticated pages
  */
 
 'use client';
@@ -10,10 +11,15 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
+import { useTour } from '@/hooks/useTour';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import Navbar from '@/components/layout/Navbar';
+
 
 export default function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+    const { isTourActive, hasCompletedTour, startTour, completeTour, skipTour, resetTour, isMobile } =
+      useTour();
   const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
@@ -33,5 +39,10 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
     return null;
   }
 
-  return <>{children}</>;
+  return (
+    <div className="min-h-screen bg-base-200">
+      <Navbar />
+      {children}
+    </div>
+  );
 }

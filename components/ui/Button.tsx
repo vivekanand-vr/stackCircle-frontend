@@ -22,9 +22,9 @@ const buttonVariants = cva(
           'border-2 border-primary bg-transparent text-primary hover:bg-primary/10 focus-visible:ring-primary active:scale-95',
         ghost:
           'bg-transparent hover:bg-base-200 text-base-content focus-visible:ring-primary/50 active:scale-95',
-        danger: 'bg-error text-red-500 hover:opacity-90 focus-visible:ring-error active:scale-95',
+        danger: 'bg-error text-white hover:opacity-90 focus-visible:ring-error active:scale-95',
         success:
-          'bg-success text-green-500 hover:opacity-90 focus-visible:ring-success active:scale-95',
+          'bg-success text-white hover:opacity-90 focus-visible:ring-success active:scale-95',
         link: 'text-primary underline-offset-4 hover:underline hover:opacity-80',
       },
       size: {

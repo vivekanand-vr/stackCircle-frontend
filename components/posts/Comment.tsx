@@ -5,15 +5,12 @@
 
 'use client';
 
-import { useState } from 'react';
-import { formatDistanceToNow } from 'date-fns';
 import { ThumbsUp, ThumbsDown, MoreVertical, Trash2, Flag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { CommentDropdown } from '@/components/posts/CommentDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
-import { useManageComment } from '@/hooks';
-import { useAuth } from '@/lib/context/AuthContext';
+import { useComment } from '@/hooks';
 
 interface CommentProps {
   id: string;
@@ -53,89 +50,47 @@ export default function Comment({
   onDelete,
   onEdit,
 }: CommentProps) {
-  const { user } = useAuth();
-  const [showReplyBox, setShowReplyBox] = useState(false);
-  const [replyContent, setReplyContent] = useState('');
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const [deleteCommentId, setDeleteCommentId] = useState<string | null>(null);
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [editedContent, setEditedContent] = useState(content);
-  const [reportCommentId, setReportCommentId] = useState<string | null>(null);
-
-  const { userVote, isDeleting, isEditing, handleVote, handleDelete, handleEdit, handleReport } =
-    useManageComment(id);
-
-  const timeAgo = formatDistanceToNow(new Date(createdAt), { addSuffix: true });
-  const isOwnComment = user?.id === author.id;
-
-  const handleVoteClick = (type: 'up' | 'down') => {
-    handleVote(type);
-    onVote?.(id, type);
-  };
-
-  const handleDeleteClick = () => {
-    setDeleteCommentId(id);
-  };
-
-  const handleConfirmDelete = async () => {
-    try {
-      await handleDelete();
-      onDelete?.(id);
-      setDeleteCommentId(null); // Close modal on success
-    } catch (error) {
-      console.error('Failed to delete comment:', error);
-      alert('Failed to delete comment. Please try again.');
-    }
-  };
-
-  const handleEditClick = () => {
-    setIsEditMode(true);
-    setEditedContent(content);
-    setOpenDropdownId(null);
-  };
-
-  const handleSaveEdit = async () => {
-    if (editedContent.trim() && editedContent !== content) {
-      try {
-        await handleEdit(editedContent);
-        onEdit?.(id, editedContent);
-        setIsEditMode(false);
-      } catch (error) {
-        console.error('Failed to edit comment:', error);
-        alert('Failed to edit comment. Please try again.');
-      }
-    } else {
-      setIsEditMode(false);
-    }
-  };
-
-  const handleCancelEdit = () => {
-    setIsEditMode(false);
-    setEditedContent(content);
-  };
-
-  const handleReportClick = () => {
-    setReportCommentId(id);
-  };
-
-  const handleConfirmReport = async () => {
-    try {
-      await handleReport('User reported this comment');
-      setReportCommentId(null);
-      alert('Comment reported successfully. Our moderation team will review it.');
-    } catch (error) {
-      console.error('Failed to report comment:', error);
-      alert('Failed to report comment. Please try again.');
-    }
-  };
-
-  const handleReplySubmit = () => {
-    if (replyContent.trim()) {
-      onReply?.(id, replyContent);
-      setReplyContent('');
-      setShowReplyBox(false);
-    }
-  };
+  const {
+    timeAgo,
+    isOwnComment,
+    userVote,
+    showReplyBox,
+    replyContent,
+    isDropdownOpen,
+    isDeleteModalOpen,
+    isEditMode,
+    editedContent,
+    isReportModalOpen,
+    isDeleting,
+    isEditing,
+    setReplyContent,
+    setEditedContent,
+    toggleDropdown,
+    closeDropdown,
+    toggleReplyBox,
+    closeReplyBox,
+    handleVoteClick,
+    handleDeleteClick,
+    handleConfirmDelete,
+    closeDeleteModal,
+    handleEditClick,
+    handleSaveEdit,
+    handleCancelEdit,
+    handleReportClick,
+    handleConfirmReport,
+    closeReportModal,
+    handleReplySubmit,
+    renderWithMentions,
+  } = useComment({
+    id,
+    content,
+    authorId: author.id,
+    createdAt,
+    onReply,
+    onVote,
+    onDelete,
+    onEdit,
+  });
 
   return (
     <div className="group relative">
@@ -180,15 +135,15 @@ export default function Comment({
           {/* Three-dot Menu */}
           <div className="relative shrink-0">
             <button
-              onClick={() => setOpenDropdownId(openDropdownId === id ? null : id)}
+              onClick={toggleDropdown}
               className="text-base-content/60 hover:text-base-content transition-colors p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
             >
               <MoreVertical className="w-4 h-4" />
             </button>
-            {openDropdownId === id && (
+            {isDropdownOpen && (
               <CommentDropdown
                 isOpen={true}
-                onClose={() => setOpenDropdownId(null)}
+                onClose={closeDropdown}
                 onEdit={handleEditClick}
                 onDelete={handleDeleteClick}
                 onReport={handleReportClick}
@@ -201,7 +156,7 @@ export default function Comment({
         {/* Comment Content */}
         {!isEditMode ? (
           <div className="text-base-content/80 text-xs sm:text-sm mb-2 sm:mb-3 leading-relaxed wrap-break-word whitespace-pre-wrap">
-            {content}
+            {renderWithMentions(content)}
           </div>
         ) : (
           <div className="mb-2 sm:mb-3">
@@ -253,7 +208,7 @@ export default function Comment({
           {/* Reply Button - Only show for top-level comments */}
           {!isReply && (
             <button
-              onClick={() => setShowReplyBox(!showReplyBox)}
+              onClick={toggleReplyBox}
               className="text-base-content/60 hover:text-primary text-xs font-medium transition-colors px-2"
             >
               Reply
@@ -275,7 +230,7 @@ export default function Comment({
               <Button onClick={handleReplySubmit} variant="primary" size="sm">
                 Post Reply
               </Button>
-              <Button onClick={() => setShowReplyBox(false)} variant="ghost" size="sm">
+              <Button onClick={closeReplyBox} variant="ghost" size="sm">
                 Cancel
               </Button>
             </div>
@@ -302,8 +257,8 @@ export default function Comment({
 
       {/* Delete Confirmation Modal */}
       <ConfirmationModal
-        isOpen={deleteCommentId !== null}
-        onClose={() => setDeleteCommentId(null)}
+        isOpen={isDeleteModalOpen}
+        onClose={closeDeleteModal}
         onConfirm={handleConfirmDelete}
         title="Delete Comment"
         description="Are you sure you want to delete this comment? This action cannot be undone."
@@ -316,8 +271,8 @@ export default function Comment({
 
       {/* Report Confirmation Modal */}
       <ConfirmationModal
-        isOpen={reportCommentId !== null}
-        onClose={() => setReportCommentId(null)}
+        isOpen={isReportModalOpen}
+        onClose={closeReportModal}
         onConfirm={handleConfirmReport}
         title="Report Comment"
         description="Are you sure you want to report this comment? Our moderation team will review it."

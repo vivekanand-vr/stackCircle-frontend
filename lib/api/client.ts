@@ -59,7 +59,7 @@ apiClient.interceptors.response.use(
   async (error: AxiosError<ApiResponse>) => {
     // Log error in development
     if (process.env.NODE_ENV === 'development') {
-      console.error('❌ API Error:', {
+      console.error('API Error:', {
         status: error.response?.status,
         url: error.config?.url,
         message: error.response?.data?.message || error.message,
@@ -69,7 +69,7 @@ apiClient.interceptors.response.use(
 
     // Handle 403 Forbidden - Clear auth and redirect to login
     if (error.response?.status === 403) {
-      console.warn('⚠️ Forbidden - clearing auth data');
+      console.warn('Forbidden - clearing auth data');
       clearAuthData();
 
       // Redirect to login page
