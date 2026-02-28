@@ -5,11 +5,14 @@
 
 'use client';
 
+import React, { useRef } from 'react';
 import { ThumbsUp, ThumbsDown, MoreVertical, Trash2, Flag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { CommentDropdown } from '@/components/posts/CommentDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
+import MentionDropdown from '@/components/posts/MentionDropdown';
+import { useMentionInput } from '@/hooks/useMentionInput';
 import { useComment } from '@/hooks';
 
 interface CommentProps {
@@ -92,6 +95,51 @@ export default function Comment({
     onEdit,
   });
 
+  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const replyTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const {
+    showDropdown,
+    suggestions,
+    isLoading,
+    selectedIndex,
+    dropdownPosition,
+    handleChange,
+    handleKeyPress,
+    handleMentionSelect,
+    updateDropdownPosition,
+  } = useMentionInput({
+    textareaRef: editTextareaRef,
+    value: editedContent,
+    onChange: setEditedContent,
+    minChars: 2,
+    maxSuggestions: 5,
+    debounceDelay: 300,
+    dropdownWidth: 256,
+    verticalOffset: 0,
+  });
+
+  const {
+    showDropdown: showReplyDropdown,
+    suggestions: replySuggestions,
+    isLoading: isReplyLoading,
+    selectedIndex: replySelectedIndex,
+    dropdownPosition: replyDropdownPosition,
+    handleChange: handleReplyChange,
+    handleKeyPress: handleReplyKeyPress,
+    handleMentionSelect: handleReplyMentionSelect,
+    updateDropdownPosition: updateReplyDropdownPosition,
+  } = useMentionInput({
+    textareaRef: replyTextareaRef,
+    value: replyContent,
+    onChange: setReplyContent,
+    minChars: 2,
+    maxSuggestions: 5,
+    debounceDelay: 300,
+    dropdownWidth: 256,
+    verticalOffset: 0,
+  });
+
   return (
     <div className="group relative">
       <div className="bg-base-100 rounded-lg border border-base-300 p-3 sm:p-4 hover:border-primary/30 transition-all">
@@ -114,11 +162,6 @@ export default function Comment({
                 <span className="text-primary hover:text-primary/80 font-medium text-xs sm:text-sm cursor-pointer truncate">
                   {author.username}
                 </span>
-                {isAccepted && (
-                  <span className="text-xs bg-success/10 text-success px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap">
-                    ✓ Accepted
-                  </span>
-                )}
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-base-content/60 flex-wrap">
                 {author.reputation !== undefined && (
@@ -159,14 +202,30 @@ export default function Comment({
             {renderWithMentions(content)}
           </div>
         ) : (
-          <div className="mb-2 sm:mb-3">
+          <div className="mb-2 sm:mb-3 relative">
             <textarea
+              ref={editTextareaRef}
               value={editedContent}
-              onChange={(e) => setEditedContent(e.target.value)}
+              onChange={handleChange}
+              onKeyDown={handleKeyPress}
+              onClick={updateDropdownPosition}
+              onKeyUp={updateDropdownPosition}
               rows={3}
               className="w-full px-2 sm:px-3 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none text-xs sm:text-sm"
             />
-            <div className="flex gap-2 mt-2">
+
+            {showDropdown && (
+              <MentionDropdown
+                users={suggestions}
+                isLoading={isLoading}
+                selectedIndex={selectedIndex}
+                position={dropdownPosition}
+                onSelect={handleMentionSelect}
+                query=""
+              />
+            )}
+
+            <div className="flex gap-2 mt-2 justify-end">
               <Button onClick={handleSaveEdit} variant="primary" size="sm" disabled={isEditing}>
                 {isEditing ? 'Saving...' : 'Save'}
               </Button>
@@ -218,15 +277,31 @@ export default function Comment({
 
         {/* Reply Box */}
         {showReplyBox && (
-          <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-base-200/50 rounded-lg border border-base-300">
+          <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-base-200/50 rounded-lg border border-base-300 relative">
             <textarea
+              ref={replyTextareaRef}
               value={replyContent}
-              onChange={(e) => setReplyContent(e.target.value)}
+              onChange={handleReplyChange}
+              onKeyDown={handleReplyKeyPress}
+              onClick={updateReplyDropdownPosition}
+              onKeyUp={updateReplyDropdownPosition}
               placeholder="Write your reply..."
               rows={3}
               className="w-full px-2 sm:px-3 py-2 bg-base-200 text-base-content rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none placeholder:text-base-content/50 text-xs sm:text-sm"
             />
-            <div className="flex gap-2 mt-2">
+
+            {showReplyDropdown && (
+              <MentionDropdown
+                users={replySuggestions}
+                isLoading={isReplyLoading}
+                selectedIndex={replySelectedIndex}
+                position={replyDropdownPosition}
+                onSelect={handleReplyMentionSelect}
+                query=""
+              />
+            )}
+
+            <div className="flex gap-2 mt-2 justify-end">
               <Button onClick={handleReplySubmit} variant="primary" size="sm">
                 Post Reply
               </Button>
