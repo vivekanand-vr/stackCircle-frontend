@@ -113,7 +113,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     newSocket.on('connect_error', (error) => {
       reconnectAttemptsRef.current += 1;
       console.error(
-        `❌ WebSocket connection error (attempt ${reconnectAttemptsRef.current}/${SOCKET_CONFIG.RECONNECTION_ATTEMPTS}):`,
+        `WebSocket connection error (attempt ${reconnectAttemptsRef.current}/${SOCKET_CONFIG.RECONNECTION_ATTEMPTS}):`,
         error.message
       );
 

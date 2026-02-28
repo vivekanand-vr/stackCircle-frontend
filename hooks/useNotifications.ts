@@ -7,7 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { NotificationService } from '@/lib/api/services/notification.service';
-import type { Notification, NotificationType } from '@/lib/types/notification.types';
+import type { Notification } from '@/lib/types/notification.types';
 import { toast } from '@/lib/utils/toast';
 
 export interface UseNotificationsReturn {
@@ -207,7 +207,9 @@ export function useNotifications(): UseNotificationsReturn {
       setNotifications((prev) => [notification, ...prev]);
 
       // Show toast notification
-      toast.info(`New notification: ${notification.message}`);
+      toast.info(
+        `New notification: ${notification.sender.firstName} ${notification.sender.lastName} ${notification.message}`
+      );
     };
 
     onNotificationReceived(handleNewNotification);
