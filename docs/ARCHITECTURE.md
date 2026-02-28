@@ -112,7 +112,8 @@ ideas-indpro-ui/
 │   ├── useLogin.ts              # Login logic
 │   ├── useRegister.ts           # Registration logic
 │   ├── useProfile.ts            # Profile logic
-│   └── useMyPosts.ts            # User posts logic
+│   ├── useMyPosts.ts            # User posts logic
+│   └── useNotifications.ts      # Notifications logic with smart polling
 │
 ├── lib/                          # Core Library
 │   ├── api/                     # API Layer
@@ -123,17 +124,21 @@ ideas-indpro-ui/
 │   │       ├── post.service.ts  # Posts API
 │   │       ├── comment.service.ts # Comments API
 │   │       ├── user.service.ts  # Users API
-│   │       └── upload.service.ts # File uploads API
+│   │       ├── upload.service.ts # File uploads API
+│   │       └── notification.service.ts # Notifications API
 │   ├── context/                 # React Context Providers
 │   │   ├── AuthContext.tsx      # Authentication state
-│   │   └── ThemeContext.tsx     # Theme state (dark/light)
+│   │   ├── ThemeContext.tsx     # Theme state (dark/light)
+│   │   ├── TourContext.tsx      # Guided tour state
+│   │   └── NotificationContext.tsx # WebSocket notifications
 │   ├── hooks/                   # Utility Hooks
 │   │   ├── useDebounce.ts       # Debounce hook
 │   │   └── useLocalStorage.ts   # LocalStorage hook
 │   ├── types/                   # TypeScript Type Definitions
 │   │   ├── common.types.ts      # Common types (ApiResponse, Pagination, etc.)
 │   │   ├── post.types.ts        # Post-related types
-│   │   └── user.types.ts        # User-related types
+│   │   ├── user.types.ts        # User-related types
+│   │   └── notification.types.ts # Notification-related types
 │   ├── utils/                   # Utility Functions
 │   │   ├── constants.ts         # App constants
 │   │   ├── formatting.ts        # Text formatting utils
@@ -577,6 +582,8 @@ Global state is managed with React Context:
 
 - **AuthContext**: User authentication state
 - **ThemeContext**: Dark/light theme state
+- **TourContext**: Guided tour state management
+- **NotificationContext**: WebSocket connection and real-time notifications
 
 **Example: AuthContext Usage**
 
@@ -812,6 +819,59 @@ Component Re-renders
 - Log errors for debugging
 - Provide fallback UI
 
+## Real-time Notifications
+
+The application implements a hybrid notification system combining WebSocket and smart polling:
+
+### WebSocket (Primary)
+- **Socket.IO** integration for real-time notifications
+- Automatic reconnection with max 3 attempts
+- Event-based notification delivery
+- Connection status indicator in UI
+- Can be disabled via environment variable
+
+### Smart Polling (Fallback)
+- Activates when WebSocket is disabled or disconnected
+- Polls unread count every 3 minutes (configurable)
+- **Page Visibility API** integration:
+  - Pauses polling when tab is hidden
+  - Resumes and refetches when tab becomes visible
+- Zero overhead when WebSocket is active
+
+### Configuration
+```typescript
+// config/env.ts
+SOCKET_CONFIG: {
+  ENABLED: true,
+  RECONNECTION_ATTEMPTS: 3,
+  TIMEOUT: 10000,
+}
+
+NOTIFICATION_POLLING_CONFIG: {
+  ENABLED: true,
+  INTERVAL: 3 * 60 * 1000, // 3 minutes
+  PAUSE_WHEN_HIDDEN: true,
+  REFETCH_ON_VISIBLE: true,
+}
+```
+
+### Notification Flow
+```
+User Login
+    ↓
+NotificationContext initializes
+    ↓
+WebSocket connects (if enabled)
+    ↓
+Fetch unread count
+    ↓
+[If WebSocket OFF]
+    ↓
+Smart polling activates
+    ↓
+Poll every 3 min (pause when tab hidden)
+```
+
 ## Conclusion
 
 This architecture promotes:
@@ -820,6 +880,7 @@ This architecture promotes:
 - **Type Safety**: Compile-time error checking
 - **Developer Experience**: Intuitive patterns and conventions
 - **Performance**: Optimized rendering and data fetching
+- **Real-time Updates**: WebSocket with smart polling fallback
 - **Accessibility**: Mobile-responsive and keyboard-friendly
 
 For setup instructions, see [SETUP.md](./SETUP.md).  

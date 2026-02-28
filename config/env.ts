@@ -3,6 +3,15 @@
  * 
  * Centralized configuration for environment variables and app settings
  * 
+ * Notification System:
+ * - Primary: WebSocket for real-time updates (configurable via SOCKET_CONFIG)
+ * - Fallback: Smart polling when WebSocket is disabled/disconnected (NOTIFICATION_POLLING_CONFIG)
+ * - Smart polling features:
+ *   • Only active when WebSocket is unavailable
+ *   • Pauses when browser tab is hidden (saves resources)
+ *   • Resumes and refetches when tab becomes visible
+ *   • Default interval: 3 minutes (configurable)
+ * 
  * WebSocket Configuration:
  * - To disable WebSocket: Set NEXT_PUBLIC_SOCKET_ENABLED=false in .env.local
  * - To change socket URL: Set NEXT_PUBLIC_SOCKET_URL in .env.local
@@ -27,6 +36,14 @@ export const SOCKET_CONFIG = {
   RECONNECTION_ATTEMPTS: 3, // Only 3 attempts to avoid excessive requests
   TIMEOUT: 10000, // 10 seconds connection timeout
   TRANSPORTS: ['websocket', 'polling'] as const,
+} as const;
+
+// Notification Polling Configuration (Fallback when WebSocket is disabled/disconnected)
+export const NOTIFICATION_POLLING_CONFIG = {
+  ENABLED: true, // Smart polling - only active when WebSocket is off
+  INTERVAL: 3 * 60 * 1000, // 3 minutes (in milliseconds)
+  PAUSE_WHEN_HIDDEN: true, // Pause polling when tab is hidden (Page Visibility API)
+  REFETCH_ON_VISIBLE: true, // Refetch immediately when tab becomes visible
 } as const;
 
 // App Configuration

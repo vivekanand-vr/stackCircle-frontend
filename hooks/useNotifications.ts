@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { NotificationService } from '@/lib/api/services/notification.service';
+import { NOTIFICATION_POLLING_CONFIG } from '@/config/env';
 import type { Notification } from '@/lib/types/notification.types';
 import { toast } from '@/lib/utils/toast';
 
@@ -30,8 +31,14 @@ export interface UseNotificationsReturn {
 }
 
 export function useNotifications(): UseNotificationsReturn {
-  const { unreadCount, setUnreadCount, onNotificationReceived, offNotificationReceived } =
-    useNotificationSocket();
+  const {
+    unreadCount,
+    setUnreadCount,
+    onNotificationReceived,
+    offNotificationReceived,
+    isConnected: isSocketConnected,
+    isEnabled: isSocketEnabled,
+  } = useNotificationSocket();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -218,6 +225,73 @@ export function useNotifications(): UseNotificationsReturn {
       offNotificationReceived(handleNewNotification);
     };
   }, [onNotificationReceived, offNotificationReceived]);
+
+  /**
+   * Smart Polling for Unread Count
+   * - Only polls when WebSocket is disabled or disconnected
+   * - Pauses when tab is hidden (Page Visibility API)
+   * - Refetches when tab becomes visible
+   * - Configurable via NOTIFICATION_POLLING_CONFIG
+   */
+  useEffect(() => {
+    // Check if polling is enabled
+    if (!NOTIFICATION_POLLING_CONFIG.ENABLED) {
+      return;
+    }
+
+    // Don't poll if WebSocket is connected and working
+    if (isSocketEnabled && isSocketConnected) return;
+
+    let intervalId: NodeJS.Timeout | null = null;
+
+    // Poll function
+    const poll = () => refreshUnreadCount();
+
+    // Start polling
+    const startPolling = () => {
+      if (intervalId) return; // Already polling
+      poll(); // Initial fetch
+      intervalId = setInterval(poll, NOTIFICATION_POLLING_CONFIG.INTERVAL);
+    };
+
+    // Stop polling
+    const stopPolling = () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    // Handle tab visibility changes
+    const handleVisibilityChange = () => {
+      if (!NOTIFICATION_POLLING_CONFIG.PAUSE_WHEN_HIDDEN) return;
+
+      if (document.hidden) {
+        stopPolling();
+      } else {
+        if (NOTIFICATION_POLLING_CONFIG.REFETCH_ON_VISIBLE) {
+          poll(); // Immediate fetch
+        }
+        startPolling();
+      }
+    };
+
+    // Start polling immediately
+    startPolling();
+
+    // Listen for visibility changes
+    if (NOTIFICATION_POLLING_CONFIG.PAUSE_WHEN_HIDDEN) {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    // Cleanup
+    return () => {
+      stopPolling();
+      if (NOTIFICATION_POLLING_CONFIG.PAUSE_WHEN_HIDDEN) {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+  }, [isSocketEnabled, isSocketConnected, refreshUnreadCount]);
 
   /**
    * Initial fetch - only fetch unread count, not notifications
