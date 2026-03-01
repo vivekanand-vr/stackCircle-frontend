@@ -45,6 +45,18 @@ export const usePostFilters = ({ initialFilters = {}, isOpen }: UsePostFiltersPr
   const debouncedTagSearch = useDebounce(tagSearch, 300);
   const debouncedAuthorSearch = useDebounce(authorSearch, 300);
 
+  // Sync local state when modal opens or initial filters change
+  useEffect(() => {
+    if (!isOpen) return;
+
+    setSelectedTags(initialFilters.tags || []);
+    setSelectedAuthorId(initialFilters.authorId);
+    setSelectedAuthor((prev) =>
+      initialFilters.authorId && prev?.id === initialFilters.authorId ? prev : null
+    );
+    setSelectedType(initialFilters.type);
+  }, [initialFilters.authorId, initialFilters.tags, initialFilters.type, isOpen]);
+
   // Close dropdowns when modal closes
   useEffect(() => {
     if (!isOpen) {
@@ -163,13 +175,19 @@ export const usePostFilters = ({ initialFilters = {}, isOpen }: UsePostFiltersPr
   };
 
   // Clear all filters
-  const clearAllFilters = () => {
+  const clearAllFilters = (): PostFilters => {
     setSelectedTags([]);
     setSelectedAuthorId(undefined);
     setSelectedAuthor(null);
     setSelectedType(undefined);
     setTagSearch('');
     setAuthorSearch('');
+
+    return {
+      tags: undefined,
+      authorId: undefined,
+      type: undefined,
+    };
   };
 
   // Get current filters
@@ -211,4 +229,4 @@ export const usePostFilters = ({ initialFilters = {}, isOpen }: UsePostFiltersPr
     clearAllFilters,
     getCurrentFilters,
   };
-};
+};;

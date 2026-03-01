@@ -19,6 +19,8 @@ import { Input } from '@/components/ui/Input';
 import Chip from '@/components/ui/Chip';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { usePostFilters } from '@/hooks/usePostFilters';
+import TagDropdownSkeleton from '@/components/shimmer/TagDropdownSkeleton';
+import AuthorDropdownSkeleton from '@/components/shimmer/AuthorDropdownSkeleton';
 
 interface PostFilterModalProps {
   isOpen: boolean;
@@ -83,7 +85,9 @@ export default function PostFilterModal({
   };
 
   const handleClear = () => {
-    clearAllFilters();
+    const clearedFilters = clearAllFilters();
+    onApply(clearedFilters);
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -131,14 +135,6 @@ export default function PostFilterModal({
                 value={tagSearch}
                 onChange={(e) => setTagSearch(e.target.value)}
                 onFocus={() => setShowTagDropdown(true)}
-                onBlur={(e) => {
-                  // Delay to allow click on dropdown items
-                  setTimeout(() => {
-                    if (!e.currentTarget.contains(document.activeElement)) {
-                      setShowTagDropdown(false);
-                    }
-                  }, 200);
-                }}
                 placeholder="Search tags..."
                 leftIcon={<Search className="w-4 h-4" />}
                 fullWidth
@@ -147,9 +143,7 @@ export default function PostFilterModal({
               {showTagDropdown && (
                 <div className="absolute top-full left-0 right-0 mt-1 bg-base-100 border border-base-300 rounded-lg shadow-xl max-h-60 overflow-y-auto z-50">
                   {isLoadingTags ? (
-                    <div className="p-4 text-center text-base-content/60 text-sm">
-                      Loading tags...
-                    </div>
+                    <TagDropdownSkeleton count={5} />
                   ) : tags.length === 0 ? (
                     <div className="p-4 text-center text-base-content/60 text-sm">
                       No tags found
@@ -205,14 +199,6 @@ export default function PostFilterModal({
                   value={authorSearch}
                   onChange={(e) => setAuthorSearch(e.target.value)}
                   onFocus={() => setShowAuthorDropdown(true)}
-                  onBlur={(e) => {
-                    // Delay to allow click on dropdown items
-                    setTimeout(() => {
-                      if (!e.currentTarget.contains(document.activeElement)) {
-                        setShowAuthorDropdown(false);
-                      }
-                    }, 200);
-                  }}
                   placeholder="Search by username..."
                   leftIcon={<Search className="w-4 h-4" />}
                   fullWidth
@@ -221,9 +207,7 @@ export default function PostFilterModal({
                 {showAuthorDropdown && (
                   <div className="absolute top-full left-0 right-0 mt-1 bg-base-100 border border-base-300 rounded-lg shadow-xl max-h-60 overflow-y-auto z-50">
                     {isLoadingAuthors ? (
-                      <div className="p-4 text-center text-base-content/60 text-sm">
-                        Loading users...
-                      </div>
+                      <AuthorDropdownSkeleton count={5} />
                     ) : authors.length === 0 ? (
                       <div className="p-4 text-center text-base-content/60 text-sm">
                         No users found
