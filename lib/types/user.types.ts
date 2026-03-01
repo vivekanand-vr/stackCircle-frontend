@@ -34,6 +34,7 @@ export interface User {
   reputation: number;
   role?: UserRole;
   status?: UserStatus;
+  isSystem?: boolean; // System user with authority to edit/delete any post or comment
   emailVerified?: boolean;
   phoneVerified?: boolean;
   lastSeenAt?: string;

@@ -5,7 +5,7 @@
 import { User } from '@/lib/types/user.types';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { LogOut, Settings, User as UserIcon, FileText, HelpCircle } from 'lucide-react';
+import { LogOut, Settings, User as UserIcon, FileText, HelpCircle, Files } from 'lucide-react';
 
 interface ProfileDropdownProps {
   isOpen: boolean;
@@ -81,6 +81,21 @@ export function ProfileDropdown({
         >
           My Posts
         </Button>
+        {/* TODO: Create a SystemGuard component which will check the boolean and render the children or else null */}
+        {user.isSystem && (
+          <Button
+            variant="ghost"
+            size="md"
+            className="w-full justify-start px-4 py-2.5 text-sm text-base-content hover:bg-accent/10"
+            iconLeft={<Files className="h-5 w-5 text-base-content/70" />}
+            onClick={() => {
+              onNavigate('/posts');
+              onClose();
+            }}
+          >
+            All Posts
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="md"

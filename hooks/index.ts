@@ -9,6 +9,7 @@ export { useLogin } from './useLogin';
 export { useRegister } from './useRegister';
 export { useHomeFeed } from './useHomeFeed';
 export { useMyPosts } from './useMyPosts';
+export { useAllPosts } from './useAllPosts';
 export { useManageComment } from './useManageComment';
 export { useUsersList } from './useUsersList';
 export { useUserProfile } from './useUserProfile';
