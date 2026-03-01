@@ -17,3 +17,4 @@ export { useTour } from '@/lib/context/TourContext';
 export { useNotifications } from './useNotifications';
 export { useMentions } from './useMentions';
 export { useComment } from './useComment';
+export { usePostFilters } from './usePostFilters';

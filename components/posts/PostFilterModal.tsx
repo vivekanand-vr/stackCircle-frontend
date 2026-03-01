@@ -5,7 +5,6 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
 import {
   X,
   Search,
@@ -13,15 +12,13 @@ import {
   Tag as TagIcon,
   User as UserIcon,
   FileType as FileTypeIcon,
+  FolderOpen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import Chip from '@/components/ui/Chip';
 import { Dropdown } from '@/components/ui/Dropdown';
-import { TagService, type Tag } from '@/lib/api/services/tag.service';
-import { UserService } from '@/lib/api/services/user.service';
-import type { User } from '@/lib/types/user.types';
-import { useDebounce } from '@/hooks/useDebounce';
+import { usePostFilters } from '@/hooks/usePostFilters';
 
 interface PostFilterModalProps {
   isOpen: boolean;
@@ -51,157 +48,42 @@ export default function PostFilterModal({
   onApply,
   currentFilters,
 }: PostFilterModalProps) {
-  const [selectedTags, setSelectedTags] = useState<string[]>(currentFilters.tags || []);
-  const [selectedAuthorId, setSelectedAuthorId] = useState<string | undefined>(
-    currentFilters.authorId
-  );
-  const [selectedAuthor, setSelectedAuthor] = useState<User | null>(null);
-  const [selectedType, setSelectedType] = useState<string | undefined>(currentFilters.type);
-
-  const [tagSearch, setTagSearch] = useState('');
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [isLoadingTags, setIsLoadingTags] = useState(false);
-  const [showTagDropdown, setShowTagDropdown] = useState(false);
-
-  const [authorSearch, setAuthorSearch] = useState('');
-  const [authors, setAuthors] = useState<User[]>([]);
-  const [isLoadingAuthors, setIsLoadingAuthors] = useState(false);
-  const [showAuthorDropdown, setShowAuthorDropdown] = useState(false);
-
-  const debouncedTagSearch = useDebounce(tagSearch, 300);
-  const debouncedAuthorSearch = useDebounce(authorSearch, 300);
-
-  // Close dropdowns when modal closes
-  useEffect(() => {
-    if (!isOpen) {
-      setShowTagDropdown(false);
-      setShowAuthorDropdown(false);
-    }
-  }, [isOpen]);
-
-  // Close tag dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (showTagDropdown && !target.closest('.tag-dropdown-container')) {
-        setShowTagDropdown(false);
-      }
-    };
-
-    if (showTagDropdown) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showTagDropdown]);
-
-  // Close author dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (showAuthorDropdown && !target.closest('.author-dropdown-container')) {
-        setShowAuthorDropdown(false);
-      }
-    };
-
-    if (showAuthorDropdown) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showAuthorDropdown]);
-
-  // Fetch tags
-  useEffect(() => {
-    const fetchTags = async () => {
-      try {
-        setIsLoadingTags(true);
-        const response = await TagService.getTags({
-          page: 1,
-          limit: 20,
-          search: debouncedTagSearch || undefined,
-          sortBy: 'postCount',
-          sortOrder: 'desc',
-        });
-        setTags(response.tags);
-      } catch (error) {
-        console.error('Failed to fetch tags:', error);
-      } finally {
-        setIsLoadingTags(false);
-      }
-    };
-
-    if (showTagDropdown) {
-      fetchTags();
-    }
-  }, [debouncedTagSearch, showTagDropdown]);
-
-  // Fetch authors
-  useEffect(() => {
-    const fetchAuthors = async () => {
-      try {
-        setIsLoadingAuthors(true);
-        const response = await UserService.getAllUsers({
-          page: 1,
-          limit: 10,
-          search: debouncedAuthorSearch || undefined,
-        });
-        setAuthors(response.users);
-      } catch (error) {
-        console.error('Failed to fetch authors:', error);
-      } finally {
-        setIsLoadingAuthors(false);
-      }
-    };
-
-    if (showAuthorDropdown) {
-      fetchAuthors();
-    }
-  }, [debouncedAuthorSearch, showAuthorDropdown]);
-
-  const toggleTag = (tagName: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tagName) ? prev.filter((t) => t !== tagName) : [...prev, tagName]
-    );
-  };
-
-  const removeTag = (tagName: string) => {
-    setSelectedTags((prev) => prev.filter((t) => t !== tagName));
-  };
-
-  const selectAuthor = (author: User) => {
-    setSelectedAuthor(author);
-    setSelectedAuthorId(author.id);
-    setAuthorSearch('');
-    setShowAuthorDropdown(false);
-  };
-
-  const clearAuthor = () => {
-    setSelectedAuthor(null);
-    setSelectedAuthorId(undefined);
-    setAuthorSearch('');
-  };
+  const {
+    // Tag state
+    selectedTags,
+    tagSearch,
+    tags,
+    isLoadingTags,
+    showTagDropdown,
+    setTagSearch,
+    setShowTagDropdown,
+    toggleTag,
+    removeTag,
+    // Author state
+    selectedAuthor,
+    authorSearch,
+    authors,
+    isLoadingAuthors,
+    showAuthorDropdown,
+    setAuthorSearch,
+    setShowAuthorDropdown,
+    selectAuthor,
+    clearAuthor,
+    // Type state
+    selectedType,
+    setSelectedType,
+    // Actions
+    clearAllFilters,
+    getCurrentFilters,
+  } = usePostFilters({ initialFilters: currentFilters, isOpen });
 
   const handleApply = () => {
-    onApply({
-      tags: selectedTags.length > 0 ? selectedTags : undefined,
-      authorId: selectedAuthorId,
-      type: selectedType,
-    });
+    onApply(getCurrentFilters());
     onClose();
   };
 
   const handleClear = () => {
-    setSelectedTags([]);
-    setSelectedAuthorId(undefined);
-    setSelectedAuthor(null);
-    setSelectedType(undefined);
-    setTagSearch('');
-    setAuthorSearch('');
+    clearAllFilters();
   };
 
   if (!isOpen) return null;
@@ -212,9 +94,9 @@ export default function PostFilterModal({
       <div className="fixed inset-0 bg-black/50 z-40" onClick={onClose} />
 
       {/* Modal */}
-      <div className="fixed inset-x-4 top-1/2 -translate-y-1/2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg bg-base-100 rounded-xl shadow-2xl z-50 max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="fixed inset-x-4 top-1/2 -translate-y-1/2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-sm bg-base-100 rounded-xl shadow-2xl z-50 max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-base-300">
+        <div className="flex items-center justify-between p-3 sm:p-5 border-b border-base-300">
           <h2 className="text-lg sm:text-xl font-bold text-base-content">Filter Posts</h2>
           <button
             onClick={onClose}
@@ -308,7 +190,7 @@ export default function PostFilterModal({
             {selectedAuthor ? (
               <div className="flex items-center gap-2 p-3 bg-base-200/50 rounded-lg border border-base-300">
                 <UserIcon className="w-4 h-4 text-base-content/60" />
-                <span className="text-sm text-base-content flex-1">@{selectedAuthor.username}</span>
+                <span className="text-sm text-base-content flex-1">{selectedAuthor.username}</span>
                 <button
                   onClick={clearAuthor}
                   className="text-base-content/60 hover:text-error transition-colors"
@@ -372,9 +254,9 @@ export default function PostFilterModal({
           </div>
 
           {/* Post Type Filter */}
-          <div className="space-y-3">
+          <div className="flex justify-center items-center gap-3">
             <div className="flex items-center gap-2">
-              <FileTypeIcon className="w-5 h-5 text-primary" />
+              <FolderOpen className="w-5 h-5 text-primary" />
               <h3 className="text-base font-semibold text-base-content">Type</h3>
             </div>
             <Dropdown
@@ -387,15 +269,15 @@ export default function PostFilterModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-3 p-4 sm:p-6 border-t border-base-300">
-          <Button onClick={handleClear} variant="ghost" size="md">
+        <div className="flex items-center justify-between gap-3 p-3 sm:p-5">
+          <Button onClick={handleClear} variant="ghost" size="sm">
             Clear All
           </Button>
           <div className="flex gap-2">
-            <Button onClick={onClose} variant="outline" size="md">
+            <Button onClick={onClose} variant="outline" size="sm">
               Cancel
             </Button>
-            <Button onClick={handleApply} variant="primary" size="md">
+            <Button onClick={handleApply} variant="primary" size="sm">
               Apply Filters
             </Button>
           </div>
