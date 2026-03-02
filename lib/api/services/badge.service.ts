@@ -24,7 +24,7 @@ interface BadgeApiResponse {
   id: string;
   name: string;
   description: string;
-  iconId?: string | null;
+  icon?: string | null;
   tier: string;
   requirement: {
     type: string;
@@ -51,6 +51,13 @@ interface BadgeListResponse {
 }
 
 /**
+ * Single badge response from API (create/update operations)
+ */
+interface BadgeSingleResponse {
+  badge: BadgeApiResponse;
+}
+
+/**
  * Transform API badge response to frontend Badge type
  */
 function transformBadge(apiBadge: BadgeApiResponse): Badge {
@@ -58,7 +65,7 @@ function transformBadge(apiBadge: BadgeApiResponse): Badge {
     id: apiBadge.id,
     name: apiBadge.name,
     description: apiBadge.description,
-    icon: apiBadge.iconId || null,
+    icon: apiBadge.icon || null,
     tier: apiBadge.tier as Badge['tier'],
     requirement: {
       type: apiBadge.requirement.type as BadgeRequirementType,
@@ -83,7 +90,7 @@ export const BadgeService = {
 
     if (response.data.success && response.data.data) {
       const { badges, total, page, totalPages } = response.data.data;
-      
+
       // Transform to PaginatedResponse format
       return {
         items: badges.map(transformBadge),
@@ -122,13 +129,13 @@ export const BadgeService = {
    * Endpoint: POST /badges
    */
   async createBadge(data: CreateBadgeData): Promise<Badge> {
-    const response = await apiClient.post<ApiResponse<BadgeApiResponse>>(
+    const response = await apiClient.post<ApiResponse<BadgeSingleResponse>>(
       API_ENDPOINTS.BADGES.BASE,
       data
     );
 
-    if (response.data.success && response.data.data) {
-      return transformBadge(response.data.data);
+    if (response.data.success && response.data.data?.badge) {
+      return transformBadge(response.data.data.badge);
     }
 
     throw new Error(response.data.message || 'Failed to create badge');
@@ -139,13 +146,13 @@ export const BadgeService = {
    * Endpoint: PATCH /badges/:id
    */
   async updateBadge(id: string, data: UpdateBadgeData): Promise<Badge> {
-    const response = await apiClient.patch<ApiResponse<BadgeApiResponse>>(
+    const response = await apiClient.patch<ApiResponse<BadgeSingleResponse>>(
       API_ENDPOINTS.BADGES.BY_ID(id),
       data
     );
 
-    if (response.data.success && response.data.data) {
-      return transformBadge(response.data.data);
+    if (response.data.success && response.data.data?.badge) {
+      return transformBadge(response.data.data.badge);
     }
 
     throw new Error(response.data.message || 'Failed to update badge');
@@ -206,5 +213,70 @@ export const BadgeService = {
     }
 
     throw new Error(response.data.message || 'Failed to fetch user badges');
+  },
+
+  /**
+   * Upload badge icon
+   * Endpoint: POST /badges/icon
+   */
+  async uploadBadgeIcon(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('icon', file);
+
+    const response = await apiClient.post<ApiResponse<{ iconUrl: string }>>(
+      API_ENDPOINTS.BADGES.ICON,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data.iconUrl;
+    }
+
+    throw new Error(response.data.message || 'Failed to upload badge icon');
+  },
+
+  /**
+   * Update badge icon
+   * Endpoint: PATCH /badges/icon
+   */
+  async updateBadgeIcon(file: File, oldIconUrl: string): Promise<string> {
+    const formData = new FormData();
+    formData.append('icon', file);
+    formData.append('oldIconUrl', oldIconUrl);
+
+    const response = await apiClient.patch<ApiResponse<{ iconUrl: string }>>(
+      API_ENDPOINTS.BADGES.ICON,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data.iconUrl;
+    }
+
+    throw new Error(response.data.message || 'Failed to update badge icon');
+  },
+
+  /**
+   * Delete badge icon
+   * Endpoint: DELETE /badges/icon
+   */
+  async deleteBadgeIcon(iconUrl: string): Promise<void> {
+    const response = await apiClient.delete<ApiResponse<void>>(API_ENDPOINTS.BADGES.ICON, {
+      data: { iconUrl },
+    });
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Failed to delete badge icon');
+    }
   },
 };

@@ -114,7 +114,7 @@ export function ProfileDropdown({
                 onClose();
               }}
             >
-              Manage Badges
+              Badges
             </Button>
           </>
         )}

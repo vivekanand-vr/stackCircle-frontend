@@ -35,7 +35,7 @@ export interface UserBadge extends Badge {
 export interface CreateBadgeData {
   name: string;
   description: string;
-  icon?: string;
+  icon: string;
   tier: BadgeTier;
   requirement: BadgeRequirement;
 }

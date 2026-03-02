@@ -17,7 +17,7 @@ import {
   CreateBadgeData,
   UpdateBadgeData,
 } from '@/lib/types/badge.types';
-import { UploadService } from '@/lib/api/services/upload.service';
+import { BadgeService } from '@/lib/api/services/badge.service';
 import { toast } from '@/lib/utils/toast';
 import { getImageUrl } from '@/lib/utils/helpers';
 
@@ -100,13 +100,41 @@ export default function BadgeFormModal({
     }
   };
 
+  const handleRemoveIcon = async () => {
+    if (formData.icon && badge) {
+      // If editing an existing badge with an icon, delete it from server
+      try {
+        setIsUploadingIcon(true);
+        await BadgeService.deleteBadgeIcon(formData.icon);
+        toast.success('Icon removed', 'Badge icon has been removed');
+      } catch (error) {
+        console.error('Failed to delete icon:', error);
+        toast.error('Delete failed', 'Failed to delete badge icon');
+      } finally {
+        setIsUploadingIcon(false);
+      }
+    }
+
+    // Clear local state
+    setFormData({ ...formData, icon: '' });
+    setIconFile(null);
+    setIconPreview('');
+  };
+
   const uploadIcon = async (): Promise<string | undefined> => {
     if (!iconFile) return formData.icon || undefined;
 
     try {
       setIsUploadingIcon(true);
-      const response = await UploadService.uploadAttachment(iconFile);
-      return response.id;
+
+      // If editing and there's an existing icon, update it; otherwise upload new
+      if (badge && formData.icon) {
+        const iconUrl = await BadgeService.updateBadgeIcon(iconFile, formData.icon);
+        return iconUrl;
+      } else {
+        const iconUrl = await BadgeService.uploadBadgeIcon(iconFile);
+        return iconUrl;
+      }
     } catch (error) {
       console.error('Failed to upload icon:', error);
       toast.error('Upload failed', 'Failed to upload badge icon');
@@ -151,12 +179,12 @@ export default function BadgeFormModal({
     }
 
     try {
-      const iconId = await uploadIcon();
+      const iconUrl = await uploadIcon();
 
       const data: CreateBadgeData | UpdateBadgeData = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        icon: iconId,
+        icon: iconUrl,
         tier: formData.tier,
         requirement: {
           type: formData.requirementType,
@@ -208,22 +236,40 @@ export default function BadgeFormModal({
                   <Upload className="w-8 h-8 text-base-content/40" />
                 )}
               </div>
-              <div className="flex-1">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleIconChange}
-                  className="hidden"
-                  id="icon-upload"
-                />
-                <label
-                  htmlFor="icon-upload"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-base-200 hover:bg-base-300 rounded-lg cursor-pointer transition-colors"
-                >
-                  <Upload className="w-4 h-4" />
-                  <span className="text-sm font-medium">Choose Icon</span>
-                </label>
-                <p className="text-xs text-base-content/60 mt-1">PNG, JPG or SVG. Max 2MB.</p>
+              <div className="flex-1 space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleIconChange}
+                    className="hidden"
+                    id="icon-upload"
+                    disabled={isUploadingIcon}
+                  />
+                  <label
+                    htmlFor="icon-upload"
+                    className={`inline-flex items-center gap-2 px-4 py-2 bg-base-200 hover:bg-base-300 rounded-lg cursor-pointer transition-colors ${
+                      isUploadingIcon ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span className="text-sm font-medium">Choose Icon</span>
+                  </label>
+                  {iconPreview && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveIcon}
+                      disabled={isUploadingIcon}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-error/10 hover:bg-error/20 text-error rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <X className="w-4 h-4" />
+                      <span className="text-sm font-medium">Remove</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-base-content/60">
+                  PNG, JPG, GIF or WebP. Max 2MB. Icons are resized to 128x128 pixels.
+                </p>
               </div>
             </div>
           </div>
