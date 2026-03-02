@@ -56,7 +56,8 @@ export default function BadgeManagementPage() {
   const [tierFilter, setTierFilter] = useState<BadgeTier | ''>('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
-  // Redirect if not system user
+  // Redirect non-system users away from this page
+  // TODO: Consider a 403 Forbidden page instead of redirecting to feed
   useEffect(() => {
     if (!isAuthLoading && (!user || !user.isSystem)) {
       toast.error('Access Denied', 'This page is only accessible to system users');

@@ -59,6 +59,7 @@ export default function AllPostsPage() {
   } = useAllPosts();
 
   // Redirect if not system user
+  // TODO: Consider showing a 403 Forbidden page instead of redirecting to feed
   useEffect(() => {
     if (!isAuthLoading && (!user || !user.isSystem)) {
       toast.error('Access Denied', 'This page is only accessible to system users');

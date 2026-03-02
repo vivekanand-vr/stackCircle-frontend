@@ -17,9 +17,8 @@ import {
   CreateBadgeData,
   UpdateBadgeData,
 } from '@/lib/types/badge.types';
-import { BadgeService } from '@/lib/api/services/badge.service';
+import { useBadgeIcon } from '@/hooks';
 import { toast } from '@/lib/utils/toast';
-import { getImageUrl } from '@/lib/utils/helpers';
 
 interface BadgeFormModalProps {
   isOpen: boolean;
@@ -39,108 +38,61 @@ export default function BadgeFormModal({
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    icon: '',
     tier: BadgeTier.BRONZE,
     requirementType: 'posts' as BadgeRequirementType,
     requirementCount: 1,
     isActive: true,
   });
 
-  const [iconFile, setIconFile] = useState<File | null>(null);
-  const [iconPreview, setIconPreview] = useState<string>('');
-  const [isUploadingIcon, setIsUploadingIcon] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [iconRemoved, setIconRemoved] = useState(false);
+
+  // Use the badge icon hook
+  const {
+    iconPreview,
+    isUploadingIcon,
+    currentIconUrl,
+    handleIconChange: iconChange,
+    handleRemoveIcon: removeIcon,
+    uploadIcon,
+  } = useBadgeIcon({ badge, isOpen });
 
   useEffect(() => {
     if (badge) {
       setFormData({
         name: badge.name,
         description: badge.description,
-        icon: badge.icon || '',
         tier: badge.tier,
         requirementType: badge.requirement.type,
         requirementCount: badge.requirement.count,
         isActive: badge.isActive,
       });
-      if (badge.icon) {
-        const imageUrl = getImageUrl(badge.icon);
-        if (imageUrl) {
-          setIconPreview(imageUrl);
-        }
-      }
     } else {
       setFormData({
         name: '',
         description: '',
-        icon: '',
         tier: BadgeTier.BRONZE,
         requirementType: 'posts',
         requirementCount: 1,
         isActive: true,
       });
-      setIconPreview('');
     }
-    setIconFile(null);
+    setIconRemoved(false);
     setErrors({});
   }, [badge, isOpen]);
 
   const handleIconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        toast.error('Invalid file', 'Please select an image file');
-        return;
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        toast.error('File too large', 'Icon must be less than 2MB');
-        return;
-      }
-      setIconFile(file);
-      setIconPreview(URL.createObjectURL(file));
-    }
+    iconChange(e);
+    // Reset iconRemoved flag when a new icon is selected
+    setIconRemoved(false);
   };
 
   const handleRemoveIcon = async () => {
-    if (formData.icon && badge) {
-      // If editing an existing badge with an icon, delete it from server
-      try {
-        setIsUploadingIcon(true);
-        await BadgeService.deleteBadgeIcon(formData.icon);
-        toast.success('Icon removed', 'Badge icon has been removed');
-      } catch (error) {
-        console.error('Failed to delete icon:', error);
-        toast.error('Delete failed', 'Failed to delete badge icon');
-      } finally {
-        setIsUploadingIcon(false);
-      }
-    }
-
-    // Clear local state
-    setFormData({ ...formData, icon: '' });
-    setIconFile(null);
-    setIconPreview('');
-  };
-
-  const uploadIcon = async (): Promise<string | undefined> => {
-    if (!iconFile) return formData.icon || undefined;
-
     try {
-      setIsUploadingIcon(true);
-
-      // If editing and there's an existing icon, update it; otherwise upload new
-      if (badge && formData.icon) {
-        const iconUrl = await BadgeService.updateBadgeIcon(iconFile, formData.icon);
-        return iconUrl;
-      } else {
-        const iconUrl = await BadgeService.uploadBadgeIcon(iconFile);
-        return iconUrl;
-      }
+      await removeIcon();
+      setIconRemoved(true);
     } catch (error) {
-      console.error('Failed to upload icon:', error);
-      toast.error('Upload failed', 'Failed to upload badge icon');
-      throw error;
-    } finally {
-      setIsUploadingIcon(false);
+      // Error already handled in hook
     }
   };
 

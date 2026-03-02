@@ -20,3 +20,4 @@ export { useComment } from './useComment';
 export { usePostFilters } from './usePostFilters';
 export { useBadges } from './useBadges';
 export { useBadgeForm } from './useBadgeForm';
+export { useBadgeIcon } from './useBadgeIcon';
