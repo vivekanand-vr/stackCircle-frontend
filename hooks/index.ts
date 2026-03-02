@@ -18,3 +18,5 @@ export { useNotifications } from './useNotifications';
 export { useMentions } from './useMentions';
 export { useComment } from './useComment';
 export { usePostFilters } from './usePostFilters';
+export { useBadges } from './useBadges';
+export { useBadgeForm } from './useBadgeForm';
