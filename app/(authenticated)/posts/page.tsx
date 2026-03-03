@@ -6,21 +6,21 @@
 
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ChevronDown, FileText, Trash2, Filter, Search, X } from 'lucide-react';
 import PostCard from '@/components/posts/PostCard';
 import PageHeader from '@/components/layout/PageHeader';
 import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
 import Empty from '@/components/Empty';
-import { useAuth } from '@/lib/context/AuthContext';
 import { useAllPosts } from '@/hooks/useAllPosts';
 import { PostDropdown } from '@/components/posts/PostDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import PostFilterModal from '@/components/posts/PostFilterModal';
 import { PostService } from '@/lib/api/services/post.service';
 import { toast } from '@/lib/utils/toast';
+import SystemGuard from '@/components/guards/SystemGuard';
 import type { PostSortBy } from '@/lib/types/common.types';
 
 const SORT_OPTIONS: { value: PostSortBy; label: string }[] = [
@@ -34,7 +34,6 @@ const SORT_OPTIONS: { value: PostSortBy; label: string }[] = [
 
 export default function AllPostsPage() {
   const router = useRouter();
-  const { user, isLoading: isAuthLoading } = useAuth();
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [deletePostId, setDeletePostId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -57,20 +56,6 @@ export default function AllPostsPage() {
     clearFilters,
     hasActiveFilters,
   } = useAllPosts();
-
-  // Redirect if not system user
-  // TODO: Consider showing a 403 Forbidden page instead of redirecting to feed
-  useEffect(() => {
-    if (!isAuthLoading && (!user || !user.isSystem)) {
-      toast.error('Access Denied', 'This page is only accessible to system users');
-      router.push('/feed');
-    }
-  }, [user, isAuthLoading, router]);
-
-  // Don't render anything until auth is loaded
-  if (isAuthLoading || !user || !user.isSystem) {
-    return null;
-  }
 
   const handleEditPost = (postId: string) => {
     router.push(`/edit-post/${postId}`);
@@ -112,7 +97,7 @@ export default function AllPostsPage() {
   };
 
   return (
-    <>
+    <SystemGuard>
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="space-y-6">
@@ -302,6 +287,6 @@ export default function AllPostsPage() {
         icon={<Trash2 className="w-4 h-4" />}
         isLoading={isDeleting}
       />
-    </>
+    </SystemGuard>
   );
 }

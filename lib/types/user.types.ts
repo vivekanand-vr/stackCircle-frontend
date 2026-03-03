@@ -40,6 +40,15 @@ export interface User {
   lastSeenAt?: string;
   createdAt: string;
   updatedAt?: string;
+  badges?: UserBadge[];
+}
+
+export interface UserBadge {
+  userId: string;
+  badgeId: string;
+  name: string;
+  icon: string | null;
+  earnedAt: string;
 }
 
 export interface UserProfile extends User {
@@ -47,7 +56,7 @@ export interface UserProfile extends User {
   followingCount: number;
   postCount: number;
   commentCount: number;
-  badges?: Badge[];
+  badges?: UserBadge[];
 }
 
 export interface Badge {

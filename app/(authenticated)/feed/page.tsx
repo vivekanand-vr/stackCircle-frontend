@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ChevronDown, Plus, FileText } from 'lucide-react';
 import TopPosts from '@/components/TopPosts';
+import UserBadges from '@/components/UserBadges';
 import PostCard from '@/components/posts/PostCard';
 import PageHeader from '@/components/layout/PageHeader';
 import SortFilter from '@/components/feed/SortFilter';
@@ -18,11 +19,13 @@ import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
 import Empty from '@/components/Empty';
 import { GuidedTour } from '@/components/feed/GuidedTour';
 import { useHomeFeed, useTour } from '@/hooks';
+import { useAuth } from '@/lib/context/AuthContext';
 import { getFilteredTourSteps } from '@/lib/utils/helpers';
 import { feedTourSteps } from '@/lib/constants/tour';
 
 export default function FeedPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const {
     posts,
     isLoading,
@@ -141,6 +144,7 @@ export default function FeedPage() {
 
           {/* Right Sidebar - Explore (Hidden on mobile) */}
           <div className="hidden lg:block lg:col-span-4" data-tour="trending-sidebar">
+            {user?.badges && user.badges.length > 0 && <UserBadges badges={user.badges} />}
             <TopPosts posts={topLikedPosts} isLoading={isLoadingTopPosts} />
           </div>
         </div>
