@@ -40,7 +40,8 @@ export function useComment({
     () => formatDistanceToNow(new Date(createdAt), { addSuffix: true }),
     [createdAt]
   );
-  const isOwnComment = user?.id === authorId;
+  // User can manage comment if they own it OR if they are a system user
+  const isOwnComment = user?.id === authorId || user?.isSystem === true;
 
   const toggleDropdown = () => setIsDropdownOpen((prev) => !prev);
   const closeDropdown = () => setIsDropdownOpen(false);

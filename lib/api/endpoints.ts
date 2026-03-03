@@ -81,6 +81,16 @@ export const API_ENDPOINTS = {
     DELETE: '/uploads',
   },
 
+  // Badges
+  BADGES: {
+    BASE: '/badges',
+    BY_ID: (id: string) => `/badges/${id}`,
+    AWARD: (badgeId: string) => `/badges/${badgeId}/award`,
+    HARD_DELETE: (id: string) => `/badges/${id}/hard`,
+    USER_BADGES: (userId: string) => `/users/${userId}/badges`,
+    ICON: '/badges/icon',
+  },
+
   // Reports
   REPORTS: {
     BASE: '/reports',

@@ -8,6 +8,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Button } from './Button';
 
 interface DropdownOption<T> {
   value: T;
@@ -76,18 +77,20 @@ export function Dropdown<T extends string>({
   return (
     <div ref={dropdownRef} className={`relative ${className}`}>
       {/* Trigger Button */}
-      <button
+      <Button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-2 bg-base-200/50 text-base-content text-sm rounded-lg border border-base-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all cursor-pointer text-left flex items-center justify-between gap-2 hover:border-primary/50"
+        variant="outline"
+        iconRight={
+          <ChevronDown
+            className={`w-4 h-4 text-base-content/50 transition-transform duration-200 ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+          />
+        }
       >
-        <span>{selectedLabel}</span>
-        <ChevronDown
-          className={`w-4 h-4 text-base-content/50 transition-transform duration-200 shrink-0 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
+        {selectedLabel}
+      </Button>
 
       {/* Dropdown Menu */}
       {isOpen && (

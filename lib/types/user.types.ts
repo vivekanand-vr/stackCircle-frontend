@@ -34,11 +34,21 @@ export interface User {
   reputation: number;
   role?: UserRole;
   status?: UserStatus;
+  isSystem?: boolean; // System user with authority to edit/delete any post or comment
   emailVerified?: boolean;
   phoneVerified?: boolean;
   lastSeenAt?: string;
   createdAt: string;
   updatedAt?: string;
+  badges?: UserBadge[];
+}
+
+export interface UserBadge {
+  userId: string;
+  badgeId: string;
+  name: string;
+  icon: string | null;
+  earnedAt: string;
 }
 
 export interface UserProfile extends User {
@@ -46,7 +56,7 @@ export interface UserProfile extends User {
   followingCount: number;
   postCount: number;
   commentCount: number;
-  badges?: Badge[];
+  badges?: UserBadge[];
 }
 
 export interface Badge {
