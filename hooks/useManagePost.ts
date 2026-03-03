@@ -192,12 +192,13 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
     }
   }, []);
 
-  // Handle paste event for image uploads
+  // Handle paste event for image uploads and YouTube URLs
   const handlePaste = useCallback(
     async (event: React.ClipboardEvent) => {
       const items = event.clipboardData?.items;
       if (!items) return;
 
+      // Check for images first
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         if (item.type.indexOf('image') !== -1) {
@@ -213,6 +214,27 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
               }));
             }
           }
+          return;
+        }
+      }
+
+      // Check for YouTube URLs in pasted text
+      const pastedText = event.clipboardData?.getData('text');
+      if (pastedText) {
+        const trimmedText = pastedText.trim();
+        // Regex to detect YouTube URLs
+        const youtubeRegex =
+          /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)[\w-]+(?:[^\s]*)?$/;
+
+        if (youtubeRegex.test(trimmedText)) {
+          event.preventDefault();
+          // Format as markdown link
+          const markdownLink = `[YouTube Video](${trimmedText})\n\n`;
+
+          setFormData((prev) => ({
+            ...prev,
+            content: prev.content + markdownLink,
+          }));
         }
       }
     },
@@ -343,4 +365,4 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
     handleImageSelect,
     handleSubmit,
   };
-};
+};;

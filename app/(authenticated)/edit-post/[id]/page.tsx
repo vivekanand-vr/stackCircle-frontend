@@ -10,11 +10,13 @@ import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
 import PageHeader from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { useManagePost } from '@/hooks/useManagePost';
 import { getImageAcceptTypes } from '@/lib/utils/helpers';
+import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
 import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
 import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
@@ -209,7 +211,12 @@ export default function EditPostPage() {
                   style={{ height: 'calc(100vh - 350px)' }}
                 >
                   {formData.content ? (
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{formData.content}</ReactMarkdown>
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeRaw, rehypeYouTube]}
+                    >
+                      {formData.content}
+                    </ReactMarkdown>
                   ) : (
                     <div className="text-base-content/30 text-sm">
                       Your content preview will appear here...

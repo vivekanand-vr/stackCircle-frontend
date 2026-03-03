@@ -3,8 +3,10 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
 import { ThumbsUp, ThumbsDown, Eye, MessageSquare } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils/helpers';
+import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
 import Chip from '@/components/ui/Chip';
 import type { Post } from '@/lib/types/post.types';
 
@@ -78,7 +80,9 @@ export default function PostDetails({
           className="text-base-content/80 mb-3 sm:mb-4 prose prose-invert prose-purple max-w-full wrap-break-word whitespace-pre-wrap text-sm sm:text-base"
           style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
         >
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw, rehypeYouTube]}>
+            {post.content}
+          </ReactMarkdown>
         </div>
 
         {/* Actions & Stats */}
