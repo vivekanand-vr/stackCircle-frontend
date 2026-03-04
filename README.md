@@ -33,8 +33,11 @@ StackCircle frontend is the user interface for a technical discussion platform, 
 - Create, edit, and delete posts with markdown support
 - Multiple post types: Question, Problem, Idea, Tutorial, Discussion, Showcase, Announcement
 - Rich markdown editor with preview
+- YouTube video embedding with auto-detection (paste YouTube links to embed videos)
 - Tag and category organization
 - Draft and publish status
+- Bookmark posts for later reference
+- Post bookmarking with visual indicators
 
 **Comments & Discussions**
 - Threaded comment system with nested replies
@@ -71,6 +74,7 @@ StackCircle frontend is the user interface for a technical discussion platform, 
 - Top liked posts sidebar
 - Tag and category filtering
 - Pagination with load more
+- Bookmarked posts collection for quick access
 
 **UI/UX Features**
 - Dark and light theme with system preference detection
@@ -127,6 +131,9 @@ StackCircle frontend is the user interface for a technical discussion platform, 
 - **lucide-react** (0.575.0) - Icon library
 - **@uiw/react-md-editor** (4.0.11) - Markdown editor
 - **react-markdown** (10.1.0) - Markdown renderer
+- **remark-gfm** (4.0.1) - GitHub Flavored Markdown support
+- **rehype-raw** (7.0.0) - HTML support in markdown
+- **unist-util-visit** (5.0.0) - Syntax tree traversal for custom rehype plugins
 - **zod** (4.3.6) - Schema validation
 - **js-cookie** (3.0.5) - Cookie management
 - **class-variance-authority** (0.7.1) - Variant management
@@ -298,6 +305,48 @@ export const PostService = {
 </div>
 ```
 
+## Featured Capabilities
+
+### YouTube Video Embedding
+
+The platform supports automatic YouTube video embedding in markdown posts:
+
+**How to Use:**
+1. **Paste YouTube Link**: Simply paste any YouTube URL in your post editor
+2. **Auto-Format**: The URL is automatically formatted as a markdown link: `[YouTube Video](url)`
+3. **Live Preview**: See the embedded video in the editor preview pane
+4. **Responsive Embed**: Videos are rendered with a responsive 16:9 aspect ratio
+
+**Supported Formats:**
+- `https://www.youtube.com/watch?v=VIDEO_ID`
+- `https://youtu.be/VIDEO_ID`
+- `https://www.youtube.com/embed/VIDEO_ID`
+- Both with and without query parameters (e.g., `?si=...`)
+
+**Technical Implementation:**
+- Custom rehype plugin (`rehype-youtube.ts`) parses markdown AST
+- Detects YouTube URLs in paragraphs and markdown links
+- Replaces with responsive iframe embeds
+- Maintains valid HTML structure (no hydration errors)
+- Works seamlessly with `react-markdown` and GitHub Flavored Markdown
+
+### Bookmarking System
+
+Users can bookmark posts for quick access later:
+
+**Features:**
+- **One-Click Bookmarking**: Save or unsave posts with a single click
+- **Visual Indicator**: Bookmark icon turns yellow when post is bookmarked
+- **Persistent State**: Bookmark status is synced with backend
+- **Quick Access**: View all bookmarked posts from your profile
+- **Real-time Updates**: Instant feedback with toast notifications
+
+**Implementation:**
+- API endpoints: `POST/DELETE /posts/{id}/bookmark`
+- Custom hook: `useBookmark` for state management
+- Integrated in post detail view with Lucide React icons
+- Type-safe with `isBookmarked` field in Post interface
+
 ## Backend Integration
 
 This frontend connects to the StackCircle backend REST API:
@@ -310,6 +359,7 @@ This frontend connects to the StackCircle backend REST API:
 Backend features:
 - User management and authentication
 - Post CRUD with markdown support
+- Post bookmarking system
 - Comment system with nested replies
 - Reactions (like/dislike)
 - User follow/unfollow system
@@ -351,8 +401,9 @@ We welcome contributions! Please read our [CONTRIBUTING.md](./docs/CONTRIBUTING.
 
 - [x] User following system
 - [x] Real-time notifications with WebSockets
+- [x] YouTube video embedding in posts
+- [x] Bookmarking system
 - [ ] Advanced search with filters
-- [ ] Bookmarking system
 - [ ] Badge and reputation system
 - [ ] Post reactions (beyond like/dislike)
 - [ ] Rich text editor improvements

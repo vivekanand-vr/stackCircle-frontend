@@ -55,6 +55,9 @@ export interface Post {
   updatedAt: string;
   publishedAt: string | null;
   lastActivityAt: string;
+  isLiked?: boolean;
+  isDisliked?: boolean;
+  isBookmarked?: boolean;
   _count?: {
     comments: number;
     reactions: number;
@@ -91,6 +94,9 @@ export interface PostListItem {
   updatedAt: string;
   publishedAt?: string | null;
   lastActivityAt?: string;
+  isLiked?: boolean;
+  isDisliked?: boolean;
+  isBookmarked?: boolean;
 }
 
 export interface CreatePostData {

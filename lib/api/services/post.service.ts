@@ -196,4 +196,63 @@ export const PostService = {
 
     throw new Error(response.data.message || 'Failed to fetch my posts');
   },
+
+  /**
+   * Bookmark a post
+   */
+  async bookmarkPost(postId: string): Promise<void> {
+    const response = await apiClient.post<ApiResponse<void>>(API_ENDPOINTS.POSTS.BOOKMARK(postId));
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Failed to bookmark post');
+    }
+  },
+
+  /**
+   * Remove bookmark from a post
+   */
+  async removeBookmark(postId: string): Promise<void> {
+    const response = await apiClient.delete<ApiResponse<void>>(
+      API_ENDPOINTS.POSTS.BOOKMARK(postId)
+    );
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Failed to remove bookmark');
+    }
+  },
+
+  /**
+   * Get user's bookmarked posts
+   */
+  async getBookmarkedPosts(): Promise<PostListItem[]> {
+    const response = await apiClient.get<ApiResponse<PostListItem[]>>(
+      API_ENDPOINTS.USERS.BOOKMARKS
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch bookmarked posts');
+  },
+
+  /**
+   * Check if a post is bookmarked by the current user
+   */
+  async isPostBookmarked(postId: string): Promise<boolean> {
+    try {
+      const response = await apiClient.get<ApiResponse<{ isBookmarked: boolean }>>(
+        API_ENDPOINTS.POSTS.BOOKMARK_STATUS(postId)
+      );
+
+      if (response.data.success && response.data.data) {
+        return response.data.data.isBookmarked;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Failed to check bookmark status:', error);
+      return false;
+    }
+  },
 };

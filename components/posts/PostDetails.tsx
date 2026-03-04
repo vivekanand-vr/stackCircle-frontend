@@ -4,9 +4,10 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { ThumbsUp, ThumbsDown, Eye, MessageSquare } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Eye, MessageSquare, Bookmark } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
+import { useBookmark } from '@/hooks';
 import Chip from '@/components/ui/Chip';
 import type { Post } from '@/lib/types/post.types';
 
@@ -27,6 +28,15 @@ export default function PostDetails({
   commentsCount,
   onVote,
 }: PostDetailsProps) {
+  const {
+    isBookmarked,
+    isLoading: isBookmarkLoading,
+    toggleBookmark,
+  } = useBookmark({
+    postId: post.id,
+    initialIsBookmarked: post.isBookmarked,
+  });
+
   return (
     <div className="card bg-base-100 shadow-md border border-base-300 p-3 sm:p-4 md:p-6 mb-4 sm:mb-6 rounded-xl sm:rounded-2xl">
       {/* Post Content */}
@@ -92,7 +102,7 @@ export default function PostDetails({
             onClick={() => onVote('up')}
             className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
               userVote === 'up'
-                ? 'bg-primary/10 text-primary border border-primary/30'
+                ? 'bg-primary/10 text-info border border-success/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
@@ -115,6 +125,23 @@ export default function PostDetails({
 
           {/* Divider */}
           <div className="h-5 sm:h-6 w-px bg-base-300 hidden md:block"></div>
+
+          {/* Bookmark Button */}
+          <button
+            onClick={toggleBookmark}
+            disabled={isBookmarkLoading}
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
+              isBookmarked
+                ? 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/30'
+                : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            title={isBookmarked ? 'Remove bookmark' : 'Bookmark post'}
+          >
+            <Bookmark
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isBookmarked ? 'fill-yellow-500' : ''}`}
+            />
+            <span className="hidden sm:inline">{isBookmarked ? 'Saved' : 'Save'}</span>
+          </button>
 
           {/* Views */}
           <div className="flex items-center gap-1.5 sm:gap-2 text-base-content/60 text-xs sm:text-sm">

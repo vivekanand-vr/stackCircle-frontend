@@ -64,6 +64,15 @@ export const usePostDetail = (postId: string) => {
       // Fetch post
       const postData = await PostService.getPostById(postId);
       setPost(postData);
+      
+      // Set user vote based on backend attributes
+      if (postData.isLiked) {
+        setUserVote('up');
+      } else if (postData.isDisliked) {
+        setUserVote('down');
+      } else {
+        setUserVote(null);
+      }
 
       // Fetch comments
       const commentsData = await CommentService.getCommentsByPost(postId);
@@ -103,6 +112,8 @@ export const usePostDetail = (postId: string) => {
             ...post,
             likeCount: type === 'up' ? post.likeCount - 1 : post.likeCount,
             dislikeCount: type === 'down' ? post.dislikeCount - 1 : post.dislikeCount,
+            isLiked: false,
+            isDisliked: false,
           });
         } else {
           // Add or change reaction
@@ -124,6 +135,8 @@ export const usePostDetail = (postId: string) => {
                 : prevVote === 'down'
                   ? post.dislikeCount - 1
                   : post.dislikeCount,
+            isLiked: type === 'up',
+            isDisliked: type === 'down',
           });
         }
       } catch (error: any) {

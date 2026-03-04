@@ -45,6 +45,7 @@ export const API_ENDPOINTS = {
     MY_POSTS: '/posts/my-posts',
     REACTIONS: (id: string) => `/posts/${id}/reactions`,
     BOOKMARK: (id: string) => `/posts/${id}/bookmark`,
+    BOOKMARK_STATUS: (id: string) => `/posts/${id}/bookmark/status`,
   },
 
   // Comments
