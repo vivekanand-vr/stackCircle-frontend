@@ -283,4 +283,18 @@ export const UserService = {
 
     throw new Error(response.data.message || 'Failed to search users for mention');
   },
+
+  /**
+   * Delete user account
+   * Endpoint: DELETE /users/{userId}
+   */
+  async deleteAccount(userId: string): Promise<void> {
+    const response = await apiClient.delete<ApiResponse<void>>(
+      API_ENDPOINTS.USERS.BY_ID(userId)
+    );
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Failed to delete account');
+    }
+  },
 };

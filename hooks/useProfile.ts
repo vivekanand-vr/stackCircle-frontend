@@ -11,7 +11,7 @@ import { toast } from '@/lib/utils/toast';
 import { UPLOAD_CONFIG } from '@/config/env';
 
 export function useProfile() {
-  const { user, isAuthenticated, isLoading: isAuthLoading, updateUser } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading, updateUser, logout } = useAuth();
   const router = useRouter();
 
   // Stats state
@@ -277,6 +277,28 @@ export function useProfile() {
     }
   };
 
+  // Handle account deletion
+  const handleDeleteAccount = async () => {
+    if (!user?.id) return;
+
+    try {
+      // First logout to clear session
+      await logout();
+
+      // Then delete the account
+      await UserService.deleteAccount(user.id);
+
+      toast.success('Account deleted', 'Your account has been permanently deleted.');
+
+      // Redirect to home page
+      router.push('/');
+    } catch (error) {
+      console.error('Failed to delete account:', error);
+      toast.error('Delete failed', 'Failed to delete account. Please try again.');
+      throw error; // Re-throw to let the modal handle the error state
+    }
+  };
+
   return {
     // Auth state
     user,
@@ -309,5 +331,6 @@ export function useProfile() {
     handleImageUpload,
     handleImageDelete,
     handleSaveProfile,
+    handleDeleteAccount,
   };
 }

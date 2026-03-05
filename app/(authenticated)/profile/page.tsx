@@ -69,6 +69,7 @@ export default function ProfilePage() {
     handleImageUpload,
     handleImageDelete,
     handleSaveProfile,
+    handleDeleteAccount,
   } = useProfile();
 
   // Show loading state while profile data is loading
@@ -113,7 +114,11 @@ export default function ProfilePage() {
         />
 
         {/* Account Settings */}
-        <AccountSettings settings={accountSettingsData} onSettingClick={handleSettingClick} />
+        <AccountSettings
+          settings={accountSettingsData}
+          onSettingClick={handleSettingClick}
+          onDeleteAccount={handleDeleteAccount}
+        />
       </div>
 
       {/* Edit Profile Modal */}

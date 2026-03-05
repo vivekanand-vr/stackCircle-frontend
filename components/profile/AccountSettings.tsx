@@ -1,7 +1,9 @@
 'use client';
 
-import { LucideIcon, Settings } from 'lucide-react';
+import { useState } from 'react';
+import { LucideIcon, Settings, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { toast } from 'sonner';
 
 export interface SettingOption {
@@ -14,43 +16,90 @@ export interface SettingOption {
 export interface AccountSettingsProps {
   settings: SettingOption[];
   onSettingClick?: (settingId: string) => void;
+  onDeleteAccount?: () => Promise<void>;
 }
 
-function AccountSettings({ settings, onSettingClick }: AccountSettingsProps) {
+function AccountSettings({ settings, onSettingClick, onDeleteAccount }: AccountSettingsProps) {
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    if (!onDeleteAccount) return;
+
+    setIsDeleting(true);
+    try {
+      await onDeleteAccount();
+    } catch (error) {
+      setIsDeleting(false);
+      // Error handling is done in the parent component
+    }
+  };
+
   return (
-    <div className="card bg-base-200 shadow-xl border border-base-300 rounded-2xl">
-      <div className="card-body p-4 sm:p-6">
-        <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-base-content mb-3 sm:mb-4">
-          <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-          Account Settings
-        </h2>
-        <div className="space-y-2">
-          {settings.map((setting) => {
-            const Icon = setting.icon;
-            return (
-              <Button
-                key={setting.id}
-                onClick={() => toast.message('This feature is not implemented yet.')}
-                variant="ghost"
-                className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
-              >
-                <Icon className="w-5 h-5 text-primary shrink-0" />
-                <div className="flex flex-col items-start flex-1 min-w-0">
-                  <span className="text-sm sm:text-base font-medium text-base-content">
-                    {setting.label}
-                  </span>
-                  {setting.description && (
-                    <span className="text-xs text-base-content/60 truncate w-full">
-                      {setting.description}
+    <>
+      <div className="card bg-base-200 shadow-xl border border-base-300 rounded-2xl">
+        <div className="card-body p-4 sm:p-6">
+          <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-base-content mb-3 sm:mb-4">
+            <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+            Account Settings
+          </h2>
+          <div className="">
+            {settings.map((setting) => {
+              const Icon = setting.icon;
+              return (
+                <Button
+                  key={setting.id}
+                  onClick={() => toast.message('This feature is not implemented yet.')}
+                  variant="ghost"
+                  className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
+                >
+                  <Icon className="w-5 h-5 text-primary shrink-0" />
+                  <div className="flex flex-col items-start flex-1 min-w-0">
+                    <span className="text-sm sm:text-base font-medium text-base-content">
+                      {setting.label}
                     </span>
-                  )}
-                </div>
-              </Button>
-            );
-          })}
+                    {setting.description && (
+                      <span className="text-xs text-base-content/60 truncate w-full">
+                        {setting.description}
+                      </span>
+                    )}
+                  </div>
+                </Button>
+              );
+            })}
+
+            {/* Delete Account Button */}
+            <Button
+              onClick={() => setIsDeleteModalOpen(true)}
+              variant="ghost"
+              className="justify-start w-full gap-3 border border-transparent hover:border-error hover:bg-error/10 text-left h-auto py-3 group"
+            >
+              <Trash2 className="w-5 h-5 text-error shrink-0" />
+              <div className="flex flex-col items-start flex-1 min-w-0">
+                <span className="text-sm sm:text-base font-medium text-error">Delete Account</span>
+                <span className="text-xs text-base-content/60 truncate w-full">
+                  Permanently delete your account and all data
+                </span>
+              </div>
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Delete Account Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDeleteAccount}
+        title="Delete Account"
+        description="Are you sure you want to delete your account? This action cannot be undone. All your posts, comments, and profile data will be permanently deleted."
+        confirmText="Delete Account"
+        cancelText="Cancel"
+        variant="danger"
+        icon={<Trash2 className="w-5 h-5" />}
+        isLoading={isDeleting}
+      />
+    </>
   );
 }
 
