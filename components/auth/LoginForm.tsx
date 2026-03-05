@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { FormEvent, ChangeEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { AlertCircle, User, Lock, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, User, Lock, Eye, EyeOff, Mail, Loader2 } from 'lucide-react';
+import { LoadingVerification } from '../LoadingVerification';
 
 interface LoginFormData {
   identifier: string;
@@ -21,6 +22,7 @@ interface LoginFormProps {
   showPassword: boolean;
   errors: LoginErrors;
   isLoading: boolean;
+  isResendingVerification?: boolean;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   onTogglePassword: () => void;
@@ -31,12 +33,16 @@ export function LoginForm({
   showPassword,
   errors,
   isLoading,
+  isResendingVerification = false,
   onSubmit,
   onChange,
   onTogglePassword,
 }: LoginFormProps) {
   return (
     <>
+      {/* Resending Verification Overlay */}
+      {isResendingVerification && <LoadingVerification />}
+
       {/* Error Message */}
       {errors.general && (
         <div className="mb-4 p-3 rounded-lg bg-error/10 border border-error/20 text-error text-sm">

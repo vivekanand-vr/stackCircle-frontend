@@ -104,6 +104,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   /**
    * Register function
+   * Note: With email verification enabled, user won't be set until email is verified
    */
   const register = useCallback(async (data: RegisterData) => {
     setStatus('loading');
@@ -111,7 +112,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     try {
       const userData: User = await AuthService.register(data);
-      setUser(userData);
+
+      // Only set user if email is already verified (token was returned)
+      // If email verification is required, user will be set after verification
+      if (userData.emailVerified) {
+        setUser(userData);
+      }
+
       setStatus('success');
     } catch (err: any) {
       const errorMessage = err.message || 'Registration failed. Please try again.';
@@ -174,11 +181,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     clearError,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 /**

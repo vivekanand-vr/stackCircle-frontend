@@ -20,20 +20,23 @@ import type {
 export const AuthService = {
   /**
    * Register a new user
+   * Note: With email verification enabled, this returns user without token
    */
   async register(data: RegisterData): Promise<User> {
-    const response = await apiClient.post<ApiResponse<{ user: User; token: string }>>(
+    const response = await apiClient.post<ApiResponse<{ user: User; token?: string }>>(
       API_ENDPOINTS.AUTH.REGISTER,
       data
     );
 
     if (response.data.success && response.data.data) {
       const { user, token } = response.data.data;
-      
-      // Store token and user data
-      storeAuthTokens(token);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+
+      // Only store token if provided (email verification disabled)
+      if (token) {
+        storeAuthTokens(token);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+        }
       }
 
       return user;
@@ -53,7 +56,7 @@ export const AuthService = {
 
     if (response.data.success && response.data.data) {
       const { user, token } = response.data.data;
-      
+
       // Store token and user data
       storeAuthTokens(token, undefined, credentials.rememberMe || false);
       if (typeof window !== 'undefined') {
@@ -86,10 +89,9 @@ export const AuthService = {
    * Refresh access token
    */
   async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string }> {
-    const response = await apiClient.post<ApiResponse<{ accessToken: string; refreshToken: string }>>(
-      API_ENDPOINTS.AUTH.REFRESH,
-      { refreshToken }
-    );
+    const response = await apiClient.post<
+      ApiResponse<{ accessToken: string; refreshToken: string }>
+    >(API_ENDPOINTS.AUTH.REFRESH, { refreshToken });
 
     if (response.data.success && response.data.data) {
       return response.data.data;
@@ -99,16 +101,39 @@ export const AuthService = {
   },
 
   /**
-   * Verify email with token
+   * Verify email with code
    */
-  async verifyEmail(token: string): Promise<void> {
-    const response = await apiClient.post<ApiResponse>(
+  async verifyEmail(email: string, code: string): Promise<User> {
+    const response = await apiClient.post<ApiResponse<{ user: User; token: string }>>(
       API_ENDPOINTS.AUTH.VERIFY_EMAIL,
-      { token }
+      { email, code }
     );
 
+    if (response.data.success && response.data.data) {
+      const { user, token } = response.data.data;
+
+      // Store token and user data after successful verification
+      storeAuthTokens(token);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+      }
+
+      return user;
+    }
+
+    throw new Error(response.data.message || 'Email verification failed');
+  },
+
+  /**
+   * Resend verification code
+   */
+  async resendVerification(email: string): Promise<void> {
+    const response = await apiClient.post<ApiResponse>(API_ENDPOINTS.AUTH.RESEND_VERIFICATION, {
+      email,
+    });
+
     if (!response.data.success) {
-      throw new Error(response.data.message || 'Email verification failed');
+      throw new Error(response.data.message || 'Failed to resend verification code');
     }
   },
 
@@ -116,10 +141,7 @@ export const AuthService = {
    * Request password reset
    */
   async forgotPassword(data: ForgotPasswordData): Promise<void> {
-    const response = await apiClient.post<ApiResponse>(
-      API_ENDPOINTS.AUTH.FORGOT_PASSWORD,
-      data
-    );
+    const response = await apiClient.post<ApiResponse>(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, data);
 
     if (!response.data.success) {
       throw new Error(response.data.message || 'Password reset request failed');
@@ -130,10 +152,7 @@ export const AuthService = {
    * Reset password with token
    */
   async resetPassword(data: ResetPasswordData): Promise<void> {
-    const response = await apiClient.post<ApiResponse>(
-      API_ENDPOINTS.AUTH.RESET_PASSWORD,
-      data
-    );
+    const response = await apiClient.post<ApiResponse>(API_ENDPOINTS.AUTH.RESET_PASSWORD, data);
 
     if (!response.data.success) {
       throw new Error(response.data.message || 'Password reset failed');
@@ -173,19 +192,16 @@ export const AuthService = {
    * Handle OAuth callback
    */
   async handleOAuthCallback(code: string, state: string): Promise<AuthUser> {
-    const response = await apiClient.get<ApiResponse<AuthUser>>(
-      API_ENDPOINTS.AUTH.OAUTH.CALLBACK,
-      {
-        params: { code, state },
-      }
-    );
+    const response = await apiClient.get<ApiResponse<AuthUser>>(API_ENDPOINTS.AUTH.OAUTH.CALLBACK, {
+      params: { code, state },
+    });
 
     if (response.data.success && response.data.data) {
       const { user, tokens } = response.data.data;
-      
+
       // Store tokens
       storeAuthTokens(tokens.accessToken, tokens.refreshToken, true);
-      
+
       // Store user data
       if (typeof window !== 'undefined') {
         localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));

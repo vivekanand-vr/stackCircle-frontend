@@ -98,10 +98,12 @@ export function useRegister() {
       // Show success message with user's name
       const displayName = firstName || formData.username;
       toast.success(
-        'Welcome to StackCircle! 🎉',
-        `Great to have you here, ${displayName}! Let's explore the community.`
+        'Registration successful! 🎉',
+        `Welcome, ${displayName}! Please check your email for the verification code.`
       );
-      // Redirect will be handled by the page component based on isAuthenticated
+
+      // Redirect to email verification page with email as query param
+      router.push(`/verify-email?email=${encodeURIComponent(formData.email)}`);
     } catch (error: any) {
       const errorMessage = error.message || 'Registration failed. Please try again.';
       setErrors({

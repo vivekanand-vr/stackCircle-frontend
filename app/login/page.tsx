@@ -20,6 +20,7 @@ export default function LoginPage() {
     showPassword,
     errors,
     isLoading,
+    isResendingVerification,
     isAuthenticated,
     handleChange,
     togglePassword,
@@ -67,6 +68,7 @@ export default function LoginPage() {
               showPassword={showPassword}
               errors={errors}
               isLoading={isLoading}
+              isResendingVerification={isResendingVerification}
               onSubmit={handleSubmit}
               onChange={handleChange}
               onTogglePassword={togglePassword}
