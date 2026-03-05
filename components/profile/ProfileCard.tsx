@@ -24,6 +24,7 @@ import {
   Code,
   Users,
   UserPlus,
+  BadgeCheck,
 } from 'lucide-react';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import ProfileStatsGrid, { StatCard } from '@/components/profile/ProfileStats';
@@ -164,6 +165,9 @@ export default function ProfileCard({
                   <div className="flex items-center gap-2 text-base-content/70 text-sm sm:text-base">
                     <Mail className="w-4 h-4 text-primary shrink-0" />
                     <span className="truncate">{user.email}</span>
+                    {user.emailVerified && (
+                      <BadgeCheck className="w-4 h-4 text-blue-500 shrink-0" />
+                    )}
                   </div>
                 )}
                 {user.jobTitle && user.company && (

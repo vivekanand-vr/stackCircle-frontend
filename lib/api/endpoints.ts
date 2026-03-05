@@ -35,6 +35,7 @@ export const API_ENDPOINTS = {
     STATS: (id: string) => `/users/${id}/stats`,
     BOOKMARKS: '/users/me/bookmarks',
     MENTION_SEARCH: '/users/search/mention',
+    MY_BADGES: '/users/my-badges',
   },
 
   // Posts

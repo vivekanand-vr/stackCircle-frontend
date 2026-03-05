@@ -289,12 +289,26 @@ export const UserService = {
    * Endpoint: DELETE /users/{userId}
    */
   async deleteAccount(userId: string): Promise<void> {
-    const response = await apiClient.delete<ApiResponse<void>>(
-      API_ENDPOINTS.USERS.BY_ID(userId)
-    );
+    const response = await apiClient.delete<ApiResponse<void>>(API_ENDPOINTS.USERS.BY_ID(userId));
 
     if (!response.data.success) {
       throw new Error(response.data.message || 'Failed to delete account');
     }
+  },
+
+  /**
+   * Get all my badges
+   * Endpoint: GET /users/my-badges
+   */
+  async getMyBadges(): Promise<User['badges']> {
+    const response = await apiClient.get<ApiResponse<{ badges: User['badges'] }>>(
+      API_ENDPOINTS.USERS.MY_BADGES
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data.badges || [];
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch badges');
   },
 };
