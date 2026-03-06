@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useManageComment } from './useManageComment';
+import { useReport } from './useReport';
 
 interface UseCommentParams {
   id: string;
@@ -31,10 +32,18 @@ export function useComment({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editedContent, setEditedContent] = useState(content);
-  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
-  const { userVote, isDeleting, isEditing, handleVote, handleDelete, handleEdit, handleReport } =
+  const { userVote, isDeleting, isEditing, handleVote, handleDelete, handleEdit } =
     useManageComment(id);
+
+  const {
+    isModalOpen: isReportModalOpen,
+    isSubmitting: isReportSubmitting,
+    error: reportError,
+    openModal: openReportModal,
+    closeModal: closeReportModal,
+    submitReport,
+  } = useReport({ commentId: id });
 
   const timeAgo = useMemo(
     () => formatDistanceToNow(new Date(createdAt), { addSuffix: true }),
@@ -50,7 +59,6 @@ export function useComment({
   const closeReplyBox = () => setShowReplyBox(false);
 
   const closeDeleteModal = () => setIsDeleteModalOpen(false);
-  const closeReportModal = () => setIsReportModalOpen(false);
 
   // TODO: Change it to like/dislike instead of up/down vote and update everywhere accordingly
   const handleVoteClick = (type: 'up' | 'down') => {
@@ -94,22 +102,13 @@ export function useComment({
   };
 
   const handleCancelEdit = () => {
-    setIsEditMode(false);
     setEditedContent(content);
+    setIsEditMode(false);
   };
 
   const handleReportClick = () => {
-    setIsReportModalOpen(true);
+    openReportModal();
     closeDropdown();
-  };
-
-  const handleConfirmReport = async () => {
-    try {
-      await handleReport('User reported this comment');
-      closeReportModal();
-    } catch (error) {
-      console.error('Failed to report comment:', error);
-    }
   };
 
   const handleReplySubmit = () => {
@@ -157,6 +156,10 @@ export function useComment({
     // loading state
     isDeleting,
     isEditing,
+    isReportSubmitting,
+
+    // errors
+    reportError,
 
     // state setters
     setReplyContent,
@@ -175,7 +178,7 @@ export function useComment({
     handleSaveEdit,
     handleCancelEdit,
     handleReportClick,
-    handleConfirmReport,
+    submitReport,
     closeReportModal,
     handleReplySubmit,
     renderWithMentions,

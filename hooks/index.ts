@@ -24,3 +24,5 @@ export { useBadgeForm } from './useBadgeForm';
 export { useBadgeIcon } from './useBadgeIcon';
 export { useBadgesModal } from './useBadgesModal';
 export { useBookmark } from './useBookmark';
+export { useReport } from './useReport';
+export { useReports } from './useReports';
