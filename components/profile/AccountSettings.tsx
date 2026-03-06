@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LucideIcon, Settings, Trash2, Shield } from 'lucide-react';
+import { LucideIcon, Settings, Trash2, Shield, Award } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { toast } from '@/lib/utils/toast';
@@ -61,20 +61,35 @@ function AccountSettings({
             Account Settings
           </h2>
           <div className="">
-            {/* System User - Content Reports */}
+            {/* System User - Reports, Badges */}
             {isSystemUser && (
               <Button
                 onClick={() => router.push('/reports')}
                 variant="ghost"
-                className="justify-start w-full gap-3 border border-transparent hover:border-primary/30 hover:bg-primary/5 text-left h-auto py-3"
+                className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
               >
                 <Shield className="w-5 h-5 text-primary shrink-0" />
                 <div className="flex flex-col items-start flex-1 min-w-0">
                   <span className="text-sm sm:text-base font-medium text-base-content">
-                    Content Reports
+                    Reports
                   </span>
                   <span className="text-xs text-base-content/60 truncate w-full">
                     Manage and review reported content
+                  </span>
+                </div>
+              </Button>
+            )}
+            {isSystemUser && (
+              <Button
+                onClick={() => router.push('/badges')}
+                variant="ghost"
+                className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
+              >
+                <Award className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex flex-col items-start flex-1 min-w-0">
+                  <span className="text-sm sm:text-base font-medium text-base-content">Badges</span>
+                  <span className="text-xs text-base-content/60 truncate w-full">
+                    Manage and review badges
                   </span>
                 </div>
               </Button>

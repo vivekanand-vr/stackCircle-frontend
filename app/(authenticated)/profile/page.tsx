@@ -24,18 +24,19 @@ const accountSettingsData: SettingOption[] = [
     icon: KeyRound,
     description: 'Update your security credentials',
   },
-  {
-    id: 'privacy',
-    label: 'Privacy Settings',
-    icon: Lock,
-    description: 'Control your privacy preferences',
-  },
-  {
-    id: 'notifications',
-    label: 'Notifications',
-    icon: Bell,
-    description: 'Manage email and push notifications',
-  },
+  // Features to add in future iterations:
+  // {
+  //   id: 'privacy',
+  //   label: 'Privacy Settings',
+  //   icon: Lock,
+  //   description: 'Control your privacy preferences',
+  // },
+  // {
+  //   id: 'notifications',
+  //   label: 'Notifications',
+  //   icon: Bell,
+  //   description: 'Manage email and push notifications',
+  // },
 ];
 
 export default function ProfilePage() {
