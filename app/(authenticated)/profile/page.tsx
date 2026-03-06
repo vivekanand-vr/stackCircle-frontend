@@ -12,10 +12,10 @@ import { KeyRound, Lock, Bell } from 'lucide-react';
 import AccountSettings, { SettingOption } from '@/components/profile/AccountSettings';
 import ProfileCard from '@/components/profile/ProfileCard';
 import ProfileEditModal from '@/components/profile/ProfileEdit';
+import ChangePasswordModal from '@/components/profile/ChangePasswordModal';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import AccountSettingsSkeleton from '@/components/shimmer/AccountSettingsSkeleton';
 import { useProfile } from '@/hooks/useProfile';
-import { toast } from '@/lib/utils/toast';
 
 const accountSettingsData: SettingOption[] = [
   {
@@ -52,6 +52,8 @@ export default function ProfilePage() {
     isEditModalOpen,
     isSaving,
     isUploadingImage,
+    isChangePasswordOpen,
+    isUpdatingPassword,
 
     // Form state
     formData,
@@ -70,6 +72,8 @@ export default function ProfilePage() {
     handleImageDelete,
     handleSaveProfile,
     handleDeleteAccount,
+    handleChangePassword,
+    handleCloseChangePasswordModal,
   } = useProfile();
 
   // Show loading state while profile data is loading
@@ -139,6 +143,13 @@ export default function ProfilePage() {
         onRemoveSkill={handleRemoveSkill}
         onImageUpload={handleImageUpload}
         onImageDelete={handleImageDelete}
+      />
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordOpen}
+        onClose={handleCloseChangePasswordModal}
+        onSubmit={handleChangePassword}
+        isSubmitting={isUpdatingPassword}
       />
     </>
   );

@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
     RESEND_VERIFICATION: '/auth/resend-verification',
     FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
+    UPDATE_PASSWORD: '/auth/update-password',
     OAUTH: {
       GOOGLE: '/auth/oauth/google',
       GITHUB: '/auth/oauth/github',

@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { UserService, type UserStats, type UpdateUserData } from '@/lib/api/services/user.service';
+import { AuthService } from '@/lib/api/services/auth.service';
 import { toast } from '@/lib/utils/toast';
 import { UPLOAD_CONFIG } from '@/config/env';
 
@@ -23,6 +24,8 @@ export function useProfile() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   // Form state
   const [initialFormData, setInitialFormData] = useState<UpdateUserData>({
@@ -94,7 +97,17 @@ export function useProfile() {
 
   // Handle settings click
   const handleSettingClick = (settingId: string) => {
-    // TODO: Implement navigation or modal opening based on settingId
+    switch (settingId) {
+      case 'change-password':
+        setIsChangePasswordOpen(true);
+        break;
+      case 'privacy':
+      case 'notifications':
+        toast.info('Coming soon', 'This setting will be available soon.');
+        break;
+      default:
+        toast.message('This feature is not implemented yet.');
+    }
   };
 
   // Open edit modal and populate with current user data
@@ -299,6 +312,26 @@ export function useProfile() {
     }
   };
 
+  // Handle password update
+  const handleChangePassword = async (data: { currentPassword: string; newPassword: string }) => {
+    try {
+      setIsUpdatingPassword(true);
+      await AuthService.updatePassword(data);
+      toast.success('Password updated', 'Your password has been updated successfully');
+      setIsChangePasswordOpen(false);
+    } catch (error: any) {
+      const message = error?.message || 'Failed to update password. Please try again.';
+      toast.error('Update failed', message);
+      throw error;
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
+  const handleCloseChangePasswordModal = () => {
+    setIsChangePasswordOpen(false);
+  };
+
   return {
     // Auth state
     user,
@@ -314,6 +347,8 @@ export function useProfile() {
     isEditModalOpen,
     isSaving,
     isUploadingImage,
+    isChangePasswordOpen,
+    isUpdatingPassword,
 
     // Form state
     formData,
@@ -332,5 +367,7 @@ export function useProfile() {
     handleImageDelete,
     handleSaveProfile,
     handleDeleteAccount,
+    handleChangePassword,
+    handleCloseChangePasswordModal,
   };
 }

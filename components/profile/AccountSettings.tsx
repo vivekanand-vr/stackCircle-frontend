@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LucideIcon, Settings, Trash2, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
-import { toast } from 'sonner';
+import { toast } from '@/lib/utils/toast';
 
 export interface SettingOption {
   id: string;
@@ -30,6 +30,15 @@ function AccountSettings({
   const router = useRouter();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleSettingSelection = (settingId: string) => {
+    if (onSettingClick) {
+      onSettingClick(settingId);
+      return;
+    }
+
+    toast.message('This feature is not implemented yet.');
+  };
 
   const handleDeleteAccount = async () => {
     if (!onDeleteAccount) return;
@@ -76,7 +85,7 @@ function AccountSettings({
               return (
                 <Button
                   key={setting.id}
-                  onClick={() => toast.message('This feature is not implemented yet.')}
+                  onClick={() => handleSettingSelection(setting.id)}
                   variant="ghost"
                   className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
                 >

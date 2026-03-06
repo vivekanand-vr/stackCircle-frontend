@@ -15,6 +15,7 @@ import type {
   User,
   ForgotPasswordData,
   ResetPasswordData,
+  ChangePasswordData,
 } from '@/lib/types/user.types';
 
 export const AuthService = {
@@ -156,6 +157,18 @@ export const AuthService = {
 
     if (!response.data.success) {
       throw new Error(response.data.message || 'Password reset failed');
+    }
+  },
+
+  /**
+   * Update password for authenticated user
+   * Endpoint: PUT /auth/update-password
+   */
+  async updatePassword(data: Omit<ChangePasswordData, 'confirmPassword'>): Promise<void> {
+    const response = await apiClient.put<ApiResponse>(API_ENDPOINTS.AUTH.UPDATE_PASSWORD, data);
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Failed to update password');
     }
   },
 

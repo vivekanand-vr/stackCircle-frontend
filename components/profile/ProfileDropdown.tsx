@@ -118,18 +118,6 @@ export function ProfileDropdown({
             </Button>
           </>
         )}
-        <Button
-          variant="ghost"
-          size="md"
-          className="w-full justify-start px-4 py-2.5 text-sm text-base-content hover:bg-base-300"
-          iconLeft={<Settings className="h-5 w-5 text-base-content/70" />}
-          onClick={() => {
-            onNavigate('/settings');
-            onClose();
-          }}
-        >
-          Settings
-        </Button>
         {onRestartTour && (
           <Button
             variant="ghost"

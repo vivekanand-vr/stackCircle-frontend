@@ -26,3 +26,4 @@ export { useBadgesModal } from './useBadgesModal';
 export { useBookmark } from './useBookmark';
 export { useReport } from './useReport';
 export { useReports } from './useReports';
+export { usePasswordChange } from './usePasswordChange';
