@@ -5,7 +5,8 @@
 
 'use client';
 
-import { AlertTriangle, Clock, Eye, CheckCircle, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, Eye, XCircle } from 'lucide-react';
+import ReportsStatsSkeleton from '@/components/shimmer/ReportsStatsSkeleton';
 import type { ReportStatistics } from '@/lib/types/report.types';
 
 interface ReportsStatisticsProps {
@@ -15,17 +16,7 @@ interface ReportsStatisticsProps {
 
 export default function ReportsStatistics({ statistics, isLoading }: ReportsStatisticsProps) {
   if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="card bg-base-200 p-4 rounded-xl animate-pulse">
-            <div className="h-8 w-8 bg-base-300 rounded mb-2" />
-            <div className="h-6 bg-base-300 rounded mb-2" />
-            <div className="h-4 bg-base-300 rounded w-20" />
-          </div>
-        ))}
-      </div>
-    );
+    return <ReportsStatsSkeleton />;
   }
 
   if (!statistics) return null;
@@ -69,21 +60,23 @@ export default function ReportsStatistics({ statistics, isLoading }: ReportsStat
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
       {stats.map((stat) => {
         const Icon = stat.icon;
         return (
           <div
             key={stat.label}
-            className="card bg-base-200 border border-base-300 rounded-xl p-4 hover:shadow-lg transition-shadow"
+            className="card bg-base-200 border border-base-300 rounded-lg p-3 lg:p-4 shadow-sm hover:shadow-md transition-shadow"
           >
-            <div
-              className={`w-10 h-10 rounded-lg ${stat.bg} flex items-center justify-center mb-3`}
-            >
-              <Icon className={`w-5 h-5 ${stat.color}`} />
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-2xl lg:text-3xl font-semibold text-base-content">
+                {stat.value}
+              </div>
+              <div className={`w-10 h-10 rounded-md ${stat.bg} flex items-center justify-center`}>
+                <Icon className={`w-5 h-5 ${stat.color}`} />
+              </div>
             </div>
-            <div className="text-2xl font-bold text-base-content mb-1">{stat.value}</div>
-            <div className="text-sm text-base-content/60">{stat.label}</div>
+            <div className="text-sm text-base-content/70 font-medium truncate">{stat.label}</div>
           </div>
         );
       })}

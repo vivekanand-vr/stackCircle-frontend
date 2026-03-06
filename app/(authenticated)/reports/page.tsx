@@ -5,11 +5,10 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import SystemGuard from '@/components/guards/SystemGuard';
 import PageHeader from '@/components/layout/PageHeader';
 import { useReports } from '@/hooks';
-import { AlertTriangle, TrendingUp, Clock, CheckCircle, XCircle } from 'lucide-react';
 import ReportsTable from '@/components/reports/ReportsTable';
 import ReportsFilters from '@/components/reports/ReportsFilters';
 import ReportsStatistics from '@/components/reports/ReportsStatistics';

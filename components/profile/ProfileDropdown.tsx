@@ -75,7 +75,7 @@ export function ProfileDropdown({
             onClose();
           }}
         >
-          View Profile
+          My Profile
         </Button>
         <Button
           variant="ghost"

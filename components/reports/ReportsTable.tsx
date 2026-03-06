@@ -5,11 +5,14 @@
 
 'use client';
 
-import { useState } from 'react';
-import { MoreVertical, Trash2, MessageSquare, FileText, User } from 'lucide-react';
+import { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { MoreVertical, SearchAlert, Trash2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { formatDistanceToNow } from 'date-fns';
 import type { Report, ReportStatus } from '@/lib/types/report.types';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
+import ReportsTableSkeleton from '@/components/shimmer/ReportsTableSkeleton';
+import Empty from '../Empty';
 
 interface ReportsTableProps {
   reports: Report[];
@@ -24,39 +27,38 @@ interface ReportsTableProps {
   onDelete: (reportId: string) => void;
 }
 
+/** ---------- Tailwind helpers ---------- */
+const BADGE_BASE =
+  'inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold border whitespace-nowrap';
+
 const getStatusBadgeClass = (status: ReportStatus): string => {
   switch (status) {
     case 'PENDING':
-      return 'badge-warning';
+      return `${BADGE_BASE} bg-base-200 text-warning border-warning/50`;
     case 'REVIEWING':
-      return 'badge-info';
+      return `${BADGE_BASE} bg-base-200 text-info border-base-300`;
     case 'RESOLVED':
-      return 'badge-success';
+      return `${BADGE_BASE} bg-base-200 text-success border-success/50`;
     case 'DISMISSED':
-      return 'badge-ghost';
     default:
-      return 'badge-ghost';
+      return `${BADGE_BASE} bg-base-200 text-base-content/70 border-base-300`;
   }
 };
 
 const getTypeBadgeClass = (type: string): string => {
   switch (type) {
     case 'SPAM':
-      return 'badge-error';
     case 'OFFENSIVE':
-      return 'badge-error';
     case 'HARASSMENT':
-      return 'badge-error';
+      return `${BADGE_BASE} bg-base-200 text-error border-error/50`;
     case 'MISINFORMATION':
-      return 'badge-warning';
+      return `${BADGE_BASE} bg-base-200 text-warning border-warning/50`;
     case 'COPYRIGHT':
-      return 'badge-info';
+      return `${BADGE_BASE} bg-base-200 text-info border-base-300`;
     case 'OFF_TOPIC':
-      return 'badge-ghost';
     case 'OTHER':
-      return 'badge-ghost';
     default:
-      return 'badge-ghost';
+      return `${BADGE_BASE} bg-base-200 text-base-content/70 border-base-300`;
   }
 };
 
@@ -67,6 +69,78 @@ const formatType = (type: string): string => {
     .join(' ');
 };
 
+// TODO: Replace with Simple Dropdown from UI library once available, to unify with other dropdowns and get better accessibility
+
+/** ---------- Portal dropdown component ---------- */
+type PortalMenuProps = {
+  anchorEl: HTMLElement | null;
+  isOpen: boolean;
+  onClose: () => void;
+  width?: number; // px
+  children: React.ReactNode;
+};
+
+function PortalMenu({ anchorEl, isOpen, onClose, width = 160, children }: PortalMenuProps) {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+
+  useLayoutEffect(() => {
+    if (!isOpen || !anchorEl) return;
+    const rect = anchorEl.getBoundingClientRect();
+    const gap = 8;
+
+    // Position the menu **below** the trigger, end-aligned (right edges)
+    const top = rect.bottom + gap;
+    let left = rect.right - width;
+
+    // Keep within viewport
+    left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+
+    setPos({ top, left });
+  }, [isOpen, anchorEl, width]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (menuRef.current?.contains(target) || anchorEl?.contains(target)) return;
+      onClose();
+    };
+    const handleClose = () => onClose();
+
+    document.addEventListener('mousedown', handleDown);
+    window.addEventListener('resize', handleClose);
+    // capture scrolls in nested containers too
+    window.addEventListener('scroll', handleClose, true);
+
+    return () => {
+      document.removeEventListener('mousedown', handleDown);
+      window.removeEventListener('resize', handleClose);
+      window.removeEventListener('scroll', handleClose, true);
+    };
+  }, [isOpen, anchorEl, onClose]);
+
+  if (!isOpen) return null;
+
+  return createPortal(
+    <div
+      ref={menuRef}
+      style={{
+        position: 'fixed',
+        top: pos.top,
+        left: pos.left,
+        width,
+        zIndex: 9999,
+      }}
+      className="rounded-lg border border-base-300 bg-base-100 shadow-xl"
+    >
+      <div className="py-1 animate-in fade-in slide-in-from-top-2 duration-150">{children}</div>
+    </div>,
+    document.body
+  );
+}
+
+/** ---------- Main component ---------- */
 export default function ReportsTable({
   reports,
   isLoading,
@@ -81,12 +155,16 @@ export default function ReportsTable({
 }: ReportsTableProps) {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+
+  // shared portal menu state
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   const handleDeleteClick = (reportId: string) => {
     setSelectedReportId(reportId);
     setDeleteModalOpen(true);
     setOpenDropdownId(null);
+    setMenuAnchor(null);
   };
 
   const handleConfirmDelete = () => {
@@ -100,188 +178,100 @@ export default function ReportsTable({
   const handleStatusChange = (reportId: string, status: ReportStatus) => {
     onStatusUpdate(reportId, status);
     setOpenDropdownId(null);
+    setMenuAnchor(null);
   };
 
-  const toggleDropdown = (reportId: string) => {
-    setOpenDropdownId(openDropdownId === reportId ? null : reportId);
+  const toggleDropdown = (reportId: string, e?: React.MouseEvent<HTMLButtonElement>) => {
+    if (openDropdownId === reportId) {
+      setOpenDropdownId(null);
+      setMenuAnchor(null);
+    } else {
+      setOpenDropdownId(reportId);
+      setMenuAnchor(e?.currentTarget ?? null);
+    }
   };
 
   if (isLoading) {
-    return (
-      <div className="card bg-base-200 border border-base-300 rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="table w-full">
-            <thead className="bg-base-300">
-              <tr>
-                <th className="text-base-content font-semibold">Type</th>
-                <th className="text-base-content font-semibold">Content</th>
-                <th className="text-base-content font-semibold">Reporter</th>
-                <th className="text-base-content font-semibold">Status</th>
-                <th className="text-base-content font-semibold">Date</th>
-                <th className="text-base-content font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i} className="animate-pulse">
-                  <td>
-                    <div className="h-6 w-20 bg-base-300 rounded" />
-                  </td>
-                  <td>
-                    <div className="h-4 w-full max-w-md bg-base-300 rounded" />
-                  </td>
-                  <td>
-                    <div className="h-4 w-24 bg-base-300 rounded" />
-                  </td>
-                  <td>
-                    <div className="h-6 w-20 bg-base-300 rounded" />
-                  </td>
-                  <td>
-                    <div className="h-4 w-20 bg-base-300 rounded" />
-                  </td>
-                  <td>
-                    <div className="h-8 w-8 bg-base-300 rounded" />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
+    return <ReportsTableSkeleton />;
   }
 
   if (reports.length === 0) {
     return (
-      <div className="card bg-base-200 border border-base-300 rounded-xl p-12">
-        <div className="flex flex-col items-center justify-center text-center">
-          <MessageSquare className="w-16 h-16 text-base-content/20 mb-4" />
-          <h3 className="text-xl font-semibold text-base-content mb-2">No Reports Found</h3>
-          <p className="text-base-content/60">
-            There are no reports matching your current filters.
-          </p>
-        </div>
-      </div>
+      <Empty
+        title="No Reports Found"
+        subtitle="There are no reports to display"
+        icon={SearchAlert}
+      />
     );
   }
 
   return (
     <>
       {/* Desktop Table */}
-      <div className="hidden lg:block card bg-base-200 border border-base-300 rounded-xl overflow-hidden">
+      <div className="hidden lg:block rounded-lg border border-base-300 bg-base-200 shadow-sm overflow-visible">
         <div className="overflow-x-auto">
-          <table className="table table-fixed w-full">
+          <table className="w-full table-auto">
             <colgroup>
-              <col className="w-28" /> {/* Type */}
-              <col className="w-auto" /> {/* Content - flexible */}
-              <col className="w-40" /> {/* Reporter */}
-              <col className="w-32" /> {/* Status */}
-              <col className="w-44" /> {/* Date */}
-              <col className="w-20" /> {/* Actions */}
+              <col className="w-32" />
+              <col className="w-auto" />
+              <col className="w-40" />
+              <col className="w-32" />
+              <col className="w-36" />
+              <col className="w-28" />
             </colgroup>
-            <thead className="bg-base-300">
+            <thead className="bg-base-300 text-left">
               <tr>
-                <th className="text-base-content font-semibold px-4 py-3">Type</th>
-                <th className="text-base-content font-semibold px-4 py-3">Content</th>
-                <th className="text-base-content font-semibold px-4 py-3">Reporter</th>
-                <th className="text-base-content font-semibold px-4 py-3">Status</th>
-                <th className="text-base-content font-semibold px-4 py-3">Date</th>
-                <th className="text-base-content font-semibold px-4 py-3 text-center">Actions</th>
+                <th className="px-4 py-3 text-sm font-semibold text-base-content">Type</th>
+                <th className="px-4 py-3 text-sm font-semibold text-base-content">Content</th>
+                <th className="px-4 py-3 text-sm font-semibold text-base-content">Reporter</th>
+                <th className="px-4 py-3 text-sm font-semibold text-base-content">Status</th>
+                <th className="px-4 py-3 text-sm font-semibold text-base-content">Date</th>
+                <th className="px-4 py-3 text-center text-sm font-semibold text-base-content">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
               {reports.map((report) => (
                 <tr
                   key={report.id}
-                  className="hover:bg-base-300/50 transition-colors border-b border-base-300"
+                  className="border-b border-base-300 align-middle transition-colors hover:bg-base-300/70"
                 >
-                  <td className="px-4 py-3">
-                    <span
-                      className={`badge ${getTypeBadgeClass(report.type)} badge-sm whitespace-nowrap`}
-                    >
+                  <td className="px-4 py-3 align-middle">
+                    <span className={getTypeBadgeClass(report.type)}>
                       {formatType(report.type)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-start gap-2">
-                      {report.postId ? (
-                        <FileText className="w-4 h-4 text-base-content/60 shrink-0 mt-0.5" />
-                      ) : (
-                        <MessageSquare className="w-4 h-4 text-base-content/60 shrink-0 mt-0.5" />
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-base-content line-clamp-2 wrap-break-word">
-                          {report.reason}
-                        </p>
-                        <span className="text-xs text-base-content/50">
-                          {report.postId ? 'Post' : 'Comment'} #{report.postId || report.commentId}
-                        </span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-base-content/60 shrink-0" />
-                      <span className="text-sm text-base-content truncate">
-                        {report.reporterId}
+                  <td className="px-4 py-3 align-middle">
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-sm text-base-content">{report.reason}</p>
+                      <span className="text-xs text-base-content/60">
+                        {report.postId || report.commentId}
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`badge ${getStatusBadgeClass(report.status)} badge-sm whitespace-nowrap`}
-                    >
-                      {report.status}
+                  <td className="px-4 py-3 align-middle">
+                    <span className="block truncate text-sm text-base-content">
+                      {report.reporterId}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className="text-sm text-base-content/60 whitespace-nowrap">
+                  <td className="px-4 py-3 align-middle">
+                    <span className={getStatusBadgeClass(report.status)}>{report.status}</span>
+                  </td>
+                  <td className="px-4 py-3 align-middle">
+                    <span className="whitespace-nowrap text-sm text-base-content/60">
                       {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true })}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="relative">
-                      <button
-                        onClick={() => toggleDropdown(report.id)}
-                        className="btn btn-ghost btn-sm btn-circle"
-                        disabled={isUpdating || isDeleting}
-                      >
-                        <MoreVertical className="w-4 h-4" />
-                      </button>
-
-                      {openDropdownId === report.id && (
-                        <div className="absolute right-0 top-full mt-1 z-10 bg-base-100 border border-base-300 rounded-lg shadow-lg py-1 w-40">
-                          <div className="px-3 py-2 text-xs font-semibold text-base-content/60 border-b border-base-300">
-                            Update Status
-                          </div>
-                          {(
-                            ['PENDING', 'REVIEWING', 'RESOLVED', 'DISMISSED'] as ReportStatus[]
-                          ).map((status) => (
-                            <button
-                              key={status}
-                              onClick={() => handleStatusChange(report.id, status)}
-                              disabled={status === report.status || isUpdating}
-                              className={`w-full px-3 py-2 text-left text-sm hover:bg-base-200 transition-colors ${
-                                status === report.status
-                                  ? 'text-base-content/40 cursor-not-allowed'
-                                  : 'text-base-content'
-                              }`}
-                            >
-                              {status}
-                            </button>
-                          ))}
-                          <div className="border-t border-base-300 mt-1" />
-                          <button
-                            onClick={() => handleDeleteClick(report.id)}
-                            disabled={isDeleting}
-                            className="w-full px-3 py-2 text-left text-sm text-error hover:bg-base-200 transition-colors flex items-center gap-2"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                  <td className="relative px-4 py-3 text-center align-middle">
+                    <button
+                      onClick={(e) => toggleDropdown(report.id, e)}
+                      disabled={isUpdating || isDeleting}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-base-content/80 hover:bg-base-300 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+                      aria-label="Open actions"
+                    >
+                      <MoreVertical className="h-4 w-4" />
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -291,7 +281,7 @@ export default function ReportsTable({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between p-4 border-t border-base-300">
+          <div className="flex items-center justify-between border-t border-base-300 p-4">
             <div className="text-sm text-base-content/60">
               Showing page {currentPage} of {totalPages} ({totalCount} total)
             </div>
@@ -299,14 +289,14 @@ export default function ReportsTable({
               <button
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="btn btn-sm btn-ghost"
+                className="inline-flex items-center rounded-md border border-base-300 bg-base-100 px-3 py-1.5 text-sm text-base-content hover:bg-base-300 disabled:opacity-40"
               >
                 Previous
               </button>
               <button
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="btn btn-sm btn-ghost"
+                className="inline-flex items-center rounded-md border border-base-300 bg-base-100 px-3 py-1.5 text-sm text-base-content hover:bg-base-300 disabled:opacity-40"
               >
                 Next
               </button>
@@ -316,79 +306,46 @@ export default function ReportsTable({
       </div>
 
       {/* Mobile Cards */}
-      <div className="lg:hidden space-y-4">
+      <div className="space-y-4 lg:hidden">
         {reports.map((report) => (
-          <div key={report.id} className="card bg-base-200 border border-base-300 rounded-xl p-4">
-            <div className="flex items-start justify-between mb-3">
-              <div className="flex gap-2">
-                <span className={`badge ${getTypeBadgeClass(report.type)} badge-sm`}>
-                  {formatType(report.type)}
-                </span>
-                <span className={`badge ${getStatusBadgeClass(report.status)} badge-sm`}>
-                  {report.status}
-                </span>
+          <div
+            key={report.id}
+            className="rounded-xl border border-base-300 bg-base-200 p-4 shadow-sm"
+          >
+            <div className="mb-3 flex items-start justify-between">
+              <div className="flex flex-wrap gap-2">
+                <span className={getTypeBadgeClass(report.type)}>{formatType(report.type)}</span>
+                <span className={getStatusBadgeClass(report.status)}>{report.status}</span>
               </div>
-              <div className="relative">
+              <div className="relative shrink-0">
                 <button
-                  onClick={() => toggleDropdown(report.id)}
-                  className="btn btn-ghost btn-sm btn-circle"
+                  onClick={(e) => toggleDropdown(report.id, e)}
                   disabled={isUpdating || isDeleting}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-base-content/80 hover:bg-base-300 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+                  aria-label="Open actions"
                 >
-                  <MoreVertical className="w-4 h-4" />
+                  <MoreVertical className="h-4 w-4" />
                 </button>
-
-                {openDropdownId === report.id && (
-                  <div className="absolute right-0 top-full mt-1 z-10 bg-base-100 border border-base-300 rounded-lg shadow-lg py-1 w-40">
-                    <div className="px-3 py-2 text-xs font-semibold text-base-content/60 border-b border-base-300">
-                      Update Status
-                    </div>
-                    {(['PENDING', 'REVIEWING', 'RESOLVED', 'DISMISSED'] as ReportStatus[]).map(
-                      (status) => (
-                        <button
-                          key={status}
-                          onClick={() => handleStatusChange(report.id, status)}
-                          disabled={status === report.status || isUpdating}
-                          className={`w-full px-3 py-2 text-left text-sm hover:bg-base-200 transition-colors ${
-                            status === report.status
-                              ? 'text-base-content/40 cursor-not-allowed'
-                              : 'text-base-content'
-                          }`}
-                        >
-                          {status}
-                        </button>
-                      )
-                    )}
-                    <div className="border-t border-base-300 mt-1" />
-                    <button
-                      onClick={() => handleDeleteClick(report.id)}
-                      disabled={isDeleting}
-                      className="w-full px-3 py-2 text-left text-sm text-error hover:bg-base-200 transition-colors flex items-center gap-2"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      Delete
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-start gap-2">
-                {report.postId ? (
-                  <FileText className="w-4 h-4 text-base-content/60 shrink-0 mt-0.5" />
-                ) : (
-                  <MessageSquare className="w-4 h-4 text-base-content/60 shrink-0 mt-0.5" />
-                )}
-                <p className="text-sm text-base-content flex-1">{report.reason}</p>
+              <div>
+                <p className="mb-1 text-sm text-base-content">{report.reason}</p>
+                <span className="text-xs text-base-content/60">
+                  {report.postId ? 'Post' : 'Comment'} #{report.postId || report.commentId}
+                </span>
               </div>
 
-              <div className="flex items-center gap-2 text-sm text-base-content/60">
-                <User className="w-4 h-4" />
-                <span>Reporter: {report.reporterId}</span>
-              </div>
+              <div className="flex flex-row justify-between">
+                <div className="text-sm text-base-content/80">
+                  <span className="font-medium text-base-content">Reporter:</span>{' '}
+                  {report.reporterId}
+                </div>
 
-              <div className="text-xs text-base-content/50">
-                {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true })}
+                <span className="text-xs text-base-content/60">
+                  {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true })}
+                </span>
               </div>
             </div>
           </div>
@@ -396,8 +353,8 @@ export default function ReportsTable({
 
         {/* Mobile Pagination */}
         {totalPages > 1 && (
-          <div className="card bg-base-200 border border-base-300 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-2">
+          <div className="rounded-xl border border-base-300 bg-base-200 p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between">
               <span className="text-sm text-base-content/60">
                 Page {currentPage} of {totalPages}
               </span>
@@ -407,14 +364,14 @@ export default function ReportsTable({
               <button
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="btn btn-sm flex-1"
+                className="flex-1 rounded-md border border-base-300 bg-base-100 px-3 py-1.5 text-sm text-base-content hover:bg-base-300 disabled:opacity-40"
               >
                 Previous
               </button>
               <button
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="btn btn-sm flex-1"
+                className="flex-1 rounded-md border border-base-300 bg-base-100 px-3 py-1.5 text-sm text-base-content hover:bg-base-300 disabled:opacity-40"
               >
                 Next
               </button>
@@ -422,6 +379,54 @@ export default function ReportsTable({
           </div>
         )}
       </div>
+
+      {/* One shared portal menu (desktop + mobile) */}
+      <PortalMenu
+        isOpen={!!openDropdownId}
+        anchorEl={menuAnchor}
+        onClose={() => {
+          setOpenDropdownId(null);
+          setMenuAnchor(null);
+        }}
+        width={160} // Tailwind w-40
+      >
+        <div className="border-b border-base-300 px-3 py-2 text-xs font-semibold text-base-content/60">
+          Update Status
+        </div>
+        {(['PENDING', 'REVIEWING', 'RESOLVED', 'DISMISSED'] as ReportStatus[]).map((status) => {
+          const current = reports.find((r) => r.id === openDropdownId);
+          const disabled = current?.status === status || isUpdating;
+          return (
+            <button
+              key={status}
+              onClick={() => {
+                if (!openDropdownId) return;
+                handleStatusChange(openDropdownId, status);
+              }}
+              disabled={disabled}
+              className={`w-full px-3 py-2 text-left text-sm transition-colors ${
+                disabled
+                  ? 'cursor-not-allowed text-base-content/50'
+                  : 'text-base-content hover:bg-base-300'
+              }`}
+            >
+              {status}
+            </button>
+          );
+        })}
+        <div className="mt-1 border-t border-base-300" />
+        <button
+          onClick={() => {
+            if (!openDropdownId) return;
+            handleDeleteClick(openDropdownId);
+          }}
+          disabled={isDeleting}
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-error hover:bg-base-300 disabled:opacity-50"
+        >
+          <Trash2 className="h-4 w-4" />
+          Delete
+        </button>
+      </PortalMenu>
 
       {/* Delete Confirmation Modal */}
       <ConfirmationModal
