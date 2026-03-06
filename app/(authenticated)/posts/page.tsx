@@ -14,7 +14,7 @@ import PostCard from '@/components/posts/PostCard';
 import PageHeader from '@/components/layout/PageHeader';
 import { PostsListSkeleton } from '@/components/shimmer/PostCardSkeleton';
 import Empty from '@/components/Empty';
-import { useAllPosts } from '@/hooks/useAllPosts';
+import { useAllPosts } from '@/hooks/posts/useAllPosts';
 import { PostDropdown } from '@/components/posts/PostDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import PostFilterModal from '@/components/posts/PostFilterModal';

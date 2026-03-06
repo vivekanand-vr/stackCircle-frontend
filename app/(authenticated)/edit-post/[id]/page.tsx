@@ -14,7 +14,7 @@ import rehypeRaw from 'rehype-raw';
 import PageHeader from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
-import { useManagePost } from '@/hooks/useManagePost';
+import { useManagePost } from '@/hooks/posts/useManagePost';
 import { getImageAcceptTypes } from '@/lib/utils/helpers';
 import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
 import type { PostType } from '@/lib/types/post.types';

@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/Input';
 import { Badge as BadgeType } from '@/lib/types/badge.types';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { UserService } from '@/lib/api/services/user.service';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useDebounce } from '@/hooks/common/useDebounce';
 import { useEffect } from 'react';
 import type { User } from '@/lib/types/user.types';
 

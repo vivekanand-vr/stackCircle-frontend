@@ -15,7 +15,7 @@ import ProfileEditModal from '@/components/profile/ProfileEdit';
 import ChangePasswordModal from '@/components/profile/ChangePasswordModal';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import AccountSettingsSkeleton from '@/components/shimmer/AccountSettingsSkeleton';
-import { useProfile } from '@/hooks/useProfile';
+import { useProfile } from '@/hooks/profile/useProfile';
 
 const accountSettingsData: SettingOption[] = [
   {

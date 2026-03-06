@@ -12,7 +12,7 @@ import PageHeader from '@/components/layout/PageHeader';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import { Button } from '@/components/ui/Button';
 import { UserPlus, UserMinus, Mail, Award, Bell, BellOff } from 'lucide-react';
-import { useUserProfile } from '@/hooks/useUserProfile';
+import { useUserProfile } from '@/hooks/users/useUserProfile';
 import { useAuth } from '@/lib/context/AuthContext';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 

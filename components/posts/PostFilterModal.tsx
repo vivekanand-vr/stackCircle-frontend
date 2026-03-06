@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import Chip from '@/components/ui/Chip';
 import { Dropdown } from '@/components/ui/Dropdown';
-import { usePostFilters } from '@/hooks/usePostFilters';
+import { usePostFilters } from '@/hooks/posts/usePostFilters';
 import TagDropdownSkeleton from '@/components/shimmer/TagDropdownSkeleton';
 import AuthorDropdownSkeleton from '@/components/shimmer/AuthorDropdownSkeleton';
 

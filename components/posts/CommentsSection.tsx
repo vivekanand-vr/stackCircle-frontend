@@ -4,8 +4,8 @@ import React from 'react';
 import { Button } from '@/components/ui/Button';
 import Comment from '@/components/posts/Comment';
 import CommentInput from '@/components/posts/CommentInput';
-import type { CommentData } from '@/hooks/usePostDetail';
-import type { SortOption } from '@/hooks/usePostDetail';
+import type { CommentData } from '@/hooks/posts/usePostDetail';
+import type { SortOption } from '@/hooks/posts/usePostDetail';
 import type { PostType } from '@/lib/types/post.types';
 
 interface CommentsSectionProps {

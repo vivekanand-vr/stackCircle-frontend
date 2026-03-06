@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useManageComment } from './useManageComment';
-import { useReport } from './useReport';
+import { useReport } from '../reports/useReport';
 
 interface UseCommentParams {
   id: string;

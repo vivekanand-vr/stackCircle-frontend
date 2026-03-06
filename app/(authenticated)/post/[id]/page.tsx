@@ -12,7 +12,7 @@ import PostDetails from '@/components/posts/PostDetails';
 import CommentsSection from '@/components/posts/CommentsSection';
 import PostDetailsSkeleton from '@/components/shimmer/PostDetailsSkeleton';
 import CommentsSectionSkeleton from '@/components/shimmer/CommentsSectionSkeleton';
-import { usePostDetail } from '@/hooks/usePostDetail';
+import { usePostDetail } from '@/hooks/posts/usePostDetail';
 import { calculateScore } from '@/lib/utils/helpers';
 
 export default function PostDetailPage() {
