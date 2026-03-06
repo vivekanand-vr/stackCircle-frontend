@@ -118,6 +118,7 @@ export default function ProfilePage() {
           settings={accountSettingsData}
           onSettingClick={handleSettingClick}
           onDeleteAccount={handleDeleteAccount}
+          isSystemUser={user?.isSystem}
         />
       </div>
 

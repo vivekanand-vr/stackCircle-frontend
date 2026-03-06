@@ -46,19 +46,16 @@ export interface Report {
 }
 
 export interface ReportStatistics {
-  totalReports: number;
-  pendingReports: number;
-  reviewingReports: number;
-  resolvedReports: number;
-  dismissedReports: number;
-  reportsByType: {
-    SPAM: number;
-    OFFENSIVE: number;
-    HARASSMENT: number;
-    MISINFORMATION: number;
-    COPYRIGHT: number;
-    OFF_TOPIC: number;
-    OTHER: number;
+  total: number;
+  byStatus: {
+    pending: number;
+    reviewing: number;
+    resolved: number;
+    dismissed: number;
+  };
+  byContentType: {
+    posts: number;
+    comments: number;
   };
 }
 

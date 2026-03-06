@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { LucideIcon, Settings, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { LucideIcon, Settings, Trash2, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { toast } from 'sonner';
@@ -17,9 +18,16 @@ export interface AccountSettingsProps {
   settings: SettingOption[];
   onSettingClick?: (settingId: string) => void;
   onDeleteAccount?: () => Promise<void>;
+  isSystemUser?: boolean;
 }
 
-function AccountSettings({ settings, onSettingClick, onDeleteAccount }: AccountSettingsProps) {
+function AccountSettings({
+  settings,
+  onSettingClick,
+  onDeleteAccount,
+  isSystemUser = false,
+}: AccountSettingsProps) {
+  const router = useRouter();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -44,6 +52,25 @@ function AccountSettings({ settings, onSettingClick, onDeleteAccount }: AccountS
             Account Settings
           </h2>
           <div className="">
+            {/* System User - Content Reports */}
+            {isSystemUser && (
+              <Button
+                onClick={() => router.push('/reports')}
+                variant="ghost"
+                className="justify-start w-full gap-3 border border-transparent hover:border-primary/30 hover:bg-primary/5 text-left h-auto py-3"
+              >
+                <Shield className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex flex-col items-start flex-1 min-w-0">
+                  <span className="text-sm sm:text-base font-medium text-base-content">
+                    Content Reports
+                  </span>
+                  <span className="text-xs text-base-content/60 truncate w-full">
+                    Manage and review reported content
+                  </span>
+                </div>
+              </Button>
+            )}
+
             {settings.map((setting) => {
               const Icon = setting.icon;
               return (

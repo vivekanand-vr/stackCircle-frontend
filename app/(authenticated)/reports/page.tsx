@@ -50,7 +50,11 @@ export default function ReportsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
         <div className="mb-6 sm:mb-8">
-          <PageHeader title="Content Reports" subtitle="Manage and review reported content" />
+          <PageHeader
+            title="Content Reports"
+            subtitle="Manage and review reported content"
+            backTitle="Back to Profile"
+          />
         </div>
 
         {/* Statistics Cards */}

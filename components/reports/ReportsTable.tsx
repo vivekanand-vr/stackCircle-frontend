@@ -170,26 +170,39 @@ export default function ReportsTable({
       {/* Desktop Table */}
       <div className="hidden lg:block card bg-base-200 border border-base-300 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="table w-full">
+          <table className="table table-fixed w-full">
+            <colgroup>
+              <col className="w-28" /> {/* Type */}
+              <col className="w-auto" /> {/* Content - flexible */}
+              <col className="w-40" /> {/* Reporter */}
+              <col className="w-32" /> {/* Status */}
+              <col className="w-44" /> {/* Date */}
+              <col className="w-20" /> {/* Actions */}
+            </colgroup>
             <thead className="bg-base-300">
               <tr>
-                <th className="text-base-content font-semibold">Type</th>
-                <th className="text-base-content font-semibold">Content</th>
-                <th className="text-base-content font-semibold">Reporter</th>
-                <th className="text-base-content font-semibold">Status</th>
-                <th className="text-base-content font-semibold">Date</th>
-                <th className="text-base-content font-semibold">Actions</th>
+                <th className="text-base-content font-semibold px-4 py-3">Type</th>
+                <th className="text-base-content font-semibold px-4 py-3">Content</th>
+                <th className="text-base-content font-semibold px-4 py-3">Reporter</th>
+                <th className="text-base-content font-semibold px-4 py-3">Status</th>
+                <th className="text-base-content font-semibold px-4 py-3">Date</th>
+                <th className="text-base-content font-semibold px-4 py-3 text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
               {reports.map((report) => (
-                <tr key={report.id} className="hover:bg-base-300/50 transition-colors">
-                  <td>
-                    <span className={`badge ${getTypeBadgeClass(report.type)} badge-sm`}>
+                <tr
+                  key={report.id}
+                  className="hover:bg-base-300/50 transition-colors border-b border-base-300"
+                >
+                  <td className="px-4 py-3">
+                    <span
+                      className={`badge ${getTypeBadgeClass(report.type)} badge-sm whitespace-nowrap`}
+                    >
                       {formatType(report.type)}
                     </span>
                   </td>
-                  <td>
+                  <td className="px-4 py-3">
                     <div className="flex items-start gap-2">
                       {report.postId ? (
                         <FileText className="w-4 h-4 text-base-content/60 shrink-0 mt-0.5" />
@@ -197,30 +210,36 @@ export default function ReportsTable({
                         <MessageSquare className="w-4 h-4 text-base-content/60 shrink-0 mt-0.5" />
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-base-content line-clamp-2">{report.reason}</p>
+                        <p className="text-sm text-base-content line-clamp-2 wrap-break-word">
+                          {report.reason}
+                        </p>
                         <span className="text-xs text-base-content/50">
                           {report.postId ? 'Post' : 'Comment'} #{report.postId || report.commentId}
                         </span>
                       </div>
                     </div>
                   </td>
-                  <td>
+                  <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-base-content/60" />
-                      <span className="text-sm text-base-content">{report.reporterId}</span>
+                      <User className="w-4 h-4 text-base-content/60 shrink-0" />
+                      <span className="text-sm text-base-content truncate">
+                        {report.reporterId}
+                      </span>
                     </div>
                   </td>
-                  <td>
-                    <span className={`badge ${getStatusBadgeClass(report.status)} badge-sm`}>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`badge ${getStatusBadgeClass(report.status)} badge-sm whitespace-nowrap`}
+                    >
                       {report.status}
                     </span>
                   </td>
-                  <td>
-                    <span className="text-sm text-base-content/60">
+                  <td className="px-4 py-3">
+                    <span className="text-sm text-base-content/60 whitespace-nowrap">
                       {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true })}
                     </span>
                   </td>
-                  <td>
+                  <td className="px-4 py-3 text-center">
                     <div className="relative">
                       <button
                         onClick={() => toggleDropdown(report.id)}
