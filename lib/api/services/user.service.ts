@@ -249,6 +249,31 @@ export const UserService = {
   },
 
   /**
+   * Toggle post notifications for a followed user
+   * Endpoint: PATCH /users/{userId}/follow/notifications
+   */
+  async toggleFollowNotifications(
+    userId: string,
+    notifyOnPosts: boolean
+  ): Promise<{ notifyOnPosts: boolean }> {
+    const response = await apiClient.patch<
+      ApiResponse<{
+        notifyOnPosts: boolean;
+        id: string;
+        followerId: string;
+        followingId: string;
+        createdAt: string;
+      }>
+    >(API_ENDPOINTS.USERS.FOLLOW_NOTIFICATIONS(userId), { notifyOnPosts });
+
+    if (response.data.success && response.data.data) {
+      return { notifyOnPosts: response.data.data.notifyOnPosts };
+    }
+
+    throw new Error(response.data.message || 'Failed to toggle notifications');
+  },
+
+  /**
    * Check if currently authenticated user is following another user
    * Endpoint: GET /users/{userId}/is-following
    */

@@ -25,8 +25,13 @@ interface UseUserProfileReturn {
   isFollowLoading: boolean;
   followError: string | null;
 
+  // Notification state
+  notifyOnPosts: boolean;
+  isNotificationLoading: boolean;
+
   // Actions
   toggleFollow: () => Promise<void>;
+  toggleNotifications: () => Promise<void>;
   refresh: () => void;
 }
 
@@ -46,6 +51,10 @@ export function useUserProfile(username: string): UseUserProfileReturn {
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFollowLoading, setIsFollowLoading] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
+
+  // Notification state
+  const [notifyOnPosts, setNotifyOnPosts] = useState(false);
+  const [isNotificationLoading, setIsNotificationLoading] = useState(false);
 
   // Check if viewing own profile
   const isOwnProfile = currentUser?.username === username;
@@ -177,6 +186,30 @@ export function useUserProfile(username: string): UseUserProfileReturn {
     }
   };
 
+  // Toggle notifications
+  const toggleNotifications = async () => {
+    if (!user?.id || !isFollowing) return;
+
+    try {
+      setIsNotificationLoading(true);
+      const newNotifyState = !notifyOnPosts;
+      const result = await UserService.toggleFollowNotifications(user.id, newNotifyState);
+      setNotifyOnPosts(result.notifyOnPosts);
+      toast.success(
+        result.notifyOnPosts ? 'Notifications enabled' : 'Notifications disabled',
+        result.notifyOnPosts
+          ? `You'll be notified when ${user.username} posts`
+          : `Notifications disabled for ${user.username}`
+      );
+    } catch (err) {
+      console.error('Failed to toggle notifications:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Failed to toggle notifications';
+      toast.error('Notification toggle failed', errorMessage);
+    } finally {
+      setIsNotificationLoading(false);
+    }
+  };
+
   const refresh = () => {
     // Trigger re-fetch by updating a dependency
     setIsLoading(true);
@@ -193,7 +226,10 @@ export function useUserProfile(username: string): UseUserProfileReturn {
     isFollowing,
     isFollowLoading,
     followError,
+    notifyOnPosts,
+    isNotificationLoading,
     toggleFollow,
+    toggleNotifications,
     refresh,
   };
 }

@@ -11,7 +11,7 @@ import { useParams } from 'next/navigation';
 import PageHeader from '@/components/layout/PageHeader';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import { Button } from '@/components/ui/Button';
-import { UserPlus, UserMinus, Mail, Award } from 'lucide-react';
+import { UserPlus, UserMinus, Mail, Award, Bell, BellOff } from 'lucide-react';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useAuth } from '@/lib/context/AuthContext';
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
@@ -31,7 +31,10 @@ export default function UserProfileViewPage() {
     isFollowing,
     isFollowLoading,
     followError,
+    notifyOnPosts,
+    isNotificationLoading,
     toggleFollow,
+    toggleNotifications,
   } = useUserProfile(username);
 
   // Loading state
@@ -98,6 +101,26 @@ export default function UserProfileViewPage() {
             >
               {isFollowLoading ? 'Loading...' : isFollowing ? 'Unfollow' : 'Follow'}
             </Button>
+            {isFollowing && (
+              <Button
+                onClick={toggleNotifications}
+                variant="outline"
+                disabled={isNotificationLoading}
+                iconLeft={
+                  notifyOnPosts ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />
+                }
+                className="flex-none"
+                title={notifyOnPosts ? 'Disable post notifications' : 'Enable post notifications'}
+              >
+                <span className="hidden sm:inline">
+                  {isNotificationLoading
+                    ? 'Loading...'
+                    : notifyOnPosts
+                      ? 'Notifications On'
+                      : 'Notifications Off'}
+                </span>
+              </Button>
+            )}
             {user.email && (
               <Button
                 variant="outline"
