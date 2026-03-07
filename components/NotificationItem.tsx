@@ -9,7 +9,16 @@
 import { getImageUrl, getInitials } from '@/lib/utils/helpers';
 import { formatDistanceToNow } from '@/lib/utils/formatting';
 import { NotificationType, type Notification } from '@/lib/types/notification.types';
-import { Bell, Heart, MessageSquare, UserPlus, Reply, CheckCheck, Trash2 } from 'lucide-react';
+import {
+  Bell,
+  Heart,
+  MessageSquare,
+  UserPlus,
+  Reply,
+  CheckCheck,
+  Trash2,
+  Megaphone,
+} from 'lucide-react';
 
 interface NotificationItemProps {
   notification: Notification;
@@ -36,6 +45,8 @@ export function NotificationItem({
         return <Reply className="h-3 w-3 text-purple-500" />;
       case NotificationType.COMMENT_LIKE:
         return <Heart className="h-3 w-3 text-pink-500 fill-pink-500" />;
+      case NotificationType.SYSTEM_ANNOUNCEMENT:
+        return <Megaphone className="h-3 w-3 text-primary" />;
       default:
         return <Bell className="h-3 w-3 text-gray-500" />;
     }
@@ -67,7 +78,7 @@ export function NotificationItem({
             </div>
           )}
           {/* Notification Type Icon Badge */}
-          <div className="absolute bottom-0 right-0 bg-base-100 p-1 shadow-md">
+          <div className="absolute rounded-full bottom-0 right-0 p-1 bg-base-100 shadow-md">
             {getNotificationIcon(notification.type)}
           </div>
         </div>
@@ -83,7 +94,7 @@ export function NotificationItem({
                     ? `${notification.sender.firstName} ${notification.sender.lastName}`
                     : notification.sender.username}
                 </span>{' '}
-                <span className="text-base-content/70">{notification.message}</span>
+                <span className="text-base-content/70 line-clamp-1">{notification.message}</span>
               </p>
             </div>
             {!notification.isRead && (

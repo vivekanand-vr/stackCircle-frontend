@@ -17,6 +17,7 @@ export { useUsersList } from './users/useUsersList';
 export { useUserProfile } from './users/useUserProfile';
 export { useTour } from '@/lib/context/TourContext';
 export { useNotifications } from './notifications/useNotifications';
+export { useSystemAnnouncement } from './notifications/useSystemAnnouncement';
 export { useMentions } from './mentions/useMentions';
 export { useMentionInput } from './mentions/useMentionInput';
 export { useComment } from './comments/useComment';

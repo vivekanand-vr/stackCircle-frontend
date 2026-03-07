@@ -8,6 +8,7 @@ export enum NotificationType {
   POST_COMMENT = 'POST_COMMENT',
   COMMENT_REPLY = 'COMMENT_REPLY',
   COMMENT_LIKE = 'COMMENT_LIKE',
+  SYSTEM_ANNOUNCEMENT = 'SYSTEM_ANNOUNCEMENT',
 }
 
 export interface NotificationSender {

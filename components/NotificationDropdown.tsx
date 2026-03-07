@@ -1,6 +1,5 @@
 /**
  * Notification Dropdown Component
- *
  * Displays list of notifications with actions
  */
 

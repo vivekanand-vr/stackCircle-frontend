@@ -116,4 +116,21 @@ export const NotificationService = {
 
     throw new Error(response.data.message || 'Failed to delete read notifications');
   },
+
+  /**
+   * Create system announcement (system users only)
+   * Endpoint: POST /notifications/system-announcement
+   */
+  async createSystemAnnouncement(message: string): Promise<{ sentCount: number }> {
+    const response = await apiClient.post<ApiResponse<{ sentCount: number }>>(
+      `${API_ENDPOINTS.NOTIFICATIONS.BASE}/system-announcement`,
+      { message }
+    );
+
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to create system announcement');
+  },
 };

@@ -141,6 +141,10 @@ export const VALIDATION = {
     MIN_LENGTH: 1,
     MAX_LENGTH: 10000,
   },
+  ANNOUNCEMENT: {
+    MIN_LENGTH: 10,
+    MAX_LENGTH: 500,
+  },
 } as const;
 
 // Mention Input Configuration
