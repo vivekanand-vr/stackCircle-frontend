@@ -254,7 +254,6 @@ greet("World");`}
           title="Markdown Guide"
           subtitle="Learn how to format your posts with Markdown syntax"
           backTitle="Back to editor"
-          backRoute="/create-post"
         />
 
         <div className="mt-8 space-y-6">

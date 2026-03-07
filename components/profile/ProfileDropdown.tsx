@@ -13,6 +13,9 @@ import {
   HelpCircle,
   Files,
   Award,
+  Bookmark,
+  BookMarked,
+  Dock,
 } from 'lucide-react';
 
 interface ProfileDropdownProps {
@@ -81,13 +84,25 @@ export function ProfileDropdown({
           variant="ghost"
           size="md"
           className="w-full justify-start px-4 py-2.5 text-sm text-base-content hover:bg-base-300"
-          iconLeft={<FileText className="h-5 w-5 text-base-content/70" />}
+          iconLeft={<Dock className="h-5 w-5 text-base-content/70" />}
           onClick={() => {
             onNavigate('/my-posts');
             onClose();
           }}
         >
           My Posts
+        </Button>
+        <Button
+          variant="ghost"
+          size="md"
+          className="w-full justify-start px-4 py-2.5 text-sm text-base-content hover:bg-base-300"
+          iconLeft={<BookMarked className="h-5 w-5 text-base-content/70" />}
+          onClick={() => {
+            onNavigate('/saved-posts');
+            onClose();
+          }}
+        >
+          Saved Posts
         </Button>
         {user.isSystem && (
           <>

@@ -12,6 +12,7 @@ export { useForgotPassword } from './authentication/useForgotPassword';
 export { useHomeFeed } from './feed/useHomeFeed';
 export { useMyPosts } from './profile/useMyPosts';
 export { useAllPosts } from './posts/useAllPosts';
+export { useBookmarks } from './posts/useBookmarks';
 export { useManageComment } from './comments/useManageComment';
 export { useUsersList } from './users/useUsersList';
 export { useUserProfile } from './users/useUserProfile';
