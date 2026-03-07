@@ -21,9 +21,10 @@ import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
 import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 import { POST_TYPE_OPTIONS } from '@/lib/constants';
-import { ImageIcon } from 'lucide-react';
+import { HelpCircle, ImageIcon } from 'lucide-react';
 import Chip from '@/components/ui/Chip';
 import TagAutocomplete from '@/components/posts/TagAutocomplete';
+import ImportMarkdownButton from '@/components/posts/ImportMarkdownButton';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -131,6 +132,12 @@ export default function EditPostPage() {
               />
 
               <div className="h-6 w-px bg-base-300"></div>
+              {/* Import Markdown Button */}
+              <ImportMarkdownButton
+                onImport={(content) => updateFormField('content', content)}
+                disabled={isSubmitting}
+                className="hidden sm:flex"
+              />
 
               {/* Upload Image Button */}
               <input
@@ -148,6 +155,17 @@ export default function EditPostPage() {
                 iconLeft={<ImageIcon className="w-4 h-4" />}
               >
                 {isUploading ? 'Uploading...' : 'Image'}
+              </Button>
+
+              {/* Markdown Guide Help Button */}
+              <Button
+                type="button"
+                variant="outline"
+                iconLeft={<HelpCircle className="w-4 h-4" />}
+                title="Markdown Guide"
+                onClick={() => router.push('/markdown-guide')}
+              >
+                <span className="hidden sm:inline">Help</span>
               </Button>
             </div>
 

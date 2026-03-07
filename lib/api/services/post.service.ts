@@ -237,6 +237,42 @@ export const PostService = {
   },
 
   /**
+   * Get bookmarked posts with pagination
+   */
+  async getBookmarks(
+    page: number = 1,
+    limit: number = 10,
+    sort: string = 'newest'
+  ): Promise<PaginatedResponse<PostListItem>> {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('limit', limit.toString());
+    params.append('sort', sort);
+
+    const response = await apiClient.get<
+      ApiResponse<{ posts: PostListItem[]; total: number; page: number; totalPages: number }>
+    >(`${API_ENDPOINTS.POSTS.BOOKMARKS}?${params.toString()}`);
+
+    if (response.data.success && response.data.data) {
+      const { posts, total, page: currentPage, totalPages } = response.data.data;
+
+      return {
+        items: posts,
+        pagination: {
+          page: currentPage,
+          limit,
+          total,
+          totalPages,
+          hasNext: currentPage < totalPages,
+          hasPrev: currentPage > 1,
+        },
+      };
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch bookmarks');
+  },
+
+  /**
    * Check if a post is bookmarked by the current user
    */
   async isPostBookmarked(postId: string): Promise<boolean> {
