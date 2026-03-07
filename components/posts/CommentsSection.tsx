@@ -3,7 +3,8 @@
 import { Button } from '@/components/ui/Button';
 import Comment from '@/components/posts/Comment';
 import CommentInput from '@/components/posts/CommentInput';
-import type { CommentData, SortOption } from '@/hooks/posts/usePostComments';
+import type { SortOption } from '@/hooks/posts/usePostComments';
+import type { CommentData } from '@/lib/utils/transformers';
 import type { PostType } from '@/lib/types/post.types';
 
 interface CommentsSectionProps {
