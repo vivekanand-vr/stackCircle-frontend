@@ -1,13 +1,15 @@
 /**
  * Theme Context
  * 
- * Provides theme state and functions to manage light/dark themes
+ * Provides theme state and functions to manage light/dark themes and color customization
  */
 
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { STORAGE_KEYS } from '@/config/env';
+import { Theme as ColorTheme, PRESET_THEMES, DEFAULT_THEME } from '@/lib/constants/themes';
+import { ThemeManager } from '@/lib/utils/themeManager';
 
 // Available themes
 export const AVAILABLE_THEMES = ['light', 'dark'] as const;
@@ -19,6 +21,12 @@ interface ThemeContextType {
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   availableThemes: readonly Theme[];
+  // Color theme management
+  colorTheme: ColorTheme;
+  setColorTheme: (theme: ColorTheme) => void;
+  presetThemes: ColorTheme[];
+  isCustomTheme: boolean;
+  resetToDefault: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -30,6 +38,8 @@ interface ThemeProviderProps {
 
 export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProviderProps) {
   const [currentTheme, setCurrentTheme] = useState<Theme>(defaultTheme);
+  const [colorTheme, setColorThemeState] = useState<ColorTheme>(DEFAULT_THEME);
+  const [isCustomTheme, setIsCustomTheme] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   // Initialize theme from localStorage
@@ -39,6 +49,18 @@ export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProvider
     const storedTheme = localStorage.getItem(STORAGE_KEYS.THEME) as Theme | null;
     if (storedTheme && AVAILABLE_THEMES.includes(storedTheme)) {
       setCurrentTheme(storedTheme);
+    }
+
+    // Load color theme
+    const customTheme = ThemeManager.loadCustomTheme();
+    if (customTheme) {
+      setColorThemeState(customTheme);
+      setIsCustomTheme(true);
+    } else {
+      const themeId = ThemeManager.loadSelectedThemeId();
+      const selectedTheme = PRESET_THEMES.find((t) => t.id === themeId) || DEFAULT_THEME;
+      setColorThemeState(selectedTheme);
+      setIsCustomTheme(false);
     }
   }, []);
 
@@ -57,15 +79,16 @@ export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProvider
       root.classList.remove('dark');
     }
 
+    // Apply color theme
+    ThemeManager.applyTheme(colorTheme, currentTheme === 'dark');
+
     // Update meta theme-color based on theme
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute(
-        'content',
-        currentTheme === 'dark' ? '#0f0b17' : '#ffffff'
-      );
+      const bgColor = currentTheme === 'dark' ? colorTheme.dark.bgBase : colorTheme.light.bgBase;
+      metaThemeColor.setAttribute('content', bgColor);
     }
-  }, [currentTheme, mounted]);
+  }, [currentTheme, colorTheme, mounted]);
 
   const setTheme = useCallback((newTheme: Theme) => {
     setCurrentTheme(newTheme);
@@ -77,11 +100,40 @@ export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProvider
     setTheme(newTheme);
   }, [currentTheme, setTheme]);
 
+  const setColorTheme = useCallback((theme: ColorTheme) => {
+    setColorThemeState(theme);
+    
+    // Check if it's a custom theme (not in preset themes)
+    const isPreset = PRESET_THEMES.some((t) => t.id === theme.id);
+    setIsCustomTheme(!isPreset);
+    
+    if (!isPreset) {
+      // Save as custom theme
+      ThemeManager.saveCustomTheme(theme);
+    } else {
+      // Save theme ID and clear custom theme
+      ThemeManager.saveSelectedThemeId(theme.id);
+      ThemeManager.clearCustomTheme();
+    }
+  }, []);
+
+  const resetToDefault = useCallback(() => {
+    setColorThemeState(DEFAULT_THEME);
+    setIsCustomTheme(false);
+    ThemeManager.clearCustomTheme();
+    ThemeManager.saveSelectedThemeId(DEFAULT_THEME.id);
+  }, []);
+
   const value: ThemeContextType = {
     currentTheme,
     setTheme,
     toggleTheme,
     availableThemes: AVAILABLE_THEMES,
+    colorTheme,
+    setColorTheme,
+    presetThemes: PRESET_THEMES,
+    isCustomTheme,
+    resetToDefault,
   };
 
   // Prevent flash of unstyled content

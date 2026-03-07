@@ -23,7 +23,7 @@ export default function UserCard({ user }: UserCardProps) {
 
   return (
     <Link href={`/user/${user.username}`}>
-      <div className="card bg-base-100 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-base-300 rounded-xl cursor-pointer">
+      <div className="card bg-base-200 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-base-300 rounded-xl cursor-pointer">
         <div className="card-body p-4 sm:p-5">
           <div className="flex items-start gap-4">
             {/* Avatar */}

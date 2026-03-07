@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
@@ -13,12 +13,16 @@ import { useNotifications, useTour, useOnClickOutside } from '@/hooks';
 import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { Sun, Moon, Users, Bell } from 'lucide-react';
+import { Sun, Moon, Users, Bell, Palette } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 
-export default function Navbar() {
+interface NavbarProps {
+  onOpenThemeCustomizer: () => void;
+}
+
+export default function Navbar({ onOpenThemeCustomizer }: NavbarProps) {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
   const { currentTheme, setTheme } = useTheme();
@@ -86,7 +90,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-base-100 border-b border-base-300 shadow-sm backdrop-blur-sm bg-opacity-95">
+    <nav className="sticky top-0 z-50 bg-base-200 border-b border-base-300 shadow-sm backdrop-blur-sm bg-opacity-95">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo/Brand */}
@@ -186,6 +190,19 @@ export default function Navbar() {
             >
               {currentTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
+
+            {/* Theme Customizer */}
+            {isAuthenticated && (
+              <Button
+                onClick={onOpenThemeCustomizer}
+                variant="ghost"
+                size="icon"
+                aria-label="Customize theme colors"
+                title="Customize theme colors"
+              >
+                <Palette className="h-5 w-5" />
+              </Button>
+            )}
 
             {/* Profile Dropdown */}
             {isAuthenticated && user ? (

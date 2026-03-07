@@ -83,7 +83,7 @@ export default function ProfileEditModal({
         {/* Modal Body */}
         <form onSubmit={onSave} className="px-4 pb-4">
           {/* Unified Card Container */}
-          <div className="card bg-base-100 border border-base-300 px-4 py-5 space-y-6 rounded-2xl">
+          <div className="card bg-base-300 border border-base-300 px-4 py-5 space-y-6 rounded-2xl">
             {/* Profile Image Section */}
             <div>
               <h3 className="text-lg font-semibold text-base-content mb-4 flex items-center gap-2">

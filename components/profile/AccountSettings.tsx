@@ -78,25 +78,6 @@ function AccountSettings({
             Account Settings
           </h2>
           <div className="">
-            {/* System User - System Announcement */}
-            {isSystemUser && (
-              <Button
-                onClick={openAnnouncementModal}
-                variant="ghost"
-                className="justify-start w-full gap-3 border border-transparent hover:border-primary/30 hover:bg-primary/5 text-left h-auto py-3"
-              >
-                <Megaphone className="w-5 h-5 text-primary shrink-0" />
-                <div className="flex flex-col items-start flex-1 min-w-0">
-                  <span className="text-sm sm:text-base font-medium text-base-content">
-                    System Announcement
-                  </span>
-                  <span className="text-xs text-base-content/60 truncate w-full">
-                    Send notifications to all users
-                  </span>
-                </div>
-              </Button>
-            )}
-
             {/* System User - Reports, Badges */}
             {isSystemUser && (
               <Button
@@ -126,6 +107,23 @@ function AccountSettings({
                   <span className="text-sm sm:text-base font-medium text-base-content">Badges</span>
                   <span className="text-xs text-base-content/60 truncate w-full">
                     Manage and review badges
+                  </span>
+                </div>
+              </Button>
+            )}
+            {isSystemUser && (
+              <Button
+                onClick={openAnnouncementModal}
+                variant="ghost"
+                className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 hover:bg-primary/5 text-left h-auto py-3"
+              >
+                <Megaphone className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex flex-col items-start flex-1 min-w-0">
+                  <span className="text-sm sm:text-base font-medium text-base-content">
+                    Announcement
+                  </span>
+                  <span className="text-xs text-base-content/60 truncate w-full">
+                    Send notifications to all users
                   </span>
                 </div>
               </Button>

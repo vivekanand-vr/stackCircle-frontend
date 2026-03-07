@@ -26,7 +26,7 @@ export function NotificationItem({
 }: NotificationItemProps) {
   return (
     <div
-      className={`group relative border border-base-300 rounded-xl p-2.5 shadow-lg hover:bg-base-200 transition-all duration-200 cursor-pointer ${
+      className={`group relative border border-base-300 rounded-xl p-2.5 shadow-lg bg-base-200 transition-all duration-200 cursor-pointer ${
         !notification.isRead ? 'bg-primary/5' : ''
       }`}
       onClick={() => onClick(notification)}

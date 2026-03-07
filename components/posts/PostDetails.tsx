@@ -4,7 +4,7 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { ThumbsUp, ThumbsDown, Eye, MessageSquare, Bookmark, Flag } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Eye, MessageSquare, Bookmark, Flag, Send } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
 import { useBookmark, useReport } from '@/hooks';
@@ -37,6 +37,26 @@ export default function PostDetails({
     postId: post.id,
     initialIsBookmarked: post.isBookmarked,
   });
+
+  const handleShare = async () => {
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    if (!url) return;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: post.title, text: post.title, url });
+        return;
+      }
+    } catch (err) {
+      // If share dialog is cancelled or fails, continue to copy fallback.
+    }
+
+    try {
+      await navigator.clipboard?.writeText(url);
+    } catch (err) {
+      // Ignore clipboard errors; there is no further fallback.
+    }
+  };
 
   const { isModalOpen, isSubmitting, error, openModal, closeModal, submitReport } = useReport({
     postId: post.id,
@@ -105,27 +125,39 @@ export default function PostDetails({
           {/* Like Button */}
           <button
             onClick={() => onVote('like')}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
+            className={`group relative overflow-hidden flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
               userVote === 'like'
                 ? 'bg-primary/10 text-info border border-success/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
-            <ThumbsUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>{post.likeCount}</span>
+            <span
+              className="absolute -left-6 -top-6 h-12 w-12 rounded-full bg-primary/10 opacity-0 scale-0 group-hover:scale-100 group-hover:opacity-60 transition-all duration-500 blur-lg"
+              aria-hidden="true"
+            />
+            <ThumbsUp className="relative w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:rotate-3 group-active:scale-95" />
+            <span className="relative transition-transform duration-300 group-hover:-translate-y-0.5 group-active:translate-y-0">
+              {post.likeCount}
+            </span>
           </button>
 
           {/* Dislike Button */}
           <button
             onClick={() => onVote('dislike')}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
+            className={`group relative overflow-hidden flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
               userVote === 'dislike'
                 ? 'bg-error/10 text-error border border-error/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
-            <ThumbsDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>{post.dislikeCount}</span>
+            <span
+              className="absolute -left-6 -top-6 h-12 w-12 rounded-full bg-error/15 opacity-0 scale-0 group-hover:scale-100 group-hover:opacity-60 transition-all duration-500 blur-lg"
+              aria-hidden="true"
+            />
+            <ThumbsDown className="relative w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:-rotate-3 group-active:scale-95" />
+            <span className="relative transition-transform duration-300 group-hover:-translate-y-0.5 group-active:translate-y-0">
+              {post.dislikeCount}
+            </span>
           </button>
 
           {/* Divider */}
@@ -148,19 +180,15 @@ export default function PostDetails({
             <span className="hidden sm:inline">{isBookmarked ? 'Saved' : 'Save'}</span>
           </button>
 
-          {/* Views */}
-          <div className="flex items-center gap-1.5 sm:gap-2 text-base-content/60 text-xs sm:text-sm">
-            <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden xs:inline">{post.viewCount} views</span>
-            <span className="xs:hidden">{post.viewCount}</span>
-          </div>
-
-          {/* Comments */}
-          <div className="flex items-center gap-1.5 sm:gap-2 text-base-content/60 text-xs sm:text-sm">
-            <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden xs:inline">{commentsCount} comments</span>
-            <span className="xs:hidden">{commentsCount}</span>
-          </div>
+          {/* Share Button */}
+          <button
+            onClick={handleShare}
+            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium bg-base-200 text-base-content/70 hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/30"
+            title="Share post"
+          >
+            <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">Share</span>
+          </button>
 
           {/* Report Button */}
           <button
@@ -171,6 +199,20 @@ export default function PostDetails({
             <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">Report</span>
           </button>
+
+          {/* Meta Stats */}
+          <div className="ml-auto flex items-center gap-3 sm:gap-4 text-base-content/60 text-xs sm:text-sm">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden xs:inline">{post.viewCount} views</span>
+              <span className="xs:hidden">{post.viewCount}</span>
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden xs:inline">{commentsCount} comments</span>
+              <span className="xs:hidden">{commentsCount}</span>
+            </div>
+          </div>
         </div>
       </div>
 
