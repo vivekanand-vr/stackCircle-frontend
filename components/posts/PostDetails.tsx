@@ -105,27 +105,39 @@ export default function PostDetails({
           {/* Like Button */}
           <button
             onClick={() => onVote('like')}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
+            className={`group relative overflow-hidden flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
               userVote === 'like'
                 ? 'bg-primary/10 text-info border border-success/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
-            <ThumbsUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>{post.likeCount}</span>
+            <span
+              className="absolute -left-6 -top-6 h-12 w-12 rounded-full bg-primary/10 opacity-0 scale-0 group-hover:scale-100 group-hover:opacity-60 transition-all duration-500 blur-lg"
+              aria-hidden="true"
+            />
+            <ThumbsUp className="relative w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:rotate-3 group-active:scale-95" />
+            <span className="relative transition-transform duration-300 group-hover:-translate-y-0.5 group-active:translate-y-0">
+              {post.likeCount}
+            </span>
           </button>
 
           {/* Dislike Button */}
           <button
             onClick={() => onVote('dislike')}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
+            className={`group relative overflow-hidden flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
               userVote === 'dislike'
                 ? 'bg-error/10 text-error border border-error/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
-            <ThumbsDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>{post.dislikeCount}</span>
+            <span
+              className="absolute -left-6 -top-6 h-12 w-12 rounded-full bg-error/15 opacity-0 scale-0 group-hover:scale-100 group-hover:opacity-60 transition-all duration-500 blur-lg"
+              aria-hidden="true"
+            />
+            <ThumbsDown className="relative w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:-rotate-3 group-active:scale-95" />
+            <span className="relative transition-transform duration-300 group-hover:-translate-y-0.5 group-active:translate-y-0">
+              {post.dislikeCount}
+            </span>
           </button>
 
           {/* Divider */}
