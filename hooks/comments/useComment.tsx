@@ -4,6 +4,9 @@ import { useAuth } from '@/lib/context/AuthContext';
 import { useManageComment } from './useManageComment';
 import { useReport } from '../reports/useReport';
 
+/**
+ * Props needed to wire a single comment to UI handlers and metadata.
+ */
 interface UseCommentParams {
   id: string;
   content: string;
@@ -17,6 +20,11 @@ interface UseCommentParams {
   onEdit?: (commentId: string, content: string) => void;
 }
 
+/**
+ * Hook that encapsulates all UI behaviour for a single comment, including voting,
+ * replying, editing, deleting, and reporting. Network side-effects are delegated
+ * to parent handlers passed via callbacks.
+ */
 export function useComment({
   id,
   content,
@@ -122,7 +130,10 @@ export function useComment({
     }
   };
 
-  // TODO: This can be used in other places for posts and descriptions, consider moving to a separate hook or utility
+  /**
+   * Splits text into plain segments and @mentions with lightweight highlighting.
+   * TODO: Promote to shared utility if reused across posts and descriptions.
+   */
   const renderWithMentions = (text: string) => {
     const parts = text.split(/(@[a-zA-Z0-9_-]+)/g);
     return parts.map((part, idx) => {

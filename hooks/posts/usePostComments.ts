@@ -2,28 +2,16 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { CommentService } from '@/lib/api/services/comment.service';
 import { useAuth } from '@/lib/context/AuthContext';
+import { transformCommentTree, type CommentData } from '@/lib/utils/transformers';
 import type { Comment as CommentType } from '@/lib/types/post.types';
 
-export interface CommentData {
-  id: string;
-  content: string;
-  author: {
-    id: string;
-    username: string;
-    profileImage?: string;
-    reputation?: number;
-  };
-  likeCount: number;
-  dislikeCount: number;
-  createdAt: string;
-  isAccepted?: boolean;
-  isLiked?: boolean;
-  isDisliked?: boolean;
-  replies?: CommentData[];
-}
-
+/** Supported sort options for comments UI. */
 export type SortOption = 'best' | 'newest' | 'oldest';
 
+/**
+ * Hook that owns fetching, transforming, and mutating comments for a post.
+ * Provides optimistic voting and delegates network mutations to CommentService.
+ */
 export const usePostComments = (postId: string) => {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
@@ -33,28 +21,6 @@ export const usePostComments = (postId: string) => {
   const [sortBy, setSortBy] = useState<SortOption>('best');
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Transform Comment to CommentData for UI
-  const transformComment = useCallback((comment: CommentType): CommentData | null => {
-    if (!comment.author) return null;
-
-    return {
-      id: comment.id,
-      content: comment.content,
-      author: {
-        id: comment.author.id,
-        username: comment.author.username,
-        profileImage: comment.author.profileImage || undefined,
-        reputation: comment.author.reputation,
-      },
-      likeCount: comment.likeCount,
-      dislikeCount: comment.dislikeCount,
-      createdAt: comment.createdAt,
-      isLiked: comment.isLiked,
-      isDisliked: comment.isDisliked,
-      replies: comment.replies?.map(transformComment).filter((r): r is CommentData => r !== null),
-    };
-  }, []);
 
   // Fetch comments
   const fetchComments = useCallback(async () => {
@@ -133,7 +99,9 @@ export const usePostComments = (postId: string) => {
     [isAuthenticated, user, postId, router, fetchComments]
   );
 
-  // Handle comment vote with optimistic update
+  /**
+   * Handle comment vote with optimistic counts, collapsing add/remove into a single API call.
+   */
   const handleCommentVote = useCallback(
     async (commentId: string, type: 'like' | 'dislike') => {
       if (!isAuthenticated || !user || !postId) {
@@ -154,55 +122,26 @@ export const usePostComments = (postId: string) => {
       };
 
       const target = findComment(comments);
-      const alreadyLiked = !!target?.isLiked;
-      const alreadyDisliked = !!target?.isDisliked;
-      const isRemoving =
-        (type === 'like' && alreadyLiked) || (type === 'dislike' && alreadyDisliked);
+      if (!target) return;
+
+      const prevLike = !!target.isLiked;
+      const prevDislike = !!target.isDisliked;
+
+      const nextLike = type === 'like' ? !prevLike : false;
+      const nextDislike = type === 'dislike' ? !prevDislike : false;
+
+      const likeDelta = (nextLike ? 1 : 0) - (prevLike ? 1 : 0);
+      const dislikeDelta = (nextDislike ? 1 : 0) - (prevDislike ? 1 : 0);
 
       const updateCommentsWithReaction = (items: CommentType[]): CommentType[] =>
         items.map((c) => {
           if (c.id === commentId) {
-            let likeCount = c.likeCount;
-            let dislikeCount = c.dislikeCount;
-            let isLiked = !!c.isLiked;
-            let isDisliked = !!c.isDisliked;
-
-            if (type === 'like') {
-              if (isLiked) {
-                likeCount = Math.max(0, likeCount - 1);
-                isLiked = false;
-              } else if (isDisliked) {
-                likeCount += 1;
-                dislikeCount = Math.max(0, dislikeCount - 1);
-                isLiked = true;
-                isDisliked = false;
-              } else {
-                likeCount += 1;
-                isLiked = true;
-                isDisliked = false;
-              }
-            } else {
-              if (isDisliked) {
-                dislikeCount = Math.max(0, dislikeCount - 1);
-                isDisliked = false;
-              } else if (isLiked) {
-                dislikeCount += 1;
-                likeCount = Math.max(0, likeCount - 1);
-                isLiked = false;
-                isDisliked = true;
-              } else {
-                dislikeCount += 1;
-                isDisliked = true;
-                isLiked = false;
-              }
-            }
-
             return {
               ...c,
-              likeCount,
-              dislikeCount,
-              isLiked,
-              isDisliked,
+              likeCount: c.likeCount + likeDelta,
+              dislikeCount: c.dislikeCount + dislikeDelta,
+              isLiked: nextLike,
+              isDisliked: nextDislike,
             };
           }
 
@@ -214,14 +153,10 @@ export const usePostComments = (postId: string) => {
         });
 
       try {
-        if (isRemoving) {
+        if (!nextLike && !nextDislike && (prevLike || prevDislike)) {
           await CommentService.removeReaction(commentId, user.id);
-        } else {
-          await CommentService.reactToComment(
-            commentId,
-            type === 'like' ? 'LIKE' : 'DISLIKE',
-            user.id
-          );
+        } else if (nextLike || nextDislike) {
+          await CommentService.reactToComment(commentId, nextLike ? 'LIKE' : 'DISLIKE', user.id);
         }
 
         // Optimistically update local state (handles top-level and nested replies)
@@ -271,7 +206,7 @@ export const usePostComments = (postId: string) => {
   );
 
   const transformedComments = comments
-    .map(transformComment)
+    .map((comment) => transformCommentTree(comment))
     .filter((comment): comment is CommentData => comment !== null);
 
   return {

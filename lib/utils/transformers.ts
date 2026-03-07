@@ -3,7 +3,7 @@
  * Transforms API response data into component-ready formats
  */
 
-import type { PostListItem } from '@/lib/types/post.types';
+import type { Comment as CommentType, PostListItem } from '@/lib/types/post.types';
 
 export interface PostCardData {
   id: string;
@@ -20,6 +20,27 @@ export interface PostCardData {
   commentCount: number;
   createdAt: string;
   tags?: string[];
+}
+
+/**
+ * UI-friendly shape of a comment tree used by components.
+ */
+export interface CommentData {
+  id: string;
+  content: string;
+  author: {
+    id: string;
+    username: string;
+    profileImage?: string;
+    reputation?: number;
+  };
+  likeCount: number;
+  dislikeCount: number;
+  createdAt: string;
+  isAccepted?: boolean;
+  isLiked?: boolean;
+  isDisliked?: boolean;
+  replies?: CommentData[];
 }
 
 /**
@@ -40,4 +61,30 @@ export function transformPostListItems(posts: PostListItem[]): PostCardData[] {
     createdAt: post.createdAt,
     tags: post.tags?.map((pt) => pt.tag.name),
   }));
+}
+
+/**
+ * Transform API comment shape into UI-friendly data while keeping nested replies intact.
+ */
+export function transformCommentTree(comment: CommentType): CommentData | null {
+  if (!comment.author) return null;
+
+  return {
+    id: comment.id,
+    content: comment.content,
+    author: {
+      id: comment.author.id,
+      username: comment.author.username,
+      profileImage: comment.author.profileImage || undefined,
+      reputation: comment.author.reputation,
+    },
+    likeCount: comment.likeCount,
+    dislikeCount: comment.dislikeCount,
+    createdAt: comment.createdAt,
+    isLiked: comment.isLiked,
+    isDisliked: comment.isDisliked,
+    replies: comment.replies
+      ?.map((reply) => transformCommentTree(reply))
+      .filter((r): r is CommentData => r !== null),
+  };
 }

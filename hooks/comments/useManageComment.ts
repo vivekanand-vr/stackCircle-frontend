@@ -13,6 +13,10 @@ export function useManageComment(
   initialIsLiked?: boolean,
   initialIsDisliked?: boolean
 ) {
+  /**
+   * State and handlers for a single comment's management actions. Voting stays UI-only
+   * to avoid duplicate network requests; parent hooks own persistence.
+   */
   const { user } = useAuth();
   const [userVote, setUserVote] = useState<'like' | 'dislike' | null>(() => {
     if (initialIsLiked) return 'like';
