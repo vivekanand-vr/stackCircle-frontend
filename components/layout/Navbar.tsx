@@ -13,10 +13,11 @@ import { useNotifications, useTour, useOnClickOutside } from '@/hooks';
 import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
-import { Sun, Moon, Users, Bell } from 'lucide-react';
+import { Sun, Moon, Users, Bell, Palette } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
+import ThemeCustomizer from '@/components/theme/ThemeCustomizer';
 
 export default function Navbar() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export default function Navbar() {
   const { resetTour } = useTour();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -187,6 +189,19 @@ export default function Navbar() {
               {currentTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
 
+            {/* Theme Customizer */}
+            {isAuthenticated && (
+              <Button
+                onClick={() => setIsCustomizerOpen(true)}
+                variant="ghost"
+                size="icon"
+                aria-label="Customize theme colors"
+                title="Customize theme colors"
+              >
+                <Palette className="h-5 w-5" />
+              </Button>
+            )}
+
             {/* Profile Dropdown */}
             {isAuthenticated && user ? (
               <div className="relative" ref={dropdownRef} data-tour="profile-dropdown">
@@ -227,6 +242,9 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+
+      {/* Theme Customizer Modal */}
+      <ThemeCustomizer isOpen={isCustomizerOpen} onClose={() => setIsCustomizerOpen(false)} />
     </nav>
   );
 }

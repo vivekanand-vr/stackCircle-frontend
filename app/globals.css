@@ -1,6 +1,23 @@
 @import "tailwindcss";
 @import "./editor.css";
 
+/* 
+ * Theme Colors - Now Managed via TypeScript!
+ * 
+ * Color values below are DEFAULT values only.
+ * The actual colors are dynamically managed by:
+ * - lib/constants/themes.ts (Theme definitions)
+ * - lib/utils/themeManager.ts (Theme application)
+ * - lib/context/ThemeContext.tsx (Theme state)
+ * 
+ * To customize colors:
+ * 1. Click the Palette icon (🎨) in the navbar
+ * 2. Choose from preset themes or create custom colors
+ * 3. Changes apply instantly and persist automatically
+ * 
+ * For developers: See docs/THEME_CUSTOMIZATION.md for details
+ */
+
 /* Light theme configuration */
 :root {
   color-scheme: light;
