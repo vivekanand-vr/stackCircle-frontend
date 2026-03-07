@@ -58,6 +58,7 @@ export default function PostDetailPage() {
             title={post.title}
             subtitle={`Posted by ${post.author?.username || 'Unknown'} • ${timeAgo}`}
             backTitle="Back to feed"
+            backRoute="/feed"
           />
         </div>
 

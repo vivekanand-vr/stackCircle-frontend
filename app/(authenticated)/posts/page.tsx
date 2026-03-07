@@ -105,6 +105,7 @@ export default function AllPostsPage() {
           <PageHeader
             title="All Posts"
             backTitle="Back to feed"
+            backRoute="/feed"
             subtitle={`Manage all posts in the system. Total posts: ${total}`}
           />
 

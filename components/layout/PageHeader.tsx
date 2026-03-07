@@ -13,18 +13,33 @@ interface PageHeaderProps {
   title: string;
   subtitle?: string;
   backTitle?: string; // If provided, shows back navigation button
+  backRoute?: string; // Optional route to navigate to (defaults to router.back())
   children?: React.ReactNode; // Custom buttons or actions
 }
 
-export default function PageHeader({ title, subtitle, backTitle, children }: PageHeaderProps) {
+export default function PageHeader({
+  title,
+  subtitle,
+  backTitle,
+  backRoute,
+  children,
+}: PageHeaderProps) {
   const router = useRouter();
+
+  const handleBackClick = () => {
+    if (backRoute) {
+      router.push(backRoute);
+    } else {
+      router.back();
+    }
+  };
 
   return (
     <div className="space-y-3">
       {/* Back Navigation */}
       {backTitle && (
         <Button
-          onClick={() => router.back()}
+          onClick={handleBackClick}
           variant="ghost"
           size="sm"
           className="gap-2 -ml-2"

@@ -49,29 +49,32 @@ export default function UsersListPage() {
         title: 'Followers',
         subtitle: 'People who follow this user',
         backTitle: 'Back to profile',
+        backRoute: username ? `/users?type=profile&username=${username}` : '/profile',
       };
     } else if (type === 'following') {
       return {
         title: 'Following',
         subtitle: 'People this user follows',
         backTitle: 'Back to profile',
+        backRoute: username ? `/users?type=profile&username=${username}` : '/profile',
       };
     } else {
       return {
         title: 'All Users',
         subtitle: 'Discover and connect with other users',
         backTitle: 'Back to feed',
+        backRoute: '/feed',
       };
     }
   };
 
-  const { title, subtitle, backTitle } = getPageDetails();
+  const { title, subtitle, backTitle, backRoute } = getPageDetails();
 
   return (
     <div className="flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Page Header */}
       <div className="mb-6 sm:mb-8">
-        <PageHeader title={title} subtitle={subtitle} backTitle={backTitle} />
+        <PageHeader title={title} subtitle={subtitle} backTitle={backTitle} backRoute={backRoute} />
       </div>
 
       {/* Search Bar */}

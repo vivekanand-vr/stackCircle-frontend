@@ -172,7 +172,8 @@ export default function BadgeManagementPage() {
             <PageHeader
               title="Badge Management"
               subtitle="Create, edit, and manage platform badges"
-              backTitle="Back to feed"
+              backTitle="Back to profile"
+              backRoute="/profile"
             />
           </div>
 

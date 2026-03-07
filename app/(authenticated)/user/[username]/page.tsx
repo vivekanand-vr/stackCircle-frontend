@@ -42,7 +42,12 @@ export default function UserProfileViewPage() {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="mb-6 sm:mb-8">
-          <PageHeader title="User Profile" subtitle="Loading..." backTitle="Back" />
+          <PageHeader
+            title="User Profile"
+            subtitle="Loading..."
+            backTitle="Back to users"
+            backRoute="/users"
+          />
         </div>
         <ProfileCardSkeleton />
       </div>
@@ -55,7 +60,12 @@ export default function UserProfileViewPage() {
       <>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="mb-6 sm:mb-8">
-            <PageHeader title="User Profile" subtitle="Error loading profile" backTitle="Back" />
+            <PageHeader
+              title="User Profile"
+              subtitle="Error loading profile"
+              backTitle="Back to users"
+              backRoute="/users"
+            />
           </div>
           <div className="alert alert-error">
             <span>{error || 'User not found'}</span>
@@ -77,6 +87,7 @@ export default function UserProfileViewPage() {
             title={displayName}
             subtitle={`@${user.username}`}
             backTitle="Back to users"
+            backRoute="/users"
           />
         </div>
 

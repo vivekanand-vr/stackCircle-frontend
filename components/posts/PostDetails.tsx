@@ -9,7 +9,7 @@ import { getImageUrl } from '@/lib/utils/helpers';
 import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
 import { useBookmark, useReport } from '@/hooks';
 import Chip from '@/components/ui/Chip';
-import ReportModal from '@/components/posts/ReportModal';
+import ReportModal from '@/components/reports/ReportModal';
 import type { Post } from '@/lib/types/post.types';
 
 interface PostDetailsProps {

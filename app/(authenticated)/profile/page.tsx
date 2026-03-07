@@ -87,6 +87,7 @@ export default function ProfilePage() {
             title="My Profile"
             subtitle="Manage your profile and preferences"
             backTitle="Back to feed"
+            backRoute="/feed"
           />
         </div>
 
@@ -106,6 +107,7 @@ export default function ProfilePage() {
             title="My Profile"
             subtitle="Manage your profile and preferences"
             backTitle="Back to feed"
+            backRoute="/feed"
           />
         </div>
 

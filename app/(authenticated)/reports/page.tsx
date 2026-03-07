@@ -53,6 +53,7 @@ export default function ReportsPage() {
             title="Content Reports"
             subtitle="Manage and review reported content"
             backTitle="Back to Profile"
+            backRoute="/profile"
           />
         </div>
 

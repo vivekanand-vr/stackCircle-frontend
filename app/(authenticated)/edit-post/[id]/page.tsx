@@ -65,6 +65,7 @@ export default function EditPostPage() {
             title="Edit Post"
             subtitle="Update your post content and settings"
             backTitle="Back to post"
+            backRoute={`/post/${postId}`}
           >
             <Button type="button" variant="ghost" onClick={() => router.back()}>
               Cancel

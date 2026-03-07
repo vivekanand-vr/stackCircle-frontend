@@ -34,7 +34,7 @@ export function ReportDetailsModal({
         <div className="flex items-center justify-between p-5 border-b border-base-300">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-semibold text-base-content">Report Details</h2>
+            <h2 className="text-lg sm:text-xl font-semibold text-base-content">Report Details</h2>
           </div>
           <button
             onClick={onClose}
@@ -46,10 +46,10 @@ export function ReportDetailsModal({
           </button>
         </div>
 
-        <div className="p-5 space-y-4 text-sm text-base-content">
+        <div className="p-3 sm:p-5 space-y-4 text-sm text-base-content">
           <div className="space-y-1">
             <p className="text-base-content font-medium">Reason</p>
-            <p className="rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-base-content">
+            <p className="rounded-lg h-20 sm:h-24 overflow-auto border border-base-300 bg-base-200 px-3 py-2 text-base-content">
               {report.reason}
             </p>
           </div>
@@ -92,14 +92,14 @@ export function ReportDetailsModal({
           {report.postId || report.commentId ? (
             <div className="space-y-1">
               <p className="text-sm text-base-content/60">Content ID</p>
-              <p className="rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-base-content">
+              <p className="rounded-lg border border-base-300 px-3 py-2 text-base-content">
                 {report.postId || report.commentId}
               </p>
             </div>
           ) : null}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-base-300 px-5 py-4">
+        <div className="flex items-center justify-end gap-3 px-3 py-3 sm:px-5 sm:py-4">
           <Button variant="ghost" onClick={onClose} disabled={isDeleting || isUpdating}>
             Close
           </Button>

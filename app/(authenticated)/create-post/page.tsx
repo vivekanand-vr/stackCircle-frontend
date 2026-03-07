@@ -56,6 +56,7 @@ export default function CreatePostPage() {
             title="Create Post"
             subtitle="Share your ideas, questions, or discussions with the community"
             backTitle="Back to feed"
+            backRoute="/feed"
           >
             <Button type="button" variant="ghost" onClick={() => router.back()}>
               Cancel

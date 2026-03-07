@@ -12,7 +12,7 @@ import { getImageUrl } from '@/lib/utils/helpers';
 import { CommentDropdown } from '@/components/posts/CommentDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import CommentInput from '@/components/posts/CommentInput';
-import ReportModal from '@/components/posts/ReportModal';
+import ReportModal from '@/components/reports/ReportModal';
 import { useComment } from '@/hooks';
 
 interface CommentProps {
