@@ -3,7 +3,7 @@
  * Manages comment actions like vote, delete, edit, and report
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CommentService } from '@/lib/api/services/comment.service';
 import { useAuth } from '@/lib/context/AuthContext';
 import { toast } from '@/lib/utils/toast';
@@ -24,25 +24,28 @@ export function useManageComment(
   const [editContent, setEditContent] = useState('');
 
   /**
-   * Handle vote on comment
+   * Sync userVote with latest props (from parent optimistic updates)
    */
-  const handleVote = async (type: 'like' | 'dislike') => {
+  useEffect(() => {
+    if (initialIsLiked) {
+      setUserVote('like');
+    } else if (initialIsDisliked) {
+      setUserVote('dislike');
+    } else {
+      setUserVote(null);
+    }
+  }, [initialIsLiked, initialIsDisliked]);
+
+  /**
+   * Handle vote on comment (UI state only). API is handled by parent hook to avoid double calls.
+   */
+  const handleVote = (type: 'like' | 'dislike') => {
     if (!user) return;
 
-    try {
-      if (userVote === type) {
-        // Remove vote
-        await CommentService.removeReaction(commentId, user.id);
-        setUserVote(null);
-      } else {
-        // Add or change vote
-        const voteType = type === 'like' ? 'LIKE' : 'DISLIKE';
-        await CommentService.reactToComment(commentId, voteType, user.id);
-        setUserVote(type);
-      }
-    } catch (error) {
-      console.error('Failed to vote on comment:', error);
-      toast.error('Vote failed', 'Unable to register your vote. Please try again.');
+    if (userVote === type) {
+      setUserVote(null);
+    } else {
+      setUserVote(type);
     }
   };
 

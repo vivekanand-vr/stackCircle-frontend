@@ -13,31 +13,31 @@ import CommentsSection from '@/components/posts/CommentsSection';
 import PostDetailsSkeleton from '@/components/shimmer/PostDetailsSkeleton';
 import CommentsSectionSkeleton from '@/components/shimmer/CommentsSectionSkeleton';
 import { usePostDetail } from '@/hooks/posts/usePostDetail';
+import { usePostComments } from '@/hooks/posts/usePostComments';
 import { calculateScore } from '@/lib/utils/helpers';
 
 export default function PostDetailPage() {
   const params = useParams();
   const postId = params.id as string;
 
+  const { post, userVote, handleVote } = usePostDetail(postId);
+
   const {
-    post,
     comments,
     newComment,
     sortBy,
-    userVote,
-    isLoading,
+    isLoading: isCommentsLoading,
     isSubmitting,
     setNewComment,
     setSortBy,
-    handleVote,
     handleCommentSubmit,
     handleReply,
     handleCommentVote,
     handleCommentDelete,
     handleCommentEdit,
-  } = usePostDetail(postId);
+  } = usePostComments(postId);
 
-  if (isLoading || !post) {
+  if (!post) {
     return (
       <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
         <PostDetailsSkeleton />
@@ -79,7 +79,7 @@ export default function PostDetailPage() {
           postType={post.type}
           newComment={newComment}
           sortBy={sortBy}
-          isSubmitting={isSubmitting}
+          isSubmitting={isSubmitting || isCommentsLoading}
           onNewCommentChange={setNewComment}
           onSortChange={setSortBy}
           onCommentSubmit={handleCommentSubmit}
