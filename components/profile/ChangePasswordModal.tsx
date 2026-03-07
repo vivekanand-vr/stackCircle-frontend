@@ -36,7 +36,7 @@ export default function ChangePasswordModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-base-100 rounded-xl shadow-xl max-w-sm w-full border border-base-300">
+      <div className="bg-base-200 rounded-xl shadow-xl max-w-sm w-full border border-base-300">
         <div className="flex items-center justify-between p-5 border-b border-base-300">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-primary" />
@@ -44,7 +44,7 @@ export default function ChangePasswordModal({
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-base-200 rounded-lg transition-colors"
+            className="p-2 hover:bg-base-300 rounded-lg transition-colors"
             aria-label="Close"
             disabled={isSubmitting}
           >

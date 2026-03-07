@@ -30,7 +30,7 @@ export default function UserBadges({ badges, username = 'User' }: UserBadgesProp
     <>
       <div className="mb-6">
         <div
-          className="card bg-base-100 shadow-lg border border-base-300 rounded-2xl p-6"
+          className="card bg-base-200 shadow-lg border border-base-300 rounded-2xl p-6"
           role="complementary"
           aria-label="Your badges"
         >

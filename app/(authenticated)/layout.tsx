@@ -46,7 +46,7 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
   }
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div className="min-h-screen bg-base-100">
       <Navbar onOpenThemeCustomizer={themeCustomizer.openCustomizer} />
       {children}
 

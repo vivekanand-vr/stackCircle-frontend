@@ -68,8 +68,8 @@ export default function PostCard({
   const timeAgo = formatDistanceToNow(new Date(createdAt), { addSuffix: true });
 
   return (
-    <div 
-      className="card bg-base-100 shadow-md rounded-xl border border-base-300 p-4 hover:border-primary/50 transition-all duration-300 group"
+    <div
+      className="card bg-base-200 shadow-md rounded-xl border border-base-300 p-4 hover:border-primary/50 transition-all duration-300 group"
       role="article"
       aria-label={`Post by ${author.username}: ${title}`}
     >

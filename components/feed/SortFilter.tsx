@@ -53,7 +53,11 @@ export default function SortFilter({
   onSearchChange,
 }: SortFilterProps) {
   return (
-    <div className="bg-base-100 border border-base-300 rounded-xl p-4 shadow-sm" role="search" aria-label="Filter and search posts">
+    <div
+      className="bg-base-200 border border-base-300 rounded-xl p-4 shadow-sm"
+      role="search"
+      aria-label="Filter and search posts"
+    >
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
         {/* Search Bar - Takes available space on desktop, full width on mobile */}
         <div className="w-full sm:flex-1">

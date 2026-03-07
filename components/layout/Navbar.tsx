@@ -90,7 +90,7 @@ export default function Navbar({ onOpenThemeCustomizer }: NavbarProps) {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-base-100 border-b border-base-300 shadow-sm backdrop-blur-sm bg-opacity-95">
+    <nav className="sticky top-0 z-50 bg-base-200 border-b border-base-300 shadow-sm backdrop-blur-sm bg-opacity-95">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo/Brand */}

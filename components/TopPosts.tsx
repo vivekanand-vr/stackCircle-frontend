@@ -21,7 +21,11 @@ export default function TopPosts({ posts, isLoading }: TopPostsProps) {
 
   return (
     <div className="sticky top-20">
-      <div className="card bg-base-100 shadow-lg border border-base-300 rounded-2xl p-6" role="complementary" aria-label="Trending posts">
+      <div
+        className="card bg-base-200 shadow-lg border border-base-300 rounded-2xl p-6"
+        role="complementary"
+        aria-label="Trending posts"
+      >
         <div className="flex items-center gap-2 mb-5">
           <svg
             className="w-5 h-5 text-primary"
