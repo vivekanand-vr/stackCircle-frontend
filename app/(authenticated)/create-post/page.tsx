@@ -19,7 +19,7 @@ import { getImageAcceptTypes } from '@/lib/utils/helpers';
 import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
 import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
-import { ImageIcon, Send } from 'lucide-react';
+import { ImageIcon, Send, HelpCircle } from 'lucide-react';
 import { POST_TYPE_OPTIONS } from '@/lib/constants';
 import Chip from '@/components/ui/Chip';
 
@@ -98,34 +98,6 @@ export default function CreatePostPage() {
                 options={POST_TYPE_OPTIONS}
                 className="w-44"
               />
-
-              <div className="h-6 w-px bg-base-300"></div>
-
-              {/* Tag Input */}
-              <div className="flex items-center gap-2 flex-1">
-                <input
-                  type="text"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-                  placeholder={isMaxTagsReached ? 'Max tags reached' : 'Add tags...'}
-                  disabled={isMaxTagsReached}
-                  className="flex-1 px-3 py-2 text-sm bg-transparent text-base-content outline-none placeholder:text-base-content/30 disabled:opacity-50 disabled:cursor-not-allowed"
-                />
-                {tagInput && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleAddTag}
-                    disabled={isMaxTagsReached}
-                    className="text-sm text-primary hover:text-primary/80 font-medium"
-                  >
-                    Add
-                  </Button>
-                )}
-              </div>
-
               <div className="h-6 w-px bg-base-300"></div>
 
               {/* Upload Image Button */}
@@ -144,6 +116,17 @@ export default function CreatePostPage() {
                 iconLeft={<ImageIcon className="w-4 h-4" />}
               >
                 {isUploading ? 'Uploading...' : 'Image'}
+              </Button>
+
+              {/* Markdown Guide Help Button */}
+              <Button
+                type="button"
+                variant="outline"
+                iconLeft={<HelpCircle className="w-4 h-4" />}
+                title="Markdown Guide"
+                onClick={() => router.push('/markdown-guide')}
+              >
+                <span className="hidden sm:inline">Help</span>
               </Button>
             </div>
 

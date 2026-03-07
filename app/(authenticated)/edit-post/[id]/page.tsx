@@ -23,6 +23,7 @@ import PostEditorSkeleton from '@/components/shimmer/PostEditorSkeleton';
 import { POST_TYPE_OPTIONS } from '@/lib/constants';
 import { ImageIcon } from 'lucide-react';
 import Chip from '@/components/ui/Chip';
+import ImportMarkdownButton from '@/components/posts/ImportMarkdownButton';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -141,6 +142,12 @@ export default function EditPostPage() {
               </div>
 
               <div className="h-6 w-px bg-base-300"></div>
+              {/* Import Markdown Button */}
+              <ImportMarkdownButton
+                onImport={(content) => updateFormField('content', content)}
+                disabled={isSubmitting}
+                className="hidden sm:flex"
+              />
 
               {/* Upload Image Button */}
               <input
