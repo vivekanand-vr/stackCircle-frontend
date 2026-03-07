@@ -68,12 +68,14 @@ export default function MyPostsPage() {
   return (
     <>
       {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="space-y-6">
           {/* Header with Create Button */}
           <PageHeader
             title="My Posts"
             subtitle={`${total} ${total === 1 ? 'post' : 'posts'} created`}
+            backTitle="Back to feed"
+            backRoute="/feed"
           >
             <Button onClick={() => router.push('/create-post')} variant="primary" className="gap-2">
               <Plus className="w-5 h-5" />
