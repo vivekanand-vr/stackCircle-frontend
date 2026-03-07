@@ -73,6 +73,7 @@ export const API_ENDPOINTS = {
     BASE: '/tags',
     BY_ID: (id: string) => `/tags/${id}`,
     POPULAR: '/tags/popular',
+    SEARCH: '/tags/search',
   },
 
   // Categories

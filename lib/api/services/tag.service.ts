@@ -57,4 +57,15 @@ export const TagService = {
     const response = await apiClient.get<ApiResponse<{ tag: Tag }>>(API_ENDPOINTS.TAGS.BY_ID(id));
     return response.data.data!.tag;
   },
+
+  /**
+   * Search tags by query string
+   * Returns matching tags for autocomplete
+   */
+  async searchTags(query: string, limit: number = 10): Promise<Tag[]> {
+    const response = await apiClient.get<ApiResponse<{ tags: Tag[] }>>(API_ENDPOINTS.TAGS.SEARCH, {
+      params: { q: query, limit },
+    });
+    return response.data.data?.tags || [];
+  },
 };
