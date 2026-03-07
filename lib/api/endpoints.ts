@@ -64,6 +64,8 @@ export const API_ENDPOINTS = {
   REACTIONS: {
     POST: (postId: string) => `/reactions/post/${postId}`,
     COMMENT: (commentId: string) => `/reactions/comment/${commentId}`,
+    COMMENT_ADD: (commentId: string) => `/reactions/comment/${commentId}`,
+    COMMENT_REMOVE: (commentId: string) => `/reactions/comment/${commentId}`,
   },
 
   // Tags

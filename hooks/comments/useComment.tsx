@@ -4,22 +4,34 @@ import { useAuth } from '@/lib/context/AuthContext';
 import { useManageComment } from './useManageComment';
 import { useReport } from '../reports/useReport';
 
+/**
+ * Props needed to wire a single comment to UI handlers and metadata.
+ */
 interface UseCommentParams {
   id: string;
   content: string;
   authorId: string;
   createdAt: string;
+  isLiked?: boolean;
+  isDisliked?: boolean;
   onReply?: (commentId: string, content: string) => void;
-  onVote?: (commentId: string, type: 'up' | 'down') => void;
+  onVote?: (commentId: string, type: 'like' | 'dislike') => void;
   onDelete?: (commentId: string) => void;
   onEdit?: (commentId: string, content: string) => void;
 }
 
+/**
+ * Hook that encapsulates all UI behaviour for a single comment, including voting,
+ * replying, editing, deleting, and reporting. Network side-effects are delegated
+ * to parent handlers passed via callbacks.
+ */
 export function useComment({
   id,
   content,
   authorId,
   createdAt,
+  isLiked,
+  isDisliked,
   onReply,
   onVote,
   onDelete,
@@ -34,7 +46,7 @@ export function useComment({
   const [editedContent, setEditedContent] = useState(content);
 
   const { userVote, isDeleting, isEditing, handleVote, handleDelete, handleEdit } =
-    useManageComment(id);
+    useManageComment(id, isLiked, isDisliked);
 
   const {
     isModalOpen: isReportModalOpen,
@@ -60,8 +72,7 @@ export function useComment({
 
   const closeDeleteModal = () => setIsDeleteModalOpen(false);
 
-  // TODO: Change it to like/dislike instead of up/down vote and update everywhere accordingly
-  const handleVoteClick = (type: 'up' | 'down') => {
+  const handleVoteClick = (type: 'like' | 'dislike') => {
     handleVote(type);
     onVote?.(id, type);
   };
@@ -119,7 +130,10 @@ export function useComment({
     }
   };
 
-  // TODO: This can be used in other places for posts and descriptions, consider moving to a separate hook or utility
+  /**
+   * Splits text into plain segments and @mentions with lightweight highlighting.
+   * TODO: Promote to shared utility if reused across posts and descriptions.
+   */
   const renderWithMentions = (text: string) => {
     const parts = text.split(/(@[a-zA-Z0-9_-]+)/g);
     return parts.map((part, idx) => {

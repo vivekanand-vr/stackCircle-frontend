@@ -1,11 +1,10 @@
 'use client';
 
-import React from 'react';
 import { Button } from '@/components/ui/Button';
 import Comment from '@/components/posts/Comment';
 import CommentInput from '@/components/posts/CommentInput';
-import type { CommentData } from '@/hooks/posts/usePostDetail';
-import type { SortOption } from '@/hooks/posts/usePostDetail';
+import type { SortOption } from '@/hooks/posts/usePostComments';
+import type { CommentData } from '@/lib/utils/transformers';
 import type { PostType } from '@/lib/types/post.types';
 
 interface CommentsSectionProps {
@@ -19,7 +18,7 @@ interface CommentsSectionProps {
   onSortChange: (sort: SortOption) => void;
   onCommentSubmit: () => void;
   onReply: (commentId: string, content: string) => void;
-  onVote: (commentId: string, type: 'up' | 'down') => void;
+  onVote: (commentId: string, type: 'like' | 'dislike') => void;
   onDelete: (commentId: string) => void;
   onEdit: (commentId: string, content: string) => void;
 }
@@ -80,14 +79,7 @@ export default function CommentsSection({
         {comments.map((comment) => (
           <Comment
             key={comment.id}
-            id={comment.id}
-            content={comment.content}
-            author={comment.author}
-            likeCount={comment.likeCount}
-            dislikeCount={comment.dislikeCount}
-            createdAt={comment.createdAt}
-            isAccepted={comment.isAccepted}
-            replies={comment.replies}
+            {...comment}
             onReply={onReply}
             onVote={onVote}
             onDelete={onDelete}
