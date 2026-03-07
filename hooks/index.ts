@@ -32,3 +32,4 @@ export { useReports } from './reports/useReports';
 export { usePasswordChange } from './authentication/usePasswordChange';
 export { useAnnouncementModal } from './common/useAnnouncementModal';
 export { useOnClickOutside } from './common/useOnClickOutside';
+export { useThemeCustomizer } from './common/useThemeCustomizer';

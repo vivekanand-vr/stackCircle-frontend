@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
@@ -17,16 +17,18 @@ import { Sun, Moon, Users, Bell, Palette } from 'lucide-react';
 import { getInitials } from '@/lib/utils/helpers';
 import { ProfileDropdown } from '@/components/profile/ProfileDropdown';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
-import ThemeCustomizer from '@/components/theme/ThemeCustomizer';
 
-export default function Navbar() {
+interface NavbarProps {
+  onOpenThemeCustomizer: () => void;
+}
+
+export default function Navbar({ onOpenThemeCustomizer }: NavbarProps) {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
   const { currentTheme, setTheme } = useTheme();
   const { resetTour } = useTour();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -192,7 +194,7 @@ export default function Navbar() {
             {/* Theme Customizer */}
             {isAuthenticated && (
               <Button
-                onClick={() => setIsCustomizerOpen(true)}
+                onClick={onOpenThemeCustomizer}
                 variant="ghost"
                 size="icon"
                 aria-label="Customize theme colors"
@@ -242,9 +244,6 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-
-      {/* Theme Customizer Modal */}
-      <ThemeCustomizer isOpen={isCustomizerOpen} onClose={() => setIsCustomizerOpen(false)} />
     </nav>
   );
 }

@@ -11,15 +11,17 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
-import { useAnnouncementModal } from '@/hooks';
+import { useAnnouncementModal, useThemeCustomizer } from '@/hooks';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import Navbar from '@/components/layout/Navbar';
 import { SystemAnnouncementViewModal } from '@/components/notifications/SystemAnnouncementViewModal';
+import ThemeCustomizer from '@/components/theme/ThemeCustomizer';
 
 export default function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuth();
   const { selectedAnnouncement, isOpen, closeAnnouncement, subscribe } = useAnnouncementModal();
+  const themeCustomizer = useThemeCustomizer();
 
   // Subscribe to modal state changes
   useEffect(() => {
@@ -45,7 +47,7 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
 
   return (
     <div className="min-h-screen bg-base-200">
-      <Navbar />
+      <Navbar onOpenThemeCustomizer={themeCustomizer.openCustomizer} />
       {children}
 
       {/* System Announcement Modal */}
@@ -62,6 +64,23 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
           }
         />
       )}
+      {/* Theme Customizer Modal */}
+      <ThemeCustomizer
+        isOpen={themeCustomizer.isOpen}
+        onClose={themeCustomizer.closeCustomizer}
+        activeTab={themeCustomizer.activeTab}
+        setActiveTab={themeCustomizer.setActiveTab}
+        editingTheme={themeCustomizer.editingTheme}
+        editMode={themeCustomizer.editMode}
+        setEditMode={themeCustomizer.setEditMode}
+        colorTheme={themeCustomizer.colorTheme}
+        presetThemes={themeCustomizer.presetThemes}
+        isCustomTheme={themeCustomizer.isCustomTheme}
+        handlePresetSelect={themeCustomizer.handlePresetSelect}
+        handleColorChange={themeCustomizer.handleColorChange}
+        handleApplyCustom={themeCustomizer.handleApplyCustom}
+        handleReset={themeCustomizer.handleReset}
+      />
     </div>
   );
 }

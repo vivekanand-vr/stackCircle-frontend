@@ -5,96 +5,49 @@
 
 'use client';
 
-import { useState } from 'react';
-import { useTheme } from '@/lib/context/ThemeContext';
-import { Theme as ColorTheme, ColorScheme } from '@/lib/constants/themes';
-import { ThemeManager } from '@/lib/utils/themeManager';
+import { ColorScheme } from '@/lib/constants/themes';
 import { Button } from '@/components/ui/Button';
-import {
-  Palette,
-  Download,
-  Upload,
-  RotateCcw,
-  Check,
-  Copy,
-  X,
-  Sparkles,
-  Sun,
-  Moon,
-} from 'lucide-react';
-import { toast } from '@/lib/utils/toast';
+import { Palette, RotateCcw, Check, Copy, Upload, X, Sparkles, Sun, Moon } from 'lucide-react';
 
 interface ThemeCustomizerProps {
   isOpen: boolean;
   onClose: () => void;
+  activeTab: 'presets' | 'custom';
+  setActiveTab: (tab: 'presets' | 'custom') => void;
+  editingTheme: any;
+  editMode: 'light' | 'dark';
+  setEditMode: (mode: 'light' | 'dark') => void;
+  colorTheme: any;
+  presetThemes: any[];
+  isCustomTheme: boolean;
+  handlePresetSelect: (theme: any) => void;
+  handleColorChange: (key: keyof ColorScheme, value: string) => void;
+  handleApplyCustom: () => void;
+  handleReset: () => void;
 }
 
-export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProps) {
-  const { currentTheme, colorTheme, setColorTheme, presetThemes, isCustomTheme, resetToDefault } =
-    useTheme();
-  const [activeTab, setActiveTab] = useState<'presets' | 'custom'>('presets');
-  const [editingTheme, setEditingTheme] = useState<ColorTheme>(colorTheme);
-  const [editMode, setEditMode] = useState<'light' | 'dark'>('light');
-
+export default function ThemeCustomizer({
+  isOpen,
+  onClose,
+  activeTab,
+  setActiveTab,
+  editingTheme,
+  editMode,
+  setEditMode,
+  colorTheme,
+  presetThemes,
+  isCustomTheme,
+  handlePresetSelect,
+  handleColorChange,
+  handleApplyCustom,
+  handleReset,
+}: ThemeCustomizerProps) {
   if (!isOpen) return null;
-
-  const handlePresetSelect = (theme: ColorTheme) => {
-    setEditingTheme(theme);
-    setColorTheme(theme);
-    toast.success('Theme applied', `${theme.name} theme has been applied successfully!`);
-  };
-
-  const handleColorChange = (key: keyof ColorScheme, value: string) => {
-    const updatedTheme = {
-      ...editingTheme,
-      [editMode]: {
-        ...editingTheme[editMode],
-        [key]: value,
-      },
-    };
-    setEditingTheme(updatedTheme);
-  };
-
-  const handleApplyCustom = () => {
-    const customTheme: ColorTheme = {
-      ...editingTheme,
-      id: 'custom-' + Date.now(),
-      name: 'Custom Theme',
-      description: 'Your custom color scheme',
-    };
-    setColorTheme(customTheme);
-    toast.success('Custom theme applied', 'Your custom colors have been applied!');
-  };
-
-  const handleExport = () => {
-    const json = ThemeManager.exportTheme(colorTheme);
-    navigator.clipboard.writeText(json);
-    toast.success('Theme exported', 'Theme configuration copied to clipboard!');
-  };
-
-  const handleImport = () => {
-    navigator.clipboard.readText().then((text) => {
-      const imported = ThemeManager.importTheme(text);
-      if (imported) {
-        setEditingTheme(imported);
-        setColorTheme(imported);
-        toast.success('Theme imported', 'Theme has been imported successfully!');
-      } else {
-        toast.error('Import failed', 'Invalid theme format. Please check the JSON data.');
-      }
-    });
-  };
-
-  const handleReset = () => {
-    resetToDefault();
-    setEditingTheme(colorTheme);
-    toast.success('Theme reset', 'Theme has been reset to default!');
-  };
 
   const ColorInput = ({ label, value, onChange }: any) => (
     <div className="flex items-center gap-3">
       <div
-        className="w-10 h-10 rounded-lg border-2 border-base-300 cursor-pointer hover:scale-105 transition-transform"
+        className="w-10 h-10 rounded-full border-2 border-base-300 cursor-pointer hover:scale-105 transition-transform"
         style={{ backgroundColor: value }}
         onClick={() => document.getElementById(`color-${label}`)?.click()}
       />
@@ -111,7 +64,7 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full px-2 py-1 text-xs bg-base-200 border border-base-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full px-2 py-1 text-xs bg-base-200 border border-base-300 rounded focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
     </div>
@@ -120,18 +73,18 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/60 z-50 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 z-50" onClick={onClose} />
 
       {/* Modal */}
       <div className="fixed inset-x-4 top-1/2 -translate-y-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-4xl bg-base-100 rounded-2xl shadow-2xl z-50 max-h-[90vh] flex flex-col overflow-hidden border border-base-300">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-base-300 bg-linear-to-r from-primary/10 to-accent/10">
+        <div className="flex items-center justify-between p-3 sm:p-5 border-b border-base-300 bg-linear-to-r from-primary/10 to-accent/10">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/20 rounded-lg">
               <Palette className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-base-content">Theme Customizer</h2>
+              <h2 className="text-lg sm:text-2xl font-bold text-base-content">Theme Customizer</h2>
               <p className="text-sm text-base-content/60">
                 {isCustomTheme ? 'Custom Theme Active' : `${colorTheme.name}`}
               </p>
@@ -143,10 +96,10 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 p-4 border-b border-base-300 bg-base-200/50">
+        <div className="flex gap-2 p-3 sm:p-4 bg-base-200/50 mx-auto">
           <button
             onClick={() => setActiveTab('presets')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+            className={`flex items-center text-sm sm:text-base gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-medium transition-all ${
               activeTab === 'presets'
                 ? 'bg-primary text-primary-content shadow-lg'
                 : 'bg-base-100 text-base-content/70 hover:bg-base-300'
@@ -157,7 +110,7 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
           </button>
           <button
             onClick={() => setActiveTab('custom')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+            className={`flex items-center text-sm sm:text-base gap-2 px-3 py-1 sm:px-4 sm:py-2 rounded-lg font-medium transition-all ${
               activeTab === 'custom'
                 ? 'bg-primary text-primary-content shadow-lg'
                 : 'bg-base-100 text-base-content/70 hover:bg-base-300'
@@ -169,7 +122,7 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
           {activeTab === 'presets' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {presetThemes.map((theme) => (
@@ -187,7 +140,7 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
                       <Check className="w-4 h-4 text-primary-content" />
                     </div>
                   )}
-                  <h3 className="font-bold text-lg mb-1 text-base-content">{theme.name}</h3>
+                  <h3 className="font-bold sm:text-lg mb-1 text-base-content">{theme.name}</h3>
                   <p className="text-sm text-base-content/60 mb-3">{theme.description}</p>
 
                   {/* Color Preview */}
@@ -232,7 +185,7 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
               <div className="flex justify-center gap-2">
                 <button
                   onClick={() => setEditMode('light')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  className={`flex items-center text-sm sm:text-base gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-medium transition-all ${
                     editMode === 'light'
                       ? 'bg-primary text-primary-content'
                       : 'bg-base-200 text-base-content/70'
@@ -243,7 +196,7 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
                 </button>
                 <button
                   onClick={() => setEditMode('dark')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  className={`flex items-center text-sm sm:text-base gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-medium transition-all ${
                     editMode === 'dark'
                       ? 'bg-primary text-primary-content'
                       : 'bg-base-200 text-base-content/70'
@@ -359,20 +312,10 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
 
         {/* Footer Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-base-300 bg-base-200/50">
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={handleExport} className="flex items-center gap-2">
-              <Copy className="w-4 h-4" />
-              Export
-            </Button>
-            <Button variant="ghost" onClick={handleImport} className="flex items-center gap-2">
-              <Upload className="w-4 h-4" />
-              Import
-            </Button>
-            <Button variant="ghost" onClick={handleReset} className="flex items-center gap-2">
-              <RotateCcw className="w-4 h-4" />
-              Reset
-            </Button>
-          </div>
+          <Button variant="ghost" onClick={handleReset} className="flex items-center gap-2">
+            <RotateCcw className="w-4 h-4" />
+            Reset
+          </Button>
 
           <div className="flex gap-2">
             <Button variant="ghost" onClick={onClose}>
@@ -385,7 +328,7 @@ export default function ThemeCustomizer({ isOpen, onClose }: ThemeCustomizerProp
                 className="flex items-center gap-2"
               >
                 <Check className="w-4 h-4" />
-                Apply Custom Theme
+                Apply
               </Button>
             )}
           </div>
