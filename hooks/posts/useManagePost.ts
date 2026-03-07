@@ -317,6 +317,12 @@ export const useManagePost = ({ postId }: UseManagePostOptions = {}) => {
             }
           });
           setErrors(fieldErrors);
+
+          // Show toast notification for validation errors
+          toast.error(
+            'Validation error',
+            error.issues[0]?.message || 'Please check your inputs and try again.'
+          );
         } else {
           toast.error(
             `Failed to ${isEditMode ? 'update' : 'create'} post`,
