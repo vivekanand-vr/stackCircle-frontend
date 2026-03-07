@@ -22,6 +22,7 @@ import { customCommands } from '@/lib/constants/mdEditor';
 import { ImageIcon, Send, HelpCircle } from 'lucide-react';
 import { POST_TYPE_OPTIONS } from '@/lib/constants';
 import Chip from '@/components/ui/Chip';
+import TagAutocomplete from '@/components/posts/TagAutocomplete';
 
 // Dynamic import to avoid SSR issues
 const MDEditor = dynamic(() => import('@uiw/react-md-editor').then((mod) => mod.default), {
@@ -98,6 +99,21 @@ export default function CreatePostPage() {
                 options={POST_TYPE_OPTIONS}
                 className="w-44"
               />
+
+              <div className="h-6 w-px bg-base-300"></div>
+
+              {/* Tag Autocomplete */}
+              <TagAutocomplete
+                value={tagInput}
+                onChange={setTagInput}
+                onSelectTag={(tagName) => {
+                  updateFormField('tags', [...formData.tags, tagName]);
+                }}
+                selectedTags={formData.tags}
+                disabled={isMaxTagsReached}
+                maxTags={5}
+              />
+
               <div className="h-6 w-px bg-base-300"></div>
 
               {/* Upload Image Button */}
