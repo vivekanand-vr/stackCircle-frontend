@@ -4,11 +4,12 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { ThumbsUp, ThumbsDown, Eye, MessageSquare, Bookmark } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Eye, MessageSquare, Bookmark, Flag } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
-import { useBookmark } from '@/hooks';
+import { useBookmark, useReport } from '@/hooks';
 import Chip from '@/components/ui/Chip';
+import ReportModal from '@/components/posts/ReportModal';
 import type { Post } from '@/lib/types/post.types';
 
 interface PostDetailsProps {
@@ -35,6 +36,10 @@ export default function PostDetails({
   } = useBookmark({
     postId: post.id,
     initialIsBookmarked: post.isBookmarked,
+  });
+
+  const { isModalOpen, isSubmitting, error, openModal, closeModal, submitReport } = useReport({
+    postId: post.id,
   });
 
   return (
@@ -156,8 +161,28 @@ export default function PostDetails({
             <span className="hidden xs:inline">{commentsCount} comments</span>
             <span className="xs:hidden">{commentsCount}</span>
           </div>
+
+          {/* Report Button */}
+          <button
+            onClick={openModal}
+            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium bg-base-200 text-base-content/70 hover:bg-error/10 hover:text-error border border-transparent hover:border-error/30"
+            title="Report post"
+          >
+            <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">Report</span>
+          </button>
         </div>
       </div>
+
+      {/* Report Modal */}
+      <ReportModal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        onSubmit={submitReport}
+        isSubmitting={isSubmitting}
+        error={error}
+        contentType="post"
+      />
     </div>
   );
 }

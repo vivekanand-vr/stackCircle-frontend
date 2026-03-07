@@ -7,7 +7,7 @@
 import { useState, useEffect } from 'react';
 import { PostService } from '@/lib/api/services/post.service';
 import { PAGINATION } from '@/config/env';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useDebounce } from '@/hooks/common/useDebounce';
 import { transformPostListItems, type PostCardData } from '@/lib/utils/transformers';
 import type { PostSortBy } from '@/lib/types/common.types';
 

@@ -6,12 +6,13 @@
 'use client';
 
 import React from 'react';
-import { ThumbsUp, ThumbsDown, MoreVertical, Trash2, Flag } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, MoreVertical, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { CommentDropdown } from '@/components/posts/CommentDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import CommentInput from '@/components/posts/CommentInput';
+import ReportModal from '@/components/posts/ReportModal';
 import { useComment } from '@/hooks';
 
 interface CommentProps {
@@ -63,6 +64,8 @@ export default function Comment({
     isEditMode,
     editedContent,
     isReportModalOpen,
+    isReportSubmitting,
+    reportError,
     isDeleting,
     isEditing,
     setReplyContent,
@@ -79,7 +82,7 @@ export default function Comment({
     handleSaveEdit,
     handleCancelEdit,
     handleReportClick,
-    handleConfirmReport,
+    submitReport,
     closeReportModal,
     handleReplySubmit,
     renderWithMentions,
@@ -261,18 +264,14 @@ export default function Comment({
         isLoading={isDeleting}
       />
 
-      {/* Report Confirmation Modal */}
-      <ConfirmationModal
+      {/* Report Modal */}
+      <ReportModal
         isOpen={isReportModalOpen}
         onClose={closeReportModal}
-        onConfirm={handleConfirmReport}
-        title="Report Comment"
-        description="Are you sure you want to report this comment? Our moderation team will review it."
-        confirmText="Submit Report"
-        cancelText="Cancel"
-        variant="warning"
-        icon={<Flag className="w-4 h-4" />}
-        isLoading={false}
+        onSubmit={submitReport}
+        isSubmitting={isReportSubmitting}
+        error={reportError}
+        contentType="comment"
       />
     </div>
   );

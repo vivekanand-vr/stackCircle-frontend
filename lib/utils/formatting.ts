@@ -140,6 +140,16 @@ export function toTitleCase(text: string): string {
 }
 
 /**
+ * Format report type (e.g., "OFFENSIVE_CONTENT" -> "Offensive Content")
+ */
+export const formatType = (type: string): string => {
+  return type
+    .split('_')
+    .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
+    .join(' ');
+};
+
+/**
  * Get initials from name (e.g., "John Doe" -> "JD")
  */
 export function getInitials(name: string): string {

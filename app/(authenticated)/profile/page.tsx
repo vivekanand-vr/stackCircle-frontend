@@ -12,10 +12,10 @@ import { KeyRound, Lock, Bell } from 'lucide-react';
 import AccountSettings, { SettingOption } from '@/components/profile/AccountSettings';
 import ProfileCard from '@/components/profile/ProfileCard';
 import ProfileEditModal from '@/components/profile/ProfileEdit';
+import ChangePasswordModal from '@/components/profile/ChangePasswordModal';
 import ProfileCardSkeleton from '@/components/shimmer/ProfileCardSkeleton';
 import AccountSettingsSkeleton from '@/components/shimmer/AccountSettingsSkeleton';
-import { useProfile } from '@/hooks/useProfile';
-import { toast } from '@/lib/utils/toast';
+import { useProfile } from '@/hooks/profile/useProfile';
 
 const accountSettingsData: SettingOption[] = [
   {
@@ -24,18 +24,19 @@ const accountSettingsData: SettingOption[] = [
     icon: KeyRound,
     description: 'Update your security credentials',
   },
-  {
-    id: 'privacy',
-    label: 'Privacy Settings',
-    icon: Lock,
-    description: 'Control your privacy preferences',
-  },
-  {
-    id: 'notifications',
-    label: 'Notifications',
-    icon: Bell,
-    description: 'Manage email and push notifications',
-  },
+  // Features to add in future iterations:
+  // {
+  //   id: 'privacy',
+  //   label: 'Privacy Settings',
+  //   icon: Lock,
+  //   description: 'Control your privacy preferences',
+  // },
+  // {
+  //   id: 'notifications',
+  //   label: 'Notifications',
+  //   icon: Bell,
+  //   description: 'Manage email and push notifications',
+  // },
 ];
 
 export default function ProfilePage() {
@@ -52,6 +53,8 @@ export default function ProfilePage() {
     isEditModalOpen,
     isSaving,
     isUploadingImage,
+    isChangePasswordOpen,
+    isUpdatingPassword,
 
     // Form state
     formData,
@@ -70,6 +73,8 @@ export default function ProfilePage() {
     handleImageDelete,
     handleSaveProfile,
     handleDeleteAccount,
+    handleChangePassword,
+    handleCloseChangePasswordModal,
   } = useProfile();
 
   // Show loading state while profile data is loading
@@ -118,6 +123,7 @@ export default function ProfilePage() {
           settings={accountSettingsData}
           onSettingClick={handleSettingClick}
           onDeleteAccount={handleDeleteAccount}
+          isSystemUser={user?.isSystem}
         />
       </div>
 
@@ -138,6 +144,13 @@ export default function ProfilePage() {
         onRemoveSkill={handleRemoveSkill}
         onImageUpload={handleImageUpload}
         onImageDelete={handleImageDelete}
+      />
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordOpen}
+        onClose={handleCloseChangePasswordModal}
+        onSubmit={handleChangePassword}
+        isSubmitting={isUpdatingPassword}
       />
     </>
   );

@@ -8,7 +8,7 @@
 import React, { useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import MentionDropdown from '@/components/posts/MentionDropdown';
-import { useMentionInput } from '@/hooks/useMentionInput';
+import { useMentionInput } from '@/hooks/mentions/useMentionInput';
 import { MENTION_INPUT_CONFIG } from '@/config/env';
 
 interface CommentInputProps {

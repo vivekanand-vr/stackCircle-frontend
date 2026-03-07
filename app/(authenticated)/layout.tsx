@@ -11,7 +11,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
-import { useTour } from '@/hooks/useTour';
+import { useTour } from '@/hooks/feed/useTour';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import Navbar from '@/components/layout/Navbar';
 

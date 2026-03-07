@@ -75,7 +75,7 @@ export function ProfileDropdown({
             onClose();
           }}
         >
-          View Profile
+          My Profile
         </Button>
         <Button
           variant="ghost"
@@ -89,9 +89,9 @@ export function ProfileDropdown({
         >
           My Posts
         </Button>
-        {/* TODO: Create a SystemGuard component which will check the boolean and render the children or else null */}
         {user.isSystem && (
           <>
+            {/** Add System User specific buttons here */}
             <Button
               variant="ghost"
               size="md"
@@ -104,32 +104,8 @@ export function ProfileDropdown({
             >
               All Posts
             </Button>
-            <Button
-              variant="ghost"
-              size="md"
-              className="w-full justify-start px-4 py-2.5 text-sm text-base-content hover:bg-accent/10"
-              iconLeft={<Award className="h-5 w-5 text-base-content/70" />}
-              onClick={() => {
-                onNavigate('/badges');
-                onClose();
-              }}
-            >
-              Badges
-            </Button>
           </>
         )}
-        <Button
-          variant="ghost"
-          size="md"
-          className="w-full justify-start px-4 py-2.5 text-sm text-base-content hover:bg-base-300"
-          iconLeft={<Settings className="h-5 w-5 text-base-content/70" />}
-          onClick={() => {
-            onNavigate('/settings');
-            onClose();
-          }}
-        >
-          Settings
-        </Button>
         {onRestartTour && (
           <Button
             variant="ghost"

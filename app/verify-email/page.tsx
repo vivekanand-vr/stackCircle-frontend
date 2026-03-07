@@ -9,7 +9,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { VerifyEmailForm } from '@/components/auth/VerifyEmailForm';
-import { useVerifyEmail } from '@/hooks/useVerifyEmail';
+import { useVerifyEmail } from '@/hooks/authentication/useVerifyEmail';
 import { Mail, ArrowLeft } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 

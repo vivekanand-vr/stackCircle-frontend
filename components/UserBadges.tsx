@@ -9,7 +9,7 @@ import { Award } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import BadgeIcon from '@/components/badges/BadgeIcon';
 import BadgesModal from '@/components/badges/BadgesModal';
-import { useBadgesModal } from '@/hooks/useBadgesModal';
+import { useBadgesModal } from '@/hooks/badges/useBadgesModal';
 import type { UserBadge } from '@/lib/types/user.types';
 
 interface UserBadgesProps {

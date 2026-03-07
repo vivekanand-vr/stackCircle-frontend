@@ -15,6 +15,7 @@ import type {
   User,
   ForgotPasswordData,
   ResetPasswordData,
+  ChangePasswordData,
 } from '@/lib/types/user.types';
 
 export const AuthService = {
@@ -149,13 +150,38 @@ export const AuthService = {
   },
 
   /**
-   * Reset password with token
+   * Reset password with code
    */
-  async resetPassword(data: ResetPasswordData): Promise<void> {
-    const response = await apiClient.post<ApiResponse>(API_ENDPOINTS.AUTH.RESET_PASSWORD, data);
+  async resetPassword(data: ResetPasswordData): Promise<User> {
+    const response = await apiClient.post<ApiResponse<{ user: User; token: string }>>(
+      API_ENDPOINTS.AUTH.RESET_PASSWORD,
+      data
+    );
+
+    if (response.data.success && response.data.data) {
+      const { user, token } = response.data.data;
+
+      // Store token and user data after successful password reset (auto-login)
+      storeAuthTokens(token);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(user));
+      }
+
+      return user;
+    }
+
+    throw new Error(response.data.message || 'Password reset failed');
+  },
+
+  /**
+   * Update password for authenticated user
+   * Endpoint: PUT /auth/update-password
+   */
+  async updatePassword(data: Omit<ChangePasswordData, 'confirmPassword'>): Promise<void> {
+    const response = await apiClient.put<ApiResponse>(API_ENDPOINTS.AUTH.UPDATE_PASSWORD, data);
 
     if (!response.data.success) {
-      throw new Error(response.data.message || 'Password reset failed');
+      throw new Error(response.data.message || 'Failed to update password');
     }
   },
 

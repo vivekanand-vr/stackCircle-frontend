@@ -63,7 +63,7 @@ export default function BadgeIcon({
         </div>
       ) : (
         <div
-          className={`${sizeClasses[size]} rounded-full bg-primary/10 border-2 border-base-300 group-hover:border-primary transition-colors flex items-center justify-center`}
+          className={`${sizeClasses[size]} rounded-full bg-base-100 border-2 border-base-300 group-hover:border-primary transition-colors flex items-center justify-center`}
         >
           <span className={`${textSizeClasses[size]} font-bold text-primary`}>
             {badge.name.charAt(0).toUpperCase()}

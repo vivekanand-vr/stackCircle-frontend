@@ -7,7 +7,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { UserService } from '@/lib/api/services/user.service';
 import type { User } from '@/lib/types/user.types';
-import { useDebounce } from './useDebounce';
+import { useDebounce } from '../common/useDebounce';
 import {
   detectMentionTrigger,
   insertMention,

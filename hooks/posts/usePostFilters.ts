@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { TagService, type Tag } from '@/lib/api/services/tag.service';
 import { UserService } from '@/lib/api/services/user.service';
 import type { User } from '@/lib/types/user.types';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useDebounce } from '@/hooks/common/useDebounce';
 
 interface PostFilters {
   tags?: string[];
@@ -229,4 +229,4 @@ export const usePostFilters = ({ initialFilters = {}, isOpen }: UsePostFiltersPr
     clearAllFilters,
     getCurrentFilters,
   };
-};;
+};

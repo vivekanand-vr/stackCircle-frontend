@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { LucideIcon, Settings, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { LucideIcon, Settings, Trash2, Shield, Award } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
-import { toast } from 'sonner';
+import { toast } from '@/lib/utils/toast';
 
 export interface SettingOption {
   id: string;
@@ -17,11 +18,27 @@ export interface AccountSettingsProps {
   settings: SettingOption[];
   onSettingClick?: (settingId: string) => void;
   onDeleteAccount?: () => Promise<void>;
+  isSystemUser?: boolean;
 }
 
-function AccountSettings({ settings, onSettingClick, onDeleteAccount }: AccountSettingsProps) {
+function AccountSettings({
+  settings,
+  onSettingClick,
+  onDeleteAccount,
+  isSystemUser = false,
+}: AccountSettingsProps) {
+  const router = useRouter();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleSettingSelection = (settingId: string) => {
+    if (onSettingClick) {
+      onSettingClick(settingId);
+      return;
+    }
+
+    toast.message('This feature is not implemented yet.');
+  };
 
   const handleDeleteAccount = async () => {
     if (!onDeleteAccount) return;
@@ -44,12 +61,46 @@ function AccountSettings({ settings, onSettingClick, onDeleteAccount }: AccountS
             Account Settings
           </h2>
           <div className="">
+            {/* System User - Reports, Badges */}
+            {isSystemUser && (
+              <Button
+                onClick={() => router.push('/reports')}
+                variant="ghost"
+                className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
+              >
+                <Shield className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex flex-col items-start flex-1 min-w-0">
+                  <span className="text-sm sm:text-base font-medium text-base-content">
+                    Reports
+                  </span>
+                  <span className="text-xs text-base-content/60 truncate w-full">
+                    Manage and review reported content
+                  </span>
+                </div>
+              </Button>
+            )}
+            {isSystemUser && (
+              <Button
+                onClick={() => router.push('/badges')}
+                variant="ghost"
+                className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
+              >
+                <Award className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex flex-col items-start flex-1 min-w-0">
+                  <span className="text-sm sm:text-base font-medium text-base-content">Badges</span>
+                  <span className="text-xs text-base-content/60 truncate w-full">
+                    Manage and review badges
+                  </span>
+                </div>
+              </Button>
+            )}
+
             {settings.map((setting) => {
               const Icon = setting.icon;
               return (
                 <Button
                   key={setting.id}
-                  onClick={() => toast.message('This feature is not implemented yet.')}
+                  onClick={() => handleSettingSelection(setting.id)}
                   variant="ghost"
                   className="justify-start w-full gap-3 border border-transparent hover:border-gray-300 dark:hover:border-gray-700 text-left h-auto py-3"
                 >
