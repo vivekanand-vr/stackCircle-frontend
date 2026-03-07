@@ -8,7 +8,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { useBadges, useBadgeForm } from '@/hooks';
+import { useBadges, useBadgeForm, useOnClickOutside } from '@/hooks';
 import { Badge as BadgeType, BadgeTier } from '@/lib/types/badge.types';
 import { Plus, Filter, X, Search, Award, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -58,19 +58,10 @@ export default function BadgeManagementPage() {
   const statusDropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns on outside click
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (tierDropdownRef.current && !tierDropdownRef.current.contains(event.target as Node)) {
-        setIsTierDropdownOpen(false);
-      }
-      if (statusDropdownRef.current && !statusDropdownRef.current.contains(event.target as Node)) {
-        setIsStatusDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  useOnClickOutside([tierDropdownRef, statusDropdownRef], () => {
+    setIsTierDropdownOpen(false);
+    setIsStatusDropdownOpen(false);
+  });
 
   // Close dropdowns on Escape key
   useEffect(() => {

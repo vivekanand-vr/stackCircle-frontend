@@ -9,7 +9,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useTheme } from '@/lib/context/ThemeContext';
-import { useNotifications, useTour } from '@/hooks';
+import { useNotifications, useTour, useOnClickOutside } from '@/hooks';
 import { useNotificationSocket } from '@/lib/context/NotificationContext';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/Button';
@@ -68,18 +68,7 @@ export default function Navbar() {
   };
 
   // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+  useOnClickOutside(dropdownRef, () => setIsDropdownOpen(false));
 
   const handleLogout = async () => {
     try {

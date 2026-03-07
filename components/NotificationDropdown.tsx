@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { NotificationType, type Notification } from '@/lib/types/notification.types';
-import { useAnnouncementModal } from '@/hooks';
+import { useAnnouncementModal, useOnClickOutside } from '@/hooks';
 import { NotificationItem } from './NotificationItem';
 import { NotificationSkeletonList } from '@/components/shimmer/NotificationSkeleton';
 import { Bell, CheckCheck, Trash2, X, Loader2 } from 'lucide-react';
@@ -46,20 +46,7 @@ export function NotificationDropdown({
   const { openAnnouncement } = useAnnouncementModal();
 
   // Close dropdown when clicking outside
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen, onClose]);
+  useOnClickOutside(dropdownRef, onClose, isOpen);
 
   if (!isOpen) return null;
 

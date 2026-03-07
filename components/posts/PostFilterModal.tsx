@@ -51,6 +51,9 @@ export default function PostFilterModal({
   currentFilters,
 }: PostFilterModalProps) {
   const {
+    // Refs
+    tagDropdownRef,
+    authorDropdownRef,
     // Tag state
     selectedTags,
     tagSearch,
@@ -129,7 +132,7 @@ export default function PostFilterModal({
               </div>
             )}
             {/* Tag Search */}
-            <div className="tag-dropdown-container relative">
+            <div ref={tagDropdownRef} className="tag-dropdown-container relative">
               <Input
                 type="text"
                 value={tagSearch}
@@ -193,7 +196,7 @@ export default function PostFilterModal({
                 </button>
               </div>
             ) : (
-              <div className="author-dropdown-container relative">
+              <div ref={authorDropdownRef} className="author-dropdown-container relative">
                 <Input
                   type="text"
                   value={authorSearch}

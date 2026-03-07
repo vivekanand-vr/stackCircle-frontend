@@ -8,6 +8,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useOnClickOutside } from '@/hooks';
 import { Button } from './Button';
 
 interface DropdownOption<T> {
@@ -36,21 +37,7 @@ export function Dropdown<T extends string>({
   const selectedLabel = selectedOption?.label || 'Select...';
 
   // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen]);
+  useOnClickOutside(dropdownRef, () => setIsOpen(false), isOpen);
 
   // Close on Escape key
   useEffect(() => {

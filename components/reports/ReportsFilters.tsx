@@ -5,8 +5,9 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Filter, ChevronDown } from 'lucide-react';
+import { useOnClickOutside } from '@/hooks';
 import type {
   ReportFilters as ReportFiltersType,
   ReportType,
@@ -58,19 +59,10 @@ export default function ReportsFilters({ filters, onFilterChange }: ReportsFilte
   const hasFilters = filters.status || filters.type;
 
   // Click outside handlers
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (statusDropdownRef.current && !statusDropdownRef.current.contains(event.target as Node)) {
-        setIsStatusDropdownOpen(false);
-      }
-      if (typeDropdownRef.current && !typeDropdownRef.current.contains(event.target as Node)) {
-        setIsTypeDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  useOnClickOutside([statusDropdownRef, typeDropdownRef], () => {
+    setIsStatusDropdownOpen(false);
+    setIsTypeDropdownOpen(false);
+  });
 
   return (
     <div className="flex flex-row gap-2 justify-end mb-6">

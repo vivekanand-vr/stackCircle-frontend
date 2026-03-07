@@ -31,3 +31,4 @@ export { useReport } from './reports/useReport';
 export { useReports } from './reports/useReports';
 export { usePasswordChange } from './authentication/usePasswordChange';
 export { useAnnouncementModal } from './common/useAnnouncementModal';
+export { useOnClickOutside } from './common/useOnClickOutside';

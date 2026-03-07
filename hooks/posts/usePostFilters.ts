@@ -3,11 +3,12 @@
  * Manages post filter state and logic for tags, authors, and types
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { TagService, type Tag } from '@/lib/api/services/tag.service';
 import { UserService } from '@/lib/api/services/user.service';
 import type { User } from '@/lib/types/user.types';
 import { useDebounce } from '@/hooks/common/useDebounce';
+import { useOnClickOutside } from '@/hooks/common/useOnClickOutside';
 
 interface PostFilters {
   tags?: string[];
@@ -21,6 +22,10 @@ interface UsePostFiltersProps {
 }
 
 export const usePostFilters = ({ initialFilters = {}, isOpen }: UsePostFiltersProps) => {
+  // Refs for dropdown containers
+  const tagDropdownRef = useRef<HTMLDivElement>(null);
+  const authorDropdownRef = useRef<HTMLDivElement>(null);
+
   // Filter states
   const [selectedTags, setSelectedTags] = useState<string[]>(initialFilters.tags || []);
   const [selectedAuthorId, setSelectedAuthorId] = useState<string | undefined>(
@@ -66,40 +71,10 @@ export const usePostFilters = ({ initialFilters = {}, isOpen }: UsePostFiltersPr
   }, [isOpen]);
 
   // Close tag dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (showTagDropdown && !target.closest('.tag-dropdown-container')) {
-        setShowTagDropdown(false);
-      }
-    };
-
-    if (showTagDropdown) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showTagDropdown]);
+  useOnClickOutside(tagDropdownRef, () => setShowTagDropdown(false), showTagDropdown);
 
   // Close author dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (showAuthorDropdown && !target.closest('.author-dropdown-container')) {
-        setShowAuthorDropdown(false);
-      }
-    };
-
-    if (showAuthorDropdown) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showAuthorDropdown]);
+  useOnClickOutside(authorDropdownRef, () => setShowAuthorDropdown(false), showAuthorDropdown);
 
   // Fetch tags
   useEffect(() => {
@@ -198,6 +173,10 @@ export const usePostFilters = ({ initialFilters = {}, isOpen }: UsePostFiltersPr
   });
 
   return {
+    // Refs
+    tagDropdownRef,
+    authorDropdownRef,
+
     // Tag state
     selectedTags,
     tagSearch,
