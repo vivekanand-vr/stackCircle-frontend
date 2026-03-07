@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { NotificationType, type Notification } from '@/lib/types/notification.types';
+import { useAnnouncementModal } from '@/hooks';
 import { NotificationItem } from './NotificationItem';
 import { NotificationSkeletonList } from '@/components/shimmer/NotificationSkeleton';
 import { Bell, CheckCheck, Trash2, X, Loader2 } from 'lucide-react';
@@ -42,6 +43,7 @@ export function NotificationDropdown({
 }: NotificationDropdownProps) {
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const { openAnnouncement } = useAnnouncementModal();
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -65,6 +67,13 @@ export function NotificationDropdown({
     // Mark as read if unread
     if (!notification.isRead) {
       onMarkAsRead(notification.id);
+    }
+
+    // Handle system announcement - use hook
+    if (notification.type === NotificationType.SYSTEM_ANNOUNCEMENT) {
+      openAnnouncement(notification);
+      onClose();
+      return;
     }
 
     // Navigate to the relevant page

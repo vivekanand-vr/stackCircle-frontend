@@ -30,3 +30,4 @@ export { useBookmark } from './posts/useBookmark';
 export { useReport } from './reports/useReport';
 export { useReports } from './reports/useReports';
 export { usePasswordChange } from './authentication/usePasswordChange';
+export { useAnnouncementModal } from './common/useAnnouncementModal';
