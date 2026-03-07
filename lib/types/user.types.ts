@@ -125,9 +125,9 @@ export interface ForgotPasswordData {
 }
 
 export interface ResetPasswordData {
-  token: string;
-  password: string;
-  confirmPassword: string;
+  email: string;
+  code: string;
+  newPassword: string;
 }
 
 // User Statistics

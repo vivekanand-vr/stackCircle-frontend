@@ -8,6 +8,7 @@ export { usePostDetail } from './posts/usePostDetail';
 export { useLogin } from './authentication/useLogin';
 export { useRegister } from './authentication/useRegister';
 export { useVerifyEmail } from './authentication/useVerifyEmail';
+export { useForgotPassword } from './authentication/useForgotPassword';
 export { useHomeFeed } from './feed/useHomeFeed';
 export { useMyPosts } from './profile/useMyPosts';
 export { useAllPosts } from './posts/useAllPosts';
