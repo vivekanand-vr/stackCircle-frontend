@@ -9,8 +9,10 @@ interface UseCommentParams {
   content: string;
   authorId: string;
   createdAt: string;
+  isLiked?: boolean;
+  isDisliked?: boolean;
   onReply?: (commentId: string, content: string) => void;
-  onVote?: (commentId: string, type: 'up' | 'down') => void;
+  onVote?: (commentId: string, type: 'like' | 'dislike') => void;
   onDelete?: (commentId: string) => void;
   onEdit?: (commentId: string, content: string) => void;
 }
@@ -20,6 +22,8 @@ export function useComment({
   content,
   authorId,
   createdAt,
+  isLiked,
+  isDisliked,
   onReply,
   onVote,
   onDelete,
@@ -34,7 +38,7 @@ export function useComment({
   const [editedContent, setEditedContent] = useState(content);
 
   const { userVote, isDeleting, isEditing, handleVote, handleDelete, handleEdit } =
-    useManageComment(id);
+    useManageComment(id, isLiked, isDisliked);
 
   const {
     isModalOpen: isReportModalOpen,
@@ -60,8 +64,7 @@ export function useComment({
 
   const closeDeleteModal = () => setIsDeleteModalOpen(false);
 
-  // TODO: Change it to like/dislike instead of up/down vote and update everywhere accordingly
-  const handleVoteClick = (type: 'up' | 'down') => {
+  const handleVoteClick = (type: 'like' | 'dislike') => {
     handleVote(type);
     onVote?.(id, type);
   };

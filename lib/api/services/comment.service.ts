@@ -94,7 +94,7 @@ export const CommentService = {
    */
   async reactToComment(commentId: string, type: 'LIKE' | 'DISLIKE', userId: string): Promise<void> {
     const response = await apiClient.post<ApiResponse<void>>(
-      API_ENDPOINTS.REACTIONS.COMMENT(commentId),
+      API_ENDPOINTS.REACTIONS.COMMENT_ADD(commentId),
       { type, userId }
     );
 
@@ -108,7 +108,7 @@ export const CommentService = {
    */
   async removeReaction(commentId: string, userId: string): Promise<void> {
     const response = await apiClient.delete<ApiResponse<void>>(
-      API_ENDPOINTS.REACTIONS.COMMENT(commentId),
+      API_ENDPOINTS.REACTIONS.COMMENT_REMOVE(commentId),
       { data: { userId } }
     );
 

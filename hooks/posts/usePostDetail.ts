@@ -18,6 +18,8 @@ export interface CommentData {
   dislikeCount: number;
   createdAt: string;
   isAccepted?: boolean;
+  isLiked?: boolean;
+  isDisliked?: boolean;
   replies?: CommentData[];
 }
 
@@ -32,7 +34,7 @@ export const usePostDetail = (postId: string) => {
   const [comments, setComments] = useState<CommentType[]>([]);
   const [newComment, setNewComment] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('best');
-  const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
+  const [userVote, setUserVote] = useState<'like' | 'dislike' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,6 +54,8 @@ export const usePostDetail = (postId: string) => {
       likeCount: comment.likeCount,
       dislikeCount: comment.dislikeCount,
       createdAt: comment.createdAt,
+      isLiked: comment.isLiked,
+      isDisliked: comment.isDisliked,
       replies: comment.replies?.map(transformComment).filter((r): r is CommentData => r !== null),
     };
   }, []);
@@ -64,12 +68,12 @@ export const usePostDetail = (postId: string) => {
       // Fetch post
       const postData = await PostService.getPostById(postId);
       setPost(postData);
-      
+
       // Set user vote based on backend attributes
       if (postData.isLiked) {
-        setUserVote('up');
+        setUserVote('like');
       } else if (postData.isDisliked) {
-        setUserVote('down');
+        setUserVote('dislike');
       } else {
         setUserVote(null);
       }
@@ -95,7 +99,7 @@ export const usePostDetail = (postId: string) => {
 
   // Handle post vote
   const handleVote = useCallback(
-    async (type: 'up' | 'down') => {
+    async (type: 'like' | 'dislike') => {
       if (!isAuthenticated || !user || !post) {
         alert('Please login to vote');
         router.push('/login');
@@ -110,33 +114,33 @@ export const usePostDetail = (postId: string) => {
           // Update local state
           setPost({
             ...post,
-            likeCount: type === 'up' ? post.likeCount - 1 : post.likeCount,
-            dislikeCount: type === 'down' ? post.dislikeCount - 1 : post.dislikeCount,
+            likeCount: type === 'like' ? post.likeCount - 1 : post.likeCount,
+            dislikeCount: type === 'dislike' ? post.dislikeCount - 1 : post.dislikeCount,
             isLiked: false,
             isDisliked: false,
           });
         } else {
           // Add or change reaction
-          await PostService.reactToPost(post.id, type === 'up' ? 'LIKE' : 'DISLIKE', user.id);
+          await PostService.reactToPost(post.id, type === 'like' ? 'LIKE' : 'DISLIKE', user.id);
           const prevVote = userVote;
           setUserVote(type);
           // Update local state
           setPost({
             ...post,
             likeCount:
-              type === 'up'
+              type === 'like'
                 ? post.likeCount + 1
-                : prevVote === 'up'
+                : prevVote === 'like'
                   ? post.likeCount - 1
                   : post.likeCount,
             dislikeCount:
-              type === 'down'
+              type === 'dislike'
                 ? post.dislikeCount + 1
-                : prevVote === 'down'
+                : prevVote === 'dislike'
                   ? post.dislikeCount - 1
                   : post.dislikeCount,
-            isLiked: type === 'up',
-            isDisliked: type === 'down',
+            isLiked: type === 'like',
+            isDisliked: type === 'dislike',
           });
         }
       } catch (error: any) {
@@ -213,19 +217,97 @@ export const usePostDetail = (postId: string) => {
 
   // Handle comment vote
   const handleCommentVote = useCallback(
-    async (commentId: string, type: 'up' | 'down') => {
+    async (commentId: string, type: 'like' | 'dislike') => {
       if (!isAuthenticated || !user || !post) {
         alert('Please login to vote');
         router.push('/login');
         return;
       }
 
-      try {
-        await CommentService.reactToComment(commentId, type === 'up' ? 'LIKE' : 'DISLIKE', user.id);
+      // Find the current comment to decide add vs remove
+      const findComment = (items: CommentType[]): CommentType | undefined => {
+        for (const c of items) {
+          if (c.id === commentId) return c;
+          if (c.replies?.length) {
+            const found = findComment(c.replies);
+            if (found) return found;
+          }
+        }
+        return undefined;
+      };
 
-        // Refresh comments to show updated votes
-        const updatedComments = await CommentService.getCommentsByPost(post.id);
-        setComments(updatedComments);
+      const target = findComment(comments);
+      const alreadyLiked = !!target?.isLiked;
+      const alreadyDisliked = !!target?.isDisliked;
+      const isRemoving = (type === 'like' && alreadyLiked) || (type === 'dislike' && alreadyDisliked);
+
+      const updateCommentsWithReaction = (items: CommentType[]): CommentType[] =>
+        items.map((c) => {
+          if (c.id === commentId) {
+            let likeCount = c.likeCount;
+            let dislikeCount = c.dislikeCount;
+            let isLiked = !!c.isLiked;
+            let isDisliked = !!c.isDisliked;
+
+            if (type === 'like') {
+              if (isLiked) {
+                likeCount = Math.max(0, likeCount - 1);
+                isLiked = false;
+              } else if (isDisliked) {
+                likeCount += 1;
+                dislikeCount = Math.max(0, dislikeCount - 1);
+                isLiked = true;
+                isDisliked = false;
+              } else {
+                likeCount += 1;
+                isLiked = true;
+                isDisliked = false;
+              }
+            } else {
+              if (isDisliked) {
+                dislikeCount = Math.max(0, dislikeCount - 1);
+                isDisliked = false;
+              } else if (isLiked) {
+                dislikeCount += 1;
+                likeCount = Math.max(0, likeCount - 1);
+                isLiked = false;
+                isDisliked = true;
+              } else {
+                dislikeCount += 1;
+                isDisliked = true;
+                isLiked = false;
+              }
+            }
+
+            return {
+              ...c,
+              likeCount,
+              dislikeCount,
+              isLiked,
+              isDisliked,
+            };
+          }
+
+          if (c.replies?.length) {
+            return { ...c, replies: updateCommentsWithReaction(c.replies) };
+          }
+
+          return c;
+        });
+
+      try {
+        if (isRemoving) {
+          await CommentService.removeReaction(commentId, user.id);
+        } else {
+          await CommentService.reactToComment(
+            commentId,
+            type === 'like' ? 'LIKE' : 'DISLIKE',
+            user.id
+          );
+        }
+
+        // Optimistically update local state (handles top-level and nested replies)
+        setComments((prev) => updateCommentsWithReaction(prev));
       } catch (error: any) {
         console.error('Failed to vote on comment:', error);
         alert(error.message || 'Failed to vote on comment');

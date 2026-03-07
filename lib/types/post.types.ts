@@ -165,6 +165,8 @@ export interface Comment {
   parentId?: string;
   likeCount: number;
   dislikeCount: number;
+  isLiked?: boolean;
+  isDisliked?: boolean;
   replies?: Comment[];
   createdAt: string;
   updatedAt: string;

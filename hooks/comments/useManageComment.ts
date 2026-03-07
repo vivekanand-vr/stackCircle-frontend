@@ -8,9 +8,17 @@ import { CommentService } from '@/lib/api/services/comment.service';
 import { useAuth } from '@/lib/context/AuthContext';
 import { toast } from '@/lib/utils/toast';
 
-export function useManageComment(commentId: string) {
+export function useManageComment(
+  commentId: string,
+  initialIsLiked?: boolean,
+  initialIsDisliked?: boolean
+) {
   const { user } = useAuth();
-  const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
+  const [userVote, setUserVote] = useState<'like' | 'dislike' | null>(() => {
+    if (initialIsLiked) return 'like';
+    if (initialIsDisliked) return 'dislike';
+    return null;
+  });
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState('');
@@ -18,7 +26,7 @@ export function useManageComment(commentId: string) {
   /**
    * Handle vote on comment
    */
-  const handleVote = async (type: 'up' | 'down') => {
+  const handleVote = async (type: 'like' | 'dislike') => {
     if (!user) return;
 
     try {
@@ -28,7 +36,7 @@ export function useManageComment(commentId: string) {
         setUserVote(null);
       } else {
         // Add or change vote
-        const voteType = type === 'up' ? 'LIKE' : 'DISLIKE';
+        const voteType = type === 'like' ? 'LIKE' : 'DISLIKE';
         await CommentService.reactToComment(commentId, voteType, user.id);
         setUserVote(type);
       }

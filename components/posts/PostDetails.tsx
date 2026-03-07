@@ -16,9 +16,9 @@ interface PostDetailsProps {
   post: Post;
   score: number;
   timeAgo: string;
-  userVote: 'up' | 'down' | null;
+  userVote: 'like' | 'dislike' | null;
   commentsCount: number;
-  onVote: (type: 'up' | 'down') => void;
+  onVote: (type: 'like' | 'dislike') => void;
 }
 
 export default function PostDetails({
@@ -104,9 +104,9 @@ export default function PostDetails({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-base-300">
           {/* Like Button */}
           <button
-            onClick={() => onVote('up')}
+            onClick={() => onVote('like')}
             className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
-              userVote === 'up'
+              userVote === 'like'
                 ? 'bg-primary/10 text-info border border-success/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
@@ -117,9 +117,9 @@ export default function PostDetails({
 
           {/* Dislike Button */}
           <button
-            onClick={() => onVote('down')}
+            onClick={() => onVote('dislike')}
             className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
-              userVote === 'down'
+              userVote === 'dislike'
                 ? 'bg-error/10 text-error border border-error/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}

@@ -5,9 +5,7 @@
 
 'use client';
 
-import React from 'react';
 import { ThumbsUp, ThumbsDown, MoreVertical, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { getImageUrl } from '@/lib/utils/helpers';
 import { CommentDropdown } from '@/components/posts/CommentDropdown';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
@@ -28,12 +26,14 @@ interface CommentProps {
   };
   likeCount: number;
   dislikeCount: number;
+  isLiked?: boolean;
+  isDisliked?: boolean;
   createdAt: string;
   isAccepted?: boolean;
   replies?: CommentProps[];
   isReply?: boolean; // Indicates if this is a nested reply (1st level)
   onReply?: (commentId: string, content: string) => void;
-  onVote?: (commentId: string, type: 'up' | 'down') => void;
+  onVote?: (commentId: string, type: 'like' | 'dislike') => void;
   onDelete?: (commentId: string) => void;
   onEdit?: (commentId: string, content: string) => void;
 }
@@ -45,14 +45,15 @@ export default function Comment({
   likeCount,
   dislikeCount,
   createdAt,
-  isAccepted,
   replies = [],
   isReply = false,
   onReply,
   onVote,
   onDelete,
   onEdit,
-}: CommentProps) {
+  isLiked,
+  isDisliked,
+}: CommentProps & { isLiked?: boolean; isDisliked?: boolean }) {
   const {
     timeAgo,
     isOwnComment,
@@ -91,6 +92,8 @@ export default function Comment({
     content,
     authorId: author.id,
     createdAt,
+    isLiked,
+    isDisliked,
     onReply,
     onVote,
     onDelete,
@@ -179,10 +182,10 @@ export default function Comment({
         <div className="flex items-center gap-3 flex-wrap">
           {/* Like Button */}
           <button
-            onClick={() => handleVoteClick('up')}
+            onClick={() => handleVoteClick('like')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-xs font-medium ${
-              userVote === 'up'
-                ? 'bg-primary/10 text-primary border border-primary/30'
+              userVote === 'like'
+                ? 'bg-primary/10 text-info border border-success/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
           >
@@ -192,9 +195,9 @@ export default function Comment({
 
           {/* Dislike Button */}
           <button
-            onClick={() => handleVoteClick('down')}
+            onClick={() => handleVoteClick('dislike')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-xs font-medium ${
-              userVote === 'down'
+              userVote === 'dislike'
                 ? 'bg-error/10 text-error border border-error/30'
                 : 'bg-base-200 text-base-content/70 hover:bg-base-300 border border-transparent'
             }`}
