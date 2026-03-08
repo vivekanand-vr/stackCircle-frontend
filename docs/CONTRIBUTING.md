@@ -51,8 +51,8 @@ Before contributing, ensure you have:
 
 ```bash
 # Sync with upstream
-git checkout main
-git pull upstream main
+git checkout master
+git pull upstream master
 
 # Create feature branch
 git checkout -b feature/your-feature-name

@@ -55,16 +55,31 @@ StackCircle is a modern technical discussion platform built with Next.js 16 (App
 ```
 ideas-indpro-ui/
 ├── app/                          # Next.js App Router (Pages & Layouts)
-│   ├── (auth)/                  # Auth route group (shared layout)
-│   │   ├── login/page.tsx       # Login page
-│   │   └── register/page.tsx    # Register page
-│   ├── create-post/             # Create post page
-│   ├── edit-post/[id]/          # Dynamic edit page
-│   ├── my-posts/                # User's posts page
-│   ├── post/[id]/               # Dynamic post detail page
-│   ├── profile/                 # User profile page
+│   ├── (authenticated)/         # Protected route group
+│   │   ├── layout.tsx           # Authenticated layout
+│   │   ├── loading.tsx          # Loading state
+│   │   ├── feed/page.tsx        # Main feed page
+│   │   ├── create-post/page.tsx # Create post page
+│   │   ├── edit-post/[id]/page.tsx # Dynamic edit page
+│   │   ├── post/[id]/page.tsx   # Dynamic post detail page
+│   │   ├── posts/page.tsx       # All posts page
+│   │   ├── my-posts/page.tsx    # User's posts page
+│   │   ├── saved-posts/page.tsx # Bookmarked posts page
+│   │   ├── profile/page.tsx     # Current user profile
+│   │   ├── user/[username]/page.tsx # View other user profiles
+│   │   ├── users/page.tsx       # All users list
+│   │   ├── badges/page.tsx      # Badge management (system users)
+│   │   └── reports/page.tsx     # Reports management (system users)
+│   ├── login/page.tsx           # Login page
+│   ├── register/page.tsx        # Register page
+│   ├── verify-email/page.tsx    # Email verification page
+│   ├── forgot-password/page.tsx # Forgot password page
+│   ├── markdown-guide/page.tsx  # Markdown guide page
+│   ├── forbidden.tsx            # 403 Forbidden page
+│   ├── not-found.tsx            # 404 Not found page
+│   ├── loading.tsx              # Root loading state
 │   ├── layout.tsx               # Root layout (metadata, fonts)
-│   ├── page.tsx                 # Home page
+│   ├── page.tsx                 # Home/landing page
 │   ├── providers.tsx            # Context providers wrapper
 │   ├── globals.css              # Global styles & theme
 │   └── editor.css               # Markdown editor styles
@@ -74,46 +89,123 @@ ideas-indpro-ui/
 │   │   ├── Button.tsx           # Button component
 │   │   ├── Input.tsx            # Input component
 │   │   ├── Chip.tsx             # Chip/Tag component
+│   │   ├── Dropdown.tsx         # Dropdown component
 │   │   └── ConfirmationModal.tsx # Modal component
 │   ├── layout/                  # Layout components
-│   │   └── Navbar.tsx           # Navigation bar
+│   │   ├── Navbar.tsx           # Navigation bar
+│   │   └── PageHeader.tsx       # Page header
 │   ├── auth/                    # Authentication components
-│   │   ├── LoginForm.tsx        # Login form
-│   │   └── RegisterForm.tsx     # Register form
+│   │   ├── LoginForm.tsx        # Login form with OAuth
+│   │   ├── RegisterForm.tsx     # Register form
+│   │   ├── ForgotPasswordForm.tsx # Forgot password
+│   │   ├── ResetPasswordForm.tsx  # Reset password
+│   │   └── VerifyEmailForm.tsx    # Email verification
 │   ├── posts/                   # Post-related components
 │   │   ├── PostCard.tsx         # Post list item
 │   │   ├── PostDetails.tsx      # Post detail view
 │   │   ├── PostDropdown.tsx     # Post actions menu
+│   │   ├── PostFilterModal.tsx  # Advanced post filters
 │   │   ├── Comment.tsx          # Comment component
 │   │   ├── CommentDropdown.tsx  # Comment actions menu
-│   │   └── CommentsSection.tsx  # Comments list
+│   │   ├── CommentInput.tsx     # Comment input with mentions
+│   │   ├── CommentsSection.tsx  # Comments list
+│   │   ├── MentionDropdown.tsx  # User mention dropdown
+│   │   ├── TagAutocomplete.tsx  # Tag autocomplete
+│   │   └── ImportMarkdownButton.tsx # Import markdown
 │   ├── profile/                 # Profile components
 │   │   ├── ProfileCard.tsx      # Profile header
 │   │   ├── ProfileEdit.tsx      # Profile edit form
 │   │   ├── AccountSettings.tsx  # Account settings
-│   │   └── ProfileStats.tsx     # User statistics
-│   ├── home/                    # Home page components
-│   │   └── SortFilter.tsx       # Sort and filter UI
+│   │   ├── ProfileStats.tsx     # User statistics
+│   │   ├── ProfileDropdown.tsx  # Profile actions menu
+│   │   ├── ChangePasswordModal.tsx # Change password
+│   │   └── SocialLinks.tsx      # Social links display
+│   ├── badges/                  # Badge system components
+│   │   ├── BadgeCard.tsx        # Badge display card
+│   │   ├── BadgeFormModal.tsx   # Create/edit badge
+│   │   ├── BadgeIcon.tsx        # Badge icon display
+│   │   ├── AwardBadgeModal.tsx  # Award badge to user
+│   │   └── BadgesModal.tsx      # User badges modal
+│   ├── reports/                 # Reporting system components
+│   │   ├── ReportModal.tsx      # Report content modal
+│   │   ├── ReportDetailsModal.tsx # View report details
+│   │   ├── ReportsTable.tsx     # Reports management table
+│   │   ├── ReportsFilters.tsx   # Report filters
+│   │   └── ReportsStatistics.tsx # Report statistics
+│   ├── users/                   # User components
+│   │   └── UserCard.tsx         # User card component
+│   ├── notifications/           # Notification components
+│   │   ├── NotificationAvatar.tsx # Notification avatar
+│   │   ├── SystemAnnouncementModal.tsx # Create announcement
+│   │   └── SystemAnnouncementViewModal.tsx # View announcement
+│   ├── feed/                    # Feed page components
+│   │   ├── SortFilter.tsx       # Sort and filter UI
+│   │   └── GuidedTour.tsx       # Onboarding tour
+│   ├── guards/                  # Route guards
+│   │   └── SystemGuard.tsx      # System user access guard
+│   ├── theme/                   # Theme components
+│   │   └── ThemeToggle.tsx      # Dark/light mode toggle
 │   ├── shimmer/                 # Loading skeletons
 │   │   ├── PostCardSkeleton.tsx
 │   │   ├── CommentSkeleton.tsx
-│   │   └── ProfileCardSkeleton.tsx
+│   │   ├── ProfileCardSkeleton.tsx
+│   │   ├── BadgeCardSkeleton.tsx
+│   │   ├── AuthorDropdownSkeleton.tsx
+│   │   └── TagDropdownSkeleton.tsx
+│   ├── ConfirmationModal.tsx    # Confirmation modal
 │   ├── Empty.tsx                # Empty state component
 │   ├── HeroBanner.tsx           # Hero banner
-│   ├── PageHeader.tsx           # Page header
-│   └── TopPosts.tsx             # Top posts sidebar
+│   ├── LoadingSpinner.tsx       # Loading spinner
+│   ├── LoadingVerification.tsx  # Email verification loading
+│   ├── NotificationDropdown.tsx # Notification dropdown
+│   ├── NotificationItem.tsx     # Notification item
+│   ├── TopPosts.tsx             # Top posts sidebar
+│   └── UserBadges.tsx           # User badges display
 │
 ├── hooks/                        # Custom React Hooks
 │   ├── index.ts                 # Hook exports
-│   ├── useHomeFeed.ts           # Home feed logic
-│   ├── usePostDetail.ts         # Post detail logic
-│   ├── useManagePost.ts         # Post CRUD operations
-│   ├── useManageComment.ts      # Comment CRUD operations
-│   ├── useLogin.ts              # Login logic
-│   ├── useRegister.ts           # Registration logic
-│   ├── useProfile.ts            # Profile logic
-│   ├── useMyPosts.ts            # User posts logic
-│   └── useNotifications.ts      # Notifications logic with smart polling
+│   ├── authentication/          # Auth-related hooks
+│   │   ├── useLogin.ts          # Login logic
+│   │   ├── useRegister.ts       # Registration logic
+│   │   ├── useForgotPassword.ts # Forgot password
+│   │   ├── useResetPassword.ts  # Reset password
+│   │   └── useVerifyEmail.ts    # Email verification
+│   ├── posts/                   # Post-related hooks
+│   │   ├── useHomeFeed.ts       # Home feed logic
+│   │   ├── usePostDetail.ts     # Post detail logic
+│   │   ├── useManagePost.ts     # Post CRUD operations
+│   │   ├── usePostFilters.ts    # Advanced post filtering
+│   │   └── useBookmarks.ts      # Bookmarked posts
+│   ├── comments/                # Comment-related hooks
+│   │   └── useManageComment.ts  # Comment CRUD operations
+│   ├── profile/                 # Profile-related hooks
+│   │   ├── useProfile.ts        # User profile logic
+│   │   └── useMyPosts.ts        # User's posts
+│   ├── users/                   # User-related hooks
+│   │   ├── useUserProfile.ts    # View other user profiles
+│   │   └── useUsersList.ts      # User lists with pagination
+│   ├── badges/                  # Badge system hooks
+│   │   ├── useBadges.ts         # Badge list and management
+│   │   ├── useBadgeForm.ts      # Badge create/update/award
+│   │   ├── useBadgeIcon.ts      # Badge icon upload
+│   │   └── useBadgesModal.ts    # Badge modal state
+│   ├── reports/                 # Reporting system hooks
+│   │   ├── useReports.ts        # Reports management
+│   │   └── useReport.ts         # Single report actions
+│   ├── mentions/                # Mention system hooks
+│   │   ├── useMentions.ts       # User mention logic
+│   │   └── useMentionInput.ts   # Mention input handling
+│   ├── tags/                    # Tag-related hooks
+│   │   └── useTagAutocomplete.ts # Tag search and autocomplete
+│   ├── notifications/           # Notification hooks
+│   │   ├── useNotifications.ts  # Notification list and polling
+│   │   └── useSystemAnnouncement.ts # System announcements
+│   ├── feed/                    # Feed-related hooks
+│   │   └── useTour.ts           # Guided tour logic
+│   └── common/                  # Common utility hooks
+│       ├── useDebounce.ts       # Debounce hook
+│       ├── useLocalStorage.ts   # LocalStorage hook
+│       └── useOnClickOutside.ts # Click outside detection
 │
 ├── lib/                          # Core Library
 │   ├── api/                     # API Layer
@@ -124,6 +216,9 @@ ideas-indpro-ui/
 │   │       ├── post.service.ts  # Posts API
 │   │       ├── comment.service.ts # Comments API
 │   │       ├── user.service.ts  # Users API
+│   │       ├── badge.service.ts # Badges API
+│   │       ├── report.service.ts # Reports API
+│   │       ├── tag.service.ts   # Tags API
 │   │       ├── upload.service.ts # File uploads API
 │   │       └── notification.service.ts # Notifications API
 │   ├── context/                 # React Context Providers
@@ -138,16 +233,25 @@ ideas-indpro-ui/
 │   │   ├── common.types.ts      # Common types (ApiResponse, Pagination, etc.)
 │   │   ├── post.types.ts        # Post-related types
 │   │   ├── user.types.ts        # User-related types
+│   │   ├── comment.types.ts     # Comment-related types
+│   │   ├── badge.types.ts       # Badge-related types
+│   │   ├── report.types.ts      # Report-related types
+│   │   ├── tag.types.ts         # Tag-related types
 │   │   └── notification.types.ts # Notification-related types
 │   ├── utils/                   # Utility Functions
 │   │   ├── constants.ts         # App constants
 │   │   ├── formatting.ts        # Text formatting utils
 │   │   ├── helpers.ts           # General helper functions
+│   │   ├── mention.ts           # Mention parsing utilities
 │   │   ├── schemas.ts           # Zod validation schemas
 │   │   ├── storage.ts           # Storage utilities
+│   │   ├── toast.ts             # Toast notification utility
 │   │   └── validation.ts        # Validation utilities
 │   └── constants/               # Constants
-│       └── mdEditor.ts          # Markdown editor config
+│       ├── index.ts             # Constants exports
+│       ├── mdEditor.ts          # Markdown editor config
+│       ├── themes.ts            # Theme constants
+│       └── tour.ts              # Guided tour steps
 │
 ├── config/                       # Configuration Files
 │   └── env.ts                   # Environment config
@@ -166,6 +270,304 @@ ideas-indpro-ui/
 ├── postcss.config.mjs           # PostCSS configuration
 └── package.json                 # Dependencies & scripts
 ```
+
+## Application Features
+
+### Core Features
+
+#### 1. Authentication & Authorization
+- **User Registration**: Email-based registration with validation
+- **Login**: Username/email + password or OAuth (Google, GitHub)
+- **Email Verification**: Email verification workflow with resend capability
+- **Password Management**: 
+  - Forgot password with email reset link
+  - Reset password with token validation
+  - Change password for authenticated users
+- **OAuth Integration**: Google and GitHub OAuth providers
+- **Session Management**: JWT tokens with automatic refresh
+- **Protected Routes**: Route guards for authenticated and system users
+- **Role-Based Access**: User, Moderator, Admin roles with system user privileges
+
+#### 2. Post Management
+- **Post Types**: 7 types - Question, Problem, Idea, Tutorial, Discussion, Showcase, Announcement
+- **Post Status**: Draft, Published, Archived, Deleted
+- **Rich Content**: 
+  - Markdown editor with live preview
+  - YouTube video auto-embed (paste links to embed)
+  - Code syntax highlighting
+  - GitHub Flavored Markdown support
+  - HTML support in markdown
+- **Post Actions**:
+  - Create, edit, delete posts
+  - Pin and lock posts (system users)
+  - Draft mode for unpublished posts
+  - Import markdown files
+- **Post Organization**:
+  - Tag system with autocomplete
+  - Category assignment
+  - Multiple tags per post
+- **Post Interactions**:
+  - Like and dislike reactions
+  - Comment/reply system
+  - Bookmark/save posts
+  - Share posts
+  - View counts and popularity tracking
+  - Report inappropriate content
+
+#### 3. Comments & Discussions
+- **Threaded Comments**: Nested reply system
+- **Rich Formatting**: Markdown support in comments
+- **User Mentions**: @mention users with autocomplete dropdown
+- **Comment Actions**:
+  - Create, edit, delete comments
+  - Like and dislike reactions
+  - Reply to comments
+  - Report comments
+- **Real-time Updates**: Live comment count updates
+
+#### 4. User Profiles & Social
+- **Profile Information**:
+  - Basic info (name, username, email, phone)
+  - Bio and location
+  - Profile image upload
+  - Company and job title
+  - Skills array
+  - Social links (website, GitHub, LinkedIn)
+- **User Statistics**:
+  - Post count
+  - Comment count
+  - Like count
+  - Follower/following counts
+  - Reputation score
+- **Social Features**:
+  - Follow/unfollow users
+  - View followers and following lists
+  - User discovery with search
+  - Paginated user lists
+  - View other user profiles by username
+- **Account Settings**:
+  - Edit profile information
+  - Change password
+  - Upload/update profile image
+  - Email and phone verification status
+
+#### 5. Badge System
+- **Badge Management** (System Users):
+  - Create custom badges
+  - Edit badge details
+  - Soft delete and hard delete badges
+  - Activate/deactivate badges
+- **Badge Properties**:
+  - Name and description
+  - Custom icon (upload image)
+  - Tier system: Bronze, Silver, Gold, Platinum
+  - Requirements: Posts count, Reputation, Likes, Followers
+  - Active/inactive status
+- **Badge Operations**:
+  - Award badges to users manually
+  - Automatic badge earning (based on requirements)
+  - View user badges on profile
+  - Badge filtering and search
+  - Pagination for badge lists
+- **Badge Display**:
+  - Visual badge icons on profiles
+  - Badge earned timestamp
+  - Badge modal for viewing all user badges
+  - Badge count per user
+
+#### 6. Reporting & Moderation
+- **Report Types**:
+  - Spam
+  - Offensive content
+  - Harassment
+  - Misinformation
+  - Copyright violation
+  - Off-topic
+  - Other (custom reason)
+- **Report Targets**:
+  - Report posts
+  - Report comments
+- **Report Management** (System Users):
+  - View all reports with filtering
+  - Report statistics dashboard
+  - Update report status (Pending, Reviewing, Resolved, Dismissed)
+  - Add resolution notes
+  - Delete reports
+  - Filter by status, type, reporter, content
+- **Report Statistics**:
+  - Total reports count
+  - Reports by status breakdown
+  - Reports by content type (posts vs comments)
+  - Real-time updates
+
+#### 7. Notifications
+- **Real-time Notifications**: 
+  - WebSocket integration with Socket.IO
+  - Smart polling fallback mechanism
+  - Page Visibility API (pause when tab hidden)
+- **Notification Types**:
+  - User follow
+  - Post like
+  - Post comment
+  - Comment reply
+  - Comment like
+  - System announcements
+- **Notification Features**:
+  - Unread count badge
+  - Mark as read/unread
+  - Delete individual notifications
+  - Delete all notifications
+  - Notification dropdown in navbar
+  - Interactive notification items with links
+  - Avatar display for notification sender
+- **System Announcements** (System Users):
+  - Create platform-wide announcements
+  - Priority levels
+  - Dismissible announcements
+  - Announcement modal for all users
+
+#### 8. Search & Discovery
+- **Post Search**:
+  - Full-text search across posts
+  - Debounced search input
+  - Search in titles and content
+- **Advanced Filtering**:
+  - Filter by post type
+  - Filter by tags (multi-select)
+  - Filter by author
+  - Filter by category
+  - Date range filtering
+- **Sort Options**:
+  - For You (personalized)
+  - Newest
+  - Oldest
+  - Popular (all-time)
+  - Trending (recent popularity)
+  - Most Liked
+  - Most Commented
+- **User Discovery**:
+  - All users list with pagination
+  - Search users by name/username
+  - User mention search (for @mentions)
+  - View followers/following lists
+
+#### 9. Feed System
+- **Multiple Feed Types**:
+  - Home feed (landing page)
+  - Main feed (authenticated users)
+  - My posts
+  - Saved/bookmarked posts
+  - User-specific feeds (view other users' posts)
+- **Feed Features**:
+  - Infinite scroll/load more pagination
+  - Sort and filter controls
+  - Top liked posts sidebar
+  - User badges sidebar
+  - Empty states for no content
+  - Loading skeletons for better UX
+
+#### 10. Guided Tour System
+- **Onboarding Tour**:
+  - Interactive step-by-step tour for new users
+  - Highlighting key features
+  - Responsive (mobile and desktop)
+  - Skippable and resumable
+  - Persistent tour completion state
+  - Tour progress across pages
+- **Tour Features**:
+  - Create post tutorial
+  - Search and filter guide
+  - Post interaction walkthrough
+  - Profile and settings tour
+  - Customizable tour steps
+  - Automatic tour start for new users
+
+#### 11. Content Organization
+- **Tag System**:
+  - Create and manage tags
+  - Tag autocomplete in post creation
+  - Popular tags list
+  - Tag search
+  - Filter posts by tags
+- **Category System**:
+  - Predefined categories
+  - Assign category to posts
+  - Filter by category
+
+#### 12. UI/UX Features
+- **Theming**:
+  - Dark and light modes
+  - System preference detection
+  - Smooth theme transitions
+  - CSS custom properties
+  - Theme toggle button
+  - Persistent theme preference
+- **Responsive Design**:
+  - Mobile-first approach
+  - Tailwind breakpoints (sm, md, lg, xl)
+  - Touch-friendly UI elements
+  - Responsive navigation with hamburger menu
+  - Adaptive layouts for all screen sizes
+- **Loading States**:
+  - Skeleton loaders for all content types
+  - Loading spinners for actions
+  - Progress indicators
+  - Shimmer animations
+- **Empty States**:
+  - Contextual empty state messages
+  - Call-to-action buttons
+  - Helpful illustrations
+- **Toast Notifications**:
+  - Success/error/info messages
+  - Auto-dismissible
+  - Action buttons in toasts
+  - Positioned top-right
+- **Modals & Dropdowns**:
+  - Accessible modal dialogs
+  - Confirmation modals for destructive actions
+  - Context menus and dropdowns
+  - Click-outside to close
+  - Keyboard navigation (ESC, arrows)
+
+#### 13. System User Features
+- **System Guard**: Protected routes for system users only
+- **Enhanced Permissions**:
+  - Edit any post or comment
+  - Delete any content
+  - Pin and lock posts
+  - Create and manage badges
+  - Award badges to users
+  - View and manage all reports
+  - Create system announcements
+- **Content Moderation**:
+  - Review reported content
+  - Take moderation actions
+  - Add resolution notes to reports
+  - Platform-wide announcement capability
+
+#### 14. Bookmarking & Saves
+- **Bookmark Posts**:
+  - One-click bookmark/unbookmark
+  - Visual bookmark indicator (yellow star)
+  - Bookmark count per post
+  - Persistent bookmark state
+- **Saved Posts Page**:
+  - Dedicated page for bookmarked posts
+  - Sort bookmarked posts
+  - Pagination for bookmarks
+  - Total bookmark count
+  - Quick access from navbar
+
+### Technical Features
+
+- **YouTube Video Embedding**: Custom rehype plugin for automatic YouTube video embed from links
+- **Markdown Processing**: Custom rehype plugins for enhanced markdown rendering
+- **File Uploads**: Image and attachment upload system
+- **SEO Optimization**: Dynamic meta tags, slugs for posts
+- **Performance**: Optimized rendering, lazy loading, code splitting
+- **Error Handling**: Comprehensive error handling with user-friendly messages
+- **Form Validation**: Client-side and server-side validation with Zod schemas
+- **Accessibility**: Keyboard navigation, ARIA labels, semantic HTML
 
 ## Architecture Principles
 
