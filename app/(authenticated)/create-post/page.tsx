@@ -7,6 +7,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -15,8 +16,11 @@ import PageHeader from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { useManagePost } from '@/hooks/posts/useManagePost';
+import { useTour } from '@/hooks';
 import { getImageAcceptTypes } from '@/lib/utils/helpers';
 import { rehypeYouTube } from '@/lib/utils/rehype-youtube';
+import { GuidedTour } from '@/components/feed/GuidedTour';
+import { createPostTourSteps } from '@/lib/constants/tour';
 import type { PostType } from '@/lib/types/post.types';
 import { customCommands } from '@/lib/constants/mdEditor';
 import { ImageIcon, Send, HelpCircle } from 'lucide-react';
@@ -48,6 +52,13 @@ export default function CreatePostPage() {
     handleSubmit,
   } = useManagePost();
 
+  const { isTourActive, completeTour, skipTour, checkAndStartTour } = useTour();
+
+  // Check if tour should auto-start when arriving from feed
+  useEffect(() => {
+    checkAndStartTour();
+  }, [checkAndStartTour]);
+
   return (
     <>
       {/* Main Content */}
@@ -69,6 +80,7 @@ export default function CreatePostPage() {
               onClick={handleSubmit}
               loading={isSubmitting}
               className="gap-2"
+              data-tour="post-submit"
             >
               <Send className="w-4 h-4" />
               Post
@@ -80,7 +92,7 @@ export default function CreatePostPage() {
         <form onSubmit={handleSubmit}>
           <div className="bg-base-100 rounded-lg border border-base-300 overflow-hidden">
             {/* Title Input Section */}
-            <div className="px-6 py-4 border-b border-base-300">
+            <div className="px-6 py-4 border-b border-base-300" data-tour="post-title">
               <input
                 type="text"
                 value={formData.title}
@@ -99,21 +111,24 @@ export default function CreatePostPage() {
                 onChange={(value) => updateFormField('type', value as PostType)}
                 options={POST_TYPE_OPTIONS}
                 className="w-44"
+                data-tour="post-type"
               />
 
               <div className="h-6 w-px bg-base-300"></div>
 
               {/* Tag Autocomplete */}
-              <TagAutocomplete
-                value={tagInput}
-                onChange={setTagInput}
-                onSelectTag={(tagName) => {
-                  updateFormField('tags', [...formData.tags, tagName]);
-                }}
-                selectedTags={formData.tags}
-                disabled={isMaxTagsReached}
-                maxTags={5}
-              />
+              <div data-tour="post-tags">
+                <TagAutocomplete
+                  value={tagInput}
+                  onChange={setTagInput}
+                  onSelectTag={(tagName) => {
+                    updateFormField('tags', [...formData.tags, tagName]);
+                  }}
+                  selectedTags={formData.tags}
+                  disabled={isMaxTagsReached}
+                  maxTags={5}
+                />
+              </div>
 
               <div className="h-6 w-px bg-base-300"></div>
 
@@ -122,6 +137,7 @@ export default function CreatePostPage() {
                 onImport={(content) => updateFormField('content', content)}
                 disabled={isSubmitting}
                 className="hidden sm:flex"
+                data-tour="post-import"
               />
 
               {/* Upload Image Button */}
@@ -138,6 +154,7 @@ export default function CreatePostPage() {
                 disabled={isUploading}
                 variant="outline"
                 iconLeft={<ImageIcon className="w-4 h-4" />}
+                data-tour="post-image-upload"
               >
                 {isUploading ? 'Uploading...' : 'Image'}
               </Button>
@@ -149,6 +166,7 @@ export default function CreatePostPage() {
                 iconLeft={<HelpCircle className="w-4 h-4" />}
                 title="Markdown Guide"
                 onClick={() => router.push('/markdown-guide')}
+                data-tour="post-help"
               >
                 <span className="hidden sm:inline">Help</span>
               </Button>
@@ -173,7 +191,7 @@ export default function CreatePostPage() {
             {/* Editor and Preview - Side by Side with Divider */}
             <div className="grid grid-cols-1 lg:grid-cols-2 divide-x divide-base-300">
               {/* Editor Section */}
-              <div className="flex flex-col">
+              <div className="flex flex-col" data-tour="post-editor">
                 <div className="prose-editor" data-color-mode="dark" onPaste={handlePaste}>
                   <MDEditor
                     value={formData.content}
@@ -199,7 +217,7 @@ export default function CreatePostPage() {
               </div>
 
               {/* Preview Section */}
-              <div className="flex flex-col">
+              <div className="flex flex-col" data-tour="post-preview">
                 <div
                   className="p-6 prose prose-invert prose-purple max-w-none overflow-y-auto bg-base-100"
                   style={{ height: 'calc(100vh - 350px)' }}
@@ -222,6 +240,14 @@ export default function CreatePostPage() {
           </div>
         </form>
       </div>
+
+      {/* Guided Tour */}
+      <GuidedTour
+        steps={createPostTourSteps}
+        isActive={isTourActive}
+        onComplete={completeTour}
+        onSkip={skipTour}
+      />
     </>
   );
 }

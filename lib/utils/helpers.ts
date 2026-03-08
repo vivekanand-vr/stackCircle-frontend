@@ -108,8 +108,9 @@ export function getFilteredTourSteps(steps: TourStep[], isMobile: boolean): Tour
 
   // Filter out steps that target elements hidden on mobile
   return steps.filter((step) => {
-    // Skip trending sidebar on mobile as it's hidden (lg:block)
-    if (step.target === 'trending-sidebar') return false;
+    // Skip sidebar elements on mobile as they're hidden (lg:block)
+    const sidebarTargets = ['user-badges', 'top-posts'];
+    if (sidebarTargets.includes(step.target)) return false;
     return true;
   });
 }

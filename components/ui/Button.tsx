@@ -44,8 +44,7 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   /**
    * Whether the button is in a loading state
    */
@@ -62,6 +61,10 @@ export interface ButtonProps
    * Whether the button should take full width of its container
    */
   fullWidth?: boolean;
+  /**
+   * Data attribute for guided tour
+   */
+  'data-tour'?: string;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -75,6 +78,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       iconLeft,
       iconRight,
       fullWidth = false,
+      'data-tour': dataTour,
       children,
       ...props
     },
@@ -84,11 +88,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
-        className={cn(
-          buttonVariants({ variant, size }),
-          fullWidth && 'w-full',
-          className
-        )}
+        className={cn(buttonVariants({ variant, size }), fullWidth && 'w-full', className)}
+        data-tour={dataTour}
         {...props}
       >
         {loading ? (

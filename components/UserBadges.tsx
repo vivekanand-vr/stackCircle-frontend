@@ -15,9 +15,10 @@ import type { UserBadge } from '@/lib/types/user.types';
 interface UserBadgesProps {
   badges: UserBadge[];
   username?: string;
+  'data-tour'?: string;
 }
 
-export default function UserBadges({ badges, username = 'User' }: UserBadgesProps) {
+export default function UserBadges({ badges, username = 'User', 'data-tour': dataTour }: UserBadgesProps) {
   const { isOpen, badges: allBadges, isLoading, openModal, closeModal } = useBadgesModal();
 
   if (badges.length === 0) {
@@ -28,7 +29,7 @@ export default function UserBadges({ badges, username = 'User' }: UserBadgesProp
 
   return (
     <>
-      <div className="mb-6">
+      <div className="mb-6" data-tour={dataTour}>
         <div
           className="card bg-base-200 shadow-lg border border-base-300 rounded-2xl p-6"
           role="complementary"

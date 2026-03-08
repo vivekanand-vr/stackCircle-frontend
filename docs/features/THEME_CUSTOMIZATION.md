@@ -12,7 +12,7 @@ The application now features a comprehensive theme customization system that all
 
 ## Features
 
-### 🎨 Preset Themes
+### Preset Themes
 
 1. **Royal Purple** (Default) - Elegant monochromatic purple palette
 2. **Ocean Blue** - Calm and professional blue tones
@@ -22,7 +22,7 @@ The application now features a comprehensive theme customization system that all
 6. **Midnight** - Deep and sophisticated dark blues
 7. **Monochrome** - Classic black and white
 
-### 🛠️ Custom Colors
+### Custom Colors
 
 Users can customize every aspect of the color scheme:
 
@@ -32,7 +32,7 @@ Users can customize every aspect of the color scheme:
 - **Status Colors**: Success, Warning, Error, Info
 - **Separate customization** for both light and dark modes
 
-### 💾 Persistence
+### Persistence
 
 - Theme preferences are saved in localStorage
 - Custom themes are automatically persisted
@@ -44,7 +44,7 @@ Users can customize every aspect of the color scheme:
 
 #### Accessing the Theme Customizer
 
-1. Click the **Palette icon** (🎨) in the navbar (next to the theme toggle)
+1. Click the **Palette icon** in the navbar (next to the theme toggle)
 2. The Theme Customizer modal will open
 
 #### Selecting a Preset Theme
@@ -187,19 +187,19 @@ The system manages these CSS variables automatically:
 
 ### For Users
 
-- ✨ Beautiful preset themes to choose from
-- 🎨 Full color customization
-- 👀 Real-time preview
-- 💾 Themes persist across sessions
-- 📤 Share themes via export/import
+- Beautiful preset themes to choose from
+- Full color customization
+- Real-time preview
+- Themes persist across sessions
+- Share themes via export/import
 
 ### For Developers
 
-- 🔧 Easy to maintain (centralized theme configuration)
-- 🛡️ Type-safe theme definitions
-- ♻️ Reusable theme utilities
-- 📦 Easy to add new preset themes
-- 🎯 Consistent color usage across the app
+- Easy to maintain (centralized theme configuration)
+- Type-safe theme definitions
+- Reusable theme utilities
+- Easy to add new preset themes
+- Consistent color usage across the app
 
 ## Future Enhancements
 
@@ -207,7 +207,7 @@ Potential improvements:
 
 - [ ] Theme marketplace for sharing user-created themes
 - [ ] AI-powered color palette generation
-- <[ ] Accessibility contrast checker
+- [ ] Accessibility contrast checker
 - [ ] More granular control (fonts, spacing, etc.)
 - [ ] Theme categories (Professional, Playful, Minimal, etc.)
 - [ ] Color blindness-friendly presets

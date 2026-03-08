@@ -21,6 +21,7 @@ interface DropdownProps<T> {
   onChange: (value: T) => void;
   options: DropdownOption<T>[];
   className?: string;
+  'data-tour'?: string;
 }
 
 export function Dropdown<T extends string>({
@@ -28,6 +29,7 @@ export function Dropdown<T extends string>({
   onChange,
   options,
   className = '',
+  'data-tour': dataTour,
 }: DropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -68,6 +70,7 @@ export function Dropdown<T extends string>({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         variant="outline"
+        data-tour={dataTour}
         iconRight={
           <ChevronDown
             className={`w-4 h-4 text-base-content/50 transition-transform duration-200 ${
