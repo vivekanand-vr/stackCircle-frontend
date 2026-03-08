@@ -69,7 +69,7 @@ export function ForgotPasswordForm({
 
         {/* Submit Button */}
         <Button type="submit" variant="primary" loading={isLoading} disabled={isLoading} fullWidth>
-          Send Reset Code
+          {isLoading ? 'Sending Reset Code...' : 'Send Reset Code'}
         </Button>
       </form>
 

@@ -17,6 +17,8 @@ import type {
   AuthUser,
 } from '@/lib/types/user.types';
 import type { RequestStatus } from '@/lib/types/common.types';
+import { setLazyProp } from 'next/dist/server/api-utils';
+import { set } from 'zod';
 
 interface AuthContextType {
   user: User | null;
@@ -88,6 +90,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
    */
   const login = useCallback(async (credentials: LoginCredentials) => {
     setStatus('loading');
+    setIsLoading(true);
     setError(null);
 
     try {
@@ -99,6 +102,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setError(errorMessage);
       setStatus('error');
       throw err;
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -109,6 +114,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const register = useCallback(async (data: RegisterData) => {
     setStatus('loading');
     setError(null);
+    setIsLoading(true);
 
     try {
       const userData: User = await AuthService.register(data);
@@ -125,6 +131,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setError(errorMessage);
       setStatus('error');
       throw err;
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -133,6 +141,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
    */
   const logout = useCallback(async () => {
     setStatus('loading');
+    setIsLoading(true);
     setError(null);
 
     try {
@@ -145,6 +154,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setStatus('error');
       // Even if API call fails, clear local state
       setUser(null);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 

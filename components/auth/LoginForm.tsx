@@ -124,7 +124,7 @@ export function LoginForm({
             loading={isLoading}
             disabled={isLoading}
           >
-            Sign In
+            {isLoading ? 'Logging in...' : 'Login'}
           </Button>
         </div>
       </form>

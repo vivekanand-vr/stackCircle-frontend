@@ -87,7 +87,7 @@ export function VerifyEmailForm({
             loading={isLoading}
             disabled={isLoading || code.length !== 6}
           >
-            Verify Email
+            {isLoading ? 'Verifying...' : 'Verify Email'}
           </Button>
         </div>
       </form>
