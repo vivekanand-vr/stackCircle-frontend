@@ -44,27 +44,6 @@ export default function PostCard({
   showMenu = false,
   onMenuClick,
 }: PostCardProps) {
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'QUESTION':
-        return 'text-accent';
-      case 'PROBLEM':
-        return 'text-warning';
-      case 'IDEA':
-        return 'text-accent';
-      case 'TUTORIAL':
-        return 'text-primary';
-      case 'DISCUSSION':
-        return 'text-primary';
-      case 'SHOWCASE':
-        return 'text-accent';
-      case 'ANNOUNCEMENT':
-        return 'text-secondary';
-      default:
-        return 'text-base-content/70';
-    }
-  };
-
   const timeAgo = formatDistanceToNow(new Date(createdAt), { addSuffix: true });
 
   return (
@@ -101,7 +80,9 @@ export default function PostCard({
             </Link>
             <span className="text-base-content/50 text-xs">·</span>
             <span className="text-base-content/60 text-xs">{timeAgo}</span>
-            <span className={`text-xs font-semibold ${getTypeColor(type)} ml-auto`}>{type}</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-md ml-auto text-secondary dark:text-secondary bg-secondary/10 dark:bg-secondary/20 border border-secondary/30 dark:border-secondary/40">
+              {type}
+            </span>
           </div>
 
           {/* Post Title */}

@@ -88,12 +88,14 @@ export function useHomeFeed() {
   };
 
   const handleSortChange = (newSort: PostSortBy) => {
+    setIsLoading(true);
     setSortBy(newSort);
     setCurrentPage(1);
     setPosts([]);
   };
 
   const handleSearchChange = (search: string) => {
+    setIsLoading(true);
     setSearchTerm(search);
     setCurrentPage(1);
     setPosts([]);
