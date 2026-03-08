@@ -29,6 +29,8 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [isReady, setIsReady] = useState(false); // Prevent initial animation flash
+  const [isTransitioning, setIsTransitioning] = useState(false); // Track step transitions
 
   // Detect mobile screen size
   useEffect(() => {
@@ -45,6 +47,11 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
   useEffect(() => {
     if (isActive) {
       setCurrentStep(0);
+      setIsReady(false); // Reset ready state when tour starts
+      setIsTransitioning(false);
+    } else {
+      setIsReady(false);
+      setIsTransitioning(false);
     }
   }, [isActive]);
 
@@ -71,6 +78,7 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
     const placement = step.placement || 'bottom';
     const spacing = isMobile ? 10 : 20;
     const tooltipWidth = isMobile ? Math.min(window.innerWidth - 32, 340) : 380;
+    const tooltipHeight = 300; // Approximate tooltip height
 
     let top = 0;
     let left = 0;
@@ -80,33 +88,37 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
       top = window.innerHeight - 320 + window.scrollY; // Fixed position near bottom
       left = 16; // 16px padding from edges
     } else {
-      // Desktop positioning logic
+      // Desktop positioning logic - use absolute positioning with scrollY
       switch (placement) {
         case 'bottom':
           top = rect.bottom + spacing + window.scrollY;
           left = rect.left + rect.width / 2 - tooltipWidth / 2 + window.scrollX;
           break;
         case 'top':
-          top = rect.top - spacing + window.scrollY - 200; // Approximate tooltip height
+          top = rect.top - spacing - tooltipHeight + window.scrollY;
           left = rect.left + rect.width / 2 - tooltipWidth / 2 + window.scrollX;
           break;
         case 'right':
-          top = rect.top + rect.height / 2 + window.scrollY - 100;
+          top = rect.top + rect.height / 2 - tooltipHeight / 2 + window.scrollY;
           left = rect.right + spacing + window.scrollX;
           break;
         case 'left':
-          top = rect.top + rect.height / 2 + window.scrollY - 100;
+          top = rect.top + rect.height / 2 - tooltipHeight / 2 + window.scrollY;
           left = rect.left - spacing - tooltipWidth + window.scrollX;
           break;
       }
 
-      // Keep tooltip within viewport
-      const maxLeft = window.innerWidth - tooltipWidth - 20;
-      left = Math.max(20, Math.min(left, maxLeft));
-      top = Math.max(20, top);
+      // Keep tooltip within viewport (considering scroll)
+      const maxLeft = window.innerWidth - tooltipWidth - 20 + window.scrollX;
+      const minLeft = 20 + window.scrollX;
+      left = Math.max(minLeft, Math.min(left, maxLeft));
+
+      const minTop = 80 + window.scrollY; // Account for navbar height
+      top = Math.max(minTop, top);
     }
 
     setTooltipPosition({ top, left });
+    setIsReady(true); // Mark as ready after calculation
   }, [currentStep, steps, getCurrentElement, isMobile]);
 
   useEffect(() => {
@@ -114,17 +126,42 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
 
     const element = getCurrentElement();
     if (element) {
-      // Scroll element into view
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Only show transition effect after first load
+      if (isReady) {
+        setIsTransitioning(true);
+      }
 
-      // Wait for scroll animation
+      // Calculate position immediately for accurate initial placement
+      const rect = element.getBoundingClientRect();
+      const navbarHeight = 80; // Approximate navbar height
+      const viewportHeight = window.innerHeight;
+      const elementTop = rect.top + window.scrollY;
+      const elementHeight = rect.height;
+
+      // Check if element is not fully visible or too close to navbar
+      const isAboveViewport = rect.top < navbarHeight;
+      const isBelowViewport = rect.bottom > viewportHeight;
+
+      if (isAboveViewport || isBelowViewport) {
+        // Scroll with offset to account for navbar
+        const scrollToPosition = elementTop - navbarHeight - 20; // 20px padding
+        window.scrollTo({
+          top: scrollToPosition,
+          behavior: 'smooth',
+        });
+      }
+
+      // Wait for scroll animation and calculate position
       setTimeout(() => {
         calculatePosition();
 
         // Add spotlight class
         element.classList.add('tour-spotlight');
         element.setAttribute('aria-describedby', 'tour-tooltip');
-      }, 300);
+
+        // End transition state
+        setIsTransitioning(false);
+      }, 400); // Slightly longer for smooth scroll
     }
 
     return () => {
@@ -133,7 +170,7 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
         element.removeAttribute('aria-describedby');
       }
     };
-  }, [currentStep, isActive, getCurrentElement, calculatePosition]);
+  }, [currentStep, isActive, getCurrentElement, calculatePosition, isReady]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -209,30 +246,34 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
     <>
       {/* Overlay with spotlight effect */}
       <div
-        className="fixed inset-0 z-1000 pointer-events-none"
+        className="fixed inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(circle at ${
-            targetRect ? targetRect.left + targetRect.width / 2 : 0
-          }px ${targetRect ? targetRect.top + targetRect.height / 2 : 0}px, 
-            transparent 0px, 
-            transparent ${targetRect ? Math.max(targetRect.width, targetRect.height) / 2 + 10 : 0}px,
-            rgba(0, 0, 0, 0.75) ${targetRect ? Math.max(targetRect.width, targetRect.height) / 2 + 60 : 100}px)`,
+          background: targetRect
+            ? `radial-gradient(circle at ${
+                targetRect.left + targetRect.width / 2
+              }px ${targetRect.top + targetRect.height / 2}px, 
+                transparent 0px, 
+                transparent ${Math.max(targetRect.width, targetRect.height) / 2 + 10}px,
+                rgba(0, 0, 0, 0.75) ${Math.max(targetRect.width, targetRect.height) / 2 + 60}px)`
+            : 'rgba(0, 0, 0, 0.75)',
           transition: 'background 0.3s ease-in-out',
+          zIndex: 9998,
         }}
         aria-hidden="true"
       />
 
       {/* Spotlight border */}
-      {targetRect && (
+      {targetRect && isReady && (
         <div
-          className="fixed z-1200 pointer-events-none border-4 border-primary rounded-lg shadow-2xl"
+          className="fixed pointer-events-none border-4 border-primary rounded-lg shadow-2xl"
           style={{
-            top: targetRect.top - 4 + window.scrollY,
+            top: targetRect.top - 4,
             left: targetRect.left - 4,
             width: targetRect.width + 8,
             height: targetRect.height + 8,
             transition: 'all 0.3s ease-in-out',
             boxShadow: '0 0 0 4px rgba(139, 92, 246, 0.3), 0 0 40px rgba(139, 92, 246, 0.4)',
+            zIndex: 9999,
           }}
           aria-hidden="true"
         />
@@ -245,13 +286,20 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
         aria-modal="true"
         aria-labelledby="tour-title"
         aria-describedby="tour-description"
-        className="fixed z-10000 bg-base-100 rounded-xl shadow-2xl border-2 border-primary animate-fadeIn"
+        className="fixed bg-base-100 rounded-xl shadow-2xl border-2 border-primary"
         style={{
           top: tooltipPosition.top,
           left: tooltipPosition.left,
           width: isMobile ? `calc(100vw - 32px)` : '380px',
           maxWidth: isMobile ? '340px' : '380px',
           padding: isMobile ? '1rem' : '1.5rem',
+          zIndex: 10000,
+          opacity: isReady ? 1 : 0,
+          transform: isReady ? 'scale(1)' : 'scale(0.95)',
+          transition: isTransitioning
+            ? 'top 0.4s ease-in-out, left 0.4s ease-in-out'
+            : 'opacity 0.3s ease-out, transform 0.3s ease-out',
+          pointerEvents: isReady ? 'auto' : 'none',
         }}
       >
         {/* Close button */}
@@ -339,23 +387,8 @@ export function GuidedTour({ steps, isActive, onComplete, onSkip }: GuidedTourPr
       <style jsx global>{`
         .tour-spotlight {
           position: relative;
-          z-index: 2000 !important;
+          z-index: 9999 !important;
           pointer-events: auto !important;
-        }
-
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-
-        .animate-fadeIn {
-          animation: fadeIn 0.3s ease-out;
         }
       `}</style>
     </>

@@ -2,6 +2,28 @@ import { TourStep } from '@/components/feed/GuidedTour';
 
 /**
  * Feed page tour steps
+ * 
+ * HOW TO ADD NEW TOUR STEPS:
+ * --------------------------- 
+ * 1. Add a `data-tour="unique-id"` attribute to the target element in your JSX
+ *    Example: <div data-tour="my-new-feature">...</div>
+ * 
+ * 2. Add a new step object to the `feedTourSteps` array below with:
+ *    - target: The data-tour ID (or CSS selector as fallback)
+ *    - title: Short catchy title with emoji (optional)
+ *    - content: Brief description of the feature
+ *    - placement: 'top' | 'bottom' | 'left' | 'right' (where tooltip appears)
+ * 
+ * 3. For mobile-hidden elements (like sidebar), add them to the filter in
+ *    lib/utils/helpers.ts > getFilteredTourSteps()
+ * 
+ * 4. Test on both mobile and desktop to ensure proper positioning
+ * 
+ * TIPS:
+ * - Use descriptive IDs that match the feature name
+ * - Keep content concise (2-3 sentences max)
+ * - Order steps in a logical flow for first-time users
+ * - Use placement to avoid overlapping with fixed elements (navbar, etc.)
  */
 export const feedTourSteps: TourStep[] = [
   {
@@ -33,7 +55,14 @@ export const feedTourSteps: TourStep[] = [
     placement: 'top',
   },
   {
-    target: 'trending-sidebar',
+    target: 'user-badges',
+    title: '🏅 Your Badges',
+    content:
+      'Show off your achievements! Earn badges for your contributions and milestones within the community.',
+    placement: 'left',
+  },
+  {
+    target: 'top-posts',
     title: '🔥 Trending Posts',
     content:
       "Check out what's hot! These are the top posts getting the most love from the community right now.",
@@ -47,10 +76,24 @@ export const feedTourSteps: TourStep[] = [
     placement: 'bottom',
   },
   {
+    target: 'notifications-button',
+    title: '🔔 Stay Updated',
+    content:
+      'Get notified when someone likes your posts, comments, or mentions you. Never miss important updates!',
+    placement: 'bottom',
+  },
+  {
     target: 'theme-toggle',
     title: '🌓 Theme Toggle',
     content:
       'Prefer dark mode or light mode? Switch between themes anytime to match your preference.',
+    placement: 'bottom',
+  },
+  {
+    target: 'theme-customizer',
+    title: '🎨 Customize Your Theme',
+    content:
+      'Make StackCircle truly yours! Customize the theme colors to match your style and make your experience unique.',
     placement: 'bottom',
   },
   {

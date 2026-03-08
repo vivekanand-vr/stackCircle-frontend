@@ -145,9 +145,9 @@ export default function FeedPage() {
           {/* Right Sidebar - Explore (Hidden on mobile) */}
           <div className="hidden lg:block lg:col-span-4" data-tour="trending-sidebar">
             {user?.badges && user.badges.length > 0 && (
-              <UserBadges badges={user.badges} username={user.username} />
+              <UserBadges badges={user.badges} username={user.username} data-tour="user-badges" />
             )}
-            <TopPosts posts={topLikedPosts} isLoading={isLoadingTopPosts} />
+            <TopPosts posts={topLikedPosts} isLoading={isLoadingTopPosts} data-tour="top-posts" />
           </div>
         </div>
       </div>

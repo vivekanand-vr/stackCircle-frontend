@@ -199,6 +199,7 @@ export default function Navbar({ onOpenThemeCustomizer }: NavbarProps) {
                 size="icon"
                 aria-label="Customize theme colors"
                 title="Customize theme colors"
+                data-tour="theme-customizer"
               >
                 <Palette className="h-5 w-5" />
               </Button>

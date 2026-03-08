@@ -12,9 +12,10 @@ import Chip from './ui/Chip';
 interface TopPostsProps {
   posts: PostListItem[];
   isLoading?: boolean;
+  'data-tour'?: string;
 }
 
-export default function TopPosts({ posts, isLoading }: TopPostsProps) {
+export default function TopPosts({ posts, isLoading, 'data-tour': dataTour }: TopPostsProps) {
   if (isLoading) {
     return <TopPostsSkeleton />;
   }
@@ -25,6 +26,7 @@ export default function TopPosts({ posts, isLoading }: TopPostsProps) {
         className="card bg-base-200 shadow-lg border border-base-300 rounded-2xl p-6"
         role="complementary"
         aria-label="Trending posts"
+        data-tour={dataTour}
       >
         <div className="flex items-center gap-2 mb-5">
           <svg
