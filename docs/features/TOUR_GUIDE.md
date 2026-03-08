@@ -2,7 +2,44 @@
 
 ## Overview
 
-The Guided Tour system provides an interactive onboarding experience for new users, highlighting key features and helping them navigate the application. It uses spotlight effects, tooltips, and smooth animations to guide users through the interface.
+The Guided Tour system provides an interactive, **multi-page onboarding experience** for new users. It guides users through the feed page first, then automatically navigates to the create-post page to teach them how to share content. The tour uses spotlight effects, smooth transitions, and intelligent cross-page navigation.
+
+## Multi-Page Tour Flow
+
+### Complete User Journey
+
+**Phase 1: Feed Page (11 steps)**
+1. Welcome to StackCircle
+2. Create Post button
+3. Search & Filter
+4. Posts Feed
+5. User Badges
+6. Trending Posts
+7. Discover Users
+8. Notifications
+9. Theme Toggle
+10. Theme Customizer
+11. Profile & Ready to Create (prompts navigation)
+
+**Phase 2: Automatic Navigation**
+- Last feed step triggers `continueTour()` → Sets sessionStorage flag
+- Navigates to `/create-post`
+- Create-post page detects flag and auto-starts tour
+
+**Phase 3: Create Post Page (9 steps)**
+1. Title Input
+2. Post Type Selection
+3. Tags
+4. Image Upload
+5. Markdown Help
+6. Editor
+7. Live Preview
+8. Submit Button
+9. Completion & Welcome
+
+### State Management
+- **localStorage**: `stackcircle_tour_completed` - Permanent tour completion status
+- **sessionStorage**: `stackcircle_tour_continue` - Temporary cross-page navigation flag
 
 ## Architecture
 
@@ -19,7 +56,8 @@ The Guided Tour system provides an interactive onboarding experience for new use
    - Provides tour control methods across the app
 
 3. **Tour Steps Configuration** (`lib/constants/tour.ts`)
-   - Defines tour step sequences
+   - **feedTourSteps**: Main feed page tour (11 steps)
+   - **createPostTourSteps**: Create post page tour (9 steps)
    - Contains step content, targets, and placement
 
 ## How It Works
@@ -307,6 +345,133 @@ export function getFilteredTourSteps(steps: TourStep[], isMobile: boolean): Tour
     return true;
   });
 }
+```
+
+## Adding More Pages to the Tour
+
+Want to extend the tour beyond feed and create-post? Here's the complete process:
+
+### Step 1: Create Tour Steps for New Page
+
+In `lib/constants/tour.ts`, add a new steps array:
+
+```typescript
+export const myNewPageTourSteps: TourStep[] = [
+  {
+    target: 'new-feature-1',
+    title: '🎯 Feature Title',
+    content: 'Description of this feature and how to use it.',
+    placement: 'bottom',
+  },
+  {
+    target: 'new-feature-2',
+    title: '⚡ Another Feature',
+    content: 'More helpful information for the user.',
+    placement: 'right',
+  },
+  // ... more steps
+];
+```
+
+### Step 2: Update Previous Page's Complete Handler
+
+Modify the page that comes BEFORE your new page. Change `onComplete` handler:
+
+```typescript
+// In create-post/page.tsx (or wherever tour should navigate FROM)
+const handleTourComplete = () => {
+  continueTour();  // Don't call completeTour() yet!
+  router.push('/my-new-page');  // Navigate to your page
+};
+
+<GuidedTour
+  steps={createPostTourSteps}
+  isActive={isTourActive}
+  onComplete={handleTourComplete}  // Use custom handler
+  onSkip={skipTour}
+/>
+```
+
+### Step 3: Add Tour Support to New Page
+
+```typescript
+// In app/(authenticated)/my-new-page/page.tsx
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { GuidedTour } from '@/components/feed/GuidedTour';
+import { myNewPageTourSteps } from '@/lib/constants/tour';
+import { useTour } from '@/hooks';
+
+export default function MyNewPage() {
+  const router = useRouter();
+  const { isTourActive, completeTour, skipTour, checkAndStartTour } = useTour();
+  
+  // Check if tour should auto-start when arriving from previous page
+  useEffect(() => {
+    checkAndStartTour();
+  }, [checkAndStartTour]);
+  
+  return (
+    <>
+      {/* Page content with data-tour attributes */}
+      <div data-tour="new-feature-1">
+        {/* Feature 1 */}
+      </div>
+      
+      <div data-tour="new-feature-2">
+        {/* Feature 2 */}
+      </div>
+      
+      {/* Guided Tour */}
+      <GuidedTour
+        steps={myNewPageTourSteps}
+        isActive={isTourActive}
+        onComplete={completeTour}  // Final page calls completeTour
+        onSkip={skipTour}
+      />
+    </>
+  );
+}
+```
+
+### Step 4: Add data-tour Attributes
+
+Add `data-tour` attributes to all elements you want to highlight:
+
+```tsx
+<Button data-tour="submit-button">Submit</Button>
+<Input data-tour="name-input" placeholder="Name" />
+<Card data-tour="results-panel">Results</Card>
+```
+
+### Step 5: Test Complete Flow
+
+1. Clear browser storage:
+   ```javascript
+   localStorage.removeItem('stackcircle_tour_completed');
+   sessionStorage.clear();
+   ```
+
+2. Start from the beginning (feed page)
+
+3. Complete all steps and verify:
+   - ✅ Each page auto-starts when navigating
+   - ✅ All elements highlight correctly
+   - ✅ Smooth transitions between pages
+   - ✅ Final page marks tour as complete
+
+### Multi-Page Tour Diagram
+
+```
+Feed Page (11 steps)
+        ↓ continueTour() + router.push()
+Create Post Page (9 steps)
+        ↓ continueTour() + router.push()
+Your New Page (X steps)
+        ↓ completeTour()
+✅ Tour Complete!
 ```
 
 ## Future Enhancements

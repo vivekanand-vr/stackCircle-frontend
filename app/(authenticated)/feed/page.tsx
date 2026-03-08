@@ -41,8 +41,16 @@ export default function FeedPage() {
     handleSearchChange,
   } = useHomeFeed();
 
-  const { isTourActive, hasCompletedTour, startTour, completeTour, skipTour, resetTour, isMobile } =
-    useTour();
+  const {
+    isTourActive,
+    hasCompletedTour,
+    startTour,
+    completeTour,
+    skipTour,
+    resetTour,
+    isMobile,
+    continueTour,
+  } = useTour();
 
   // Filter tour steps based on screen size
   const activeTourSteps = getFilteredTourSteps(feedTourSteps, isMobile);
@@ -57,6 +65,12 @@ export default function FeedPage() {
       return () => clearTimeout(timer);
     }
   }, [hasCompletedTour, isLoading, posts.length, startTour]);
+
+  // Handle tour completion - navigate to create-post page
+  const handleTourComplete = () => {
+    continueTour(); // Set flag to continue tour on next page
+    router.push('/create-post');
+  };
 
   return (
     <>
@@ -156,7 +170,7 @@ export default function FeedPage() {
       <GuidedTour
         steps={activeTourSteps}
         isActive={isTourActive}
-        onComplete={completeTour}
+        onComplete={handleTourComplete}
         onSkip={skipTour}
       />
     </>

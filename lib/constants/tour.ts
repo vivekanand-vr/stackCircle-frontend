@@ -105,9 +105,84 @@ export const feedTourSteps: TourStep[] = [
   },
   {
     target: 'page-header',
-    title: "⭐ You're All Set!",
+    title: '📝 Ready to Create?',
     content:
-      "You've completed the tour! Start exploring, create your first post, and join the conversation. Welcome aboard!",
+      "Now that you know your way around, let's create your first post! Click Next to learn how to share your ideas.",
+    placement: 'bottom',
+  },
+];
+
+/**
+ * Create Post page tour steps
+ */
+export const createPostTourSteps: TourStep[] = [
+  {
+    target: 'post-title',
+    title: '✍️ Give it a Title',
+    content:
+      'Start with a clear, descriptive title. Good titles help others find and understand your post quickly!',
+    placement: 'bottom',
+  },
+  {
+    target: 'post-type',
+    title: '📋 Choose Post Type',
+    content:
+      'Select the type of post: Question, Discussion, Tutorial, or Problem. This helps categorize your content.',
+    placement: 'bottom',
+  },
+  {
+    target: 'post-tags',
+    title: '🏷️ Add Tags',
+    content:
+      'Tag your post with relevant topics (up to 5). Tags help others discover your content and join the conversation.',
+    placement: 'bottom',
+  },
+  {
+    target: 'post-import',
+    title: '📂 Import Content',
+    content:
+      'Have your content ready in Markdown? Use the import feature to quickly populate the editor and save time!',
+    placement: 'bottom',
+  },
+  {
+    target: 'post-image-upload',
+    title: '🖼️ Add Images',
+    content:
+      'Upload images to make your post more engaging. You can also paste images directly into the editor!',
+    placement: 'bottom',
+  },
+  {
+    target: 'post-help',
+    title: '❓ Markdown Help',
+    content:
+      'Need help with formatting? Click here for a complete Markdown guide with examples and tips.',
+    placement: 'bottom',
+  },
+  {
+    target: 'post-editor',
+    title: '✨ Write Your Content',
+    content:
+      'Use the powerful Markdown editor to write your post. Supports formatting, code blocks, images, and more!',
+    placement: 'right',
+  },
+  {
+    target: 'post-preview',
+    title: '👁️ Live Preview',
+    content: 'See exactly how your post will look! The preview updates in real-time as you type.',
+    placement: 'left',
+  },
+  {
+    target: 'post-submit',
+    title: '🚀 Publish Your Post',
+    content:
+      "When you're ready, click the Post button to share your content with the community. That's it!",
+    placement: 'bottom',
+  },
+  {
+    target: 'post-title',
+    title: "🎉 You're All Set!",
+    content:
+      "You've completed the tour! Feel free to explore, create amazing posts, and engage with the community. Welcome aboard!",
     placement: 'bottom',
   },
 ];

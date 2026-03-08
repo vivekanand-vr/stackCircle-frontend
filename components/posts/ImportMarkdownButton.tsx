@@ -14,12 +14,14 @@ interface ImportMarkdownButtonProps {
   onImport: (content: string) => void;
   disabled?: boolean;
   className?: string;
+  'data-tour'?: string;
 }
 
 export default function ImportMarkdownButton({
   onImport,
   disabled = false,
   className,
+  'data-tour': dataTour,
 }: ImportMarkdownButtonProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -90,6 +92,7 @@ export default function ImportMarkdownButton({
         variant="outline"
         iconLeft={<FileText className="w-4 h-4" />}
         className={className}
+        data-tour={dataTour}
       >
         Import MD
       </Button>
